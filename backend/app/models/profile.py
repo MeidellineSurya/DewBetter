@@ -40,8 +40,13 @@ class SkinProfile(TimestampMixin, Base):
     )
 
     user: Mapped[User] = relationship(back_populates="skin_profile")
+    # Alphabetical, so the API returns a stable order. Without order_by, Postgres may return
+    # rows in any order.
     avoided_ingredients: Mapped[list[AvoidedIngredient]] = relationship(
-        back_populates="skin_profile", cascade="all, delete-orphan", passive_deletes=True
+        back_populates="skin_profile",
+        order_by="AvoidedIngredient.raw_name",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
     )
 
 
