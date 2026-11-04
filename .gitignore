@@ -1,0 +1,26 @@
+# macOS
+.DS_Store
+
+# Secrets and local config
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Node / Expo (mobile/ also has its own .gitignore from create-expo-app)
+node_modules/
+.expo/
+
+# ML artifacts (Phase 6): weights and checkpoints are too large for git
+ml/checkpoints/
+ml/outputs/
+ml/**/*.safetensors
+ml/**/*.gguf
+ml/**/*.bin

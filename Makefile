@@ -1,0 +1,30 @@
+# Common commands. Each target is a plain shell line or two, so you can also run them by hand.
+
+.PHONY: db-setup backend-install backend-dev backend-test backend-lint migrate mobile-start
+
+# Create the dewbetter role and databases in local Postgres 17.
+db-setup:
+	infra/setup_local_db.sh
+
+# Create the backend virtualenv and install pinned runtime + dev dependencies.
+backend-install:
+	python3.12 -m venv backend/.venv
+	backend/.venv/bin/pip install -r backend/requirements-dev.txt
+
+# Run the API with auto-reload on http://localhost:8000 (docs at /docs).
+backend-dev:
+	cd backend && .venv/bin/uvicorn app.main:app --reload
+
+backend-test:
+	cd backend && .venv/bin/pytest -q
+
+backend-lint:
+	cd backend && .venv/bin/ruff check . && .venv/bin/ruff format --check .
+
+# Apply all Alembic migrations to the database in DATABASE_URL.
+migrate:
+	cd backend && .venv/bin/alembic upgrade head
+
+# Start the Expo dev server. Press i for the iOS simulator, or scan the QR code with Expo Go.
+mobile-start:
+	cd mobile && npx expo start
