@@ -1,0 +1,93 @@
+# DewBetter
+
+A mobile app that reads a skincare product's ingredient label, flags ingredients that are risky for *your* skin profile, and schedules your routine into Google Calendar with an agent that reasons over spacing and interaction rules. For example: retinol every other night, never on the same day as an exfoliant, vitamin C mornings only.
+
+Everything runs on free tools: local Postgres, a local LLM via Ollama, free-tier GPUs for fine-tuning, and Google's free Calendar API quota. No paid API keys.
+
+## Status
+
+Built in phases. Each phase is reviewed before the next starts.
+
+| Phase | Scope | Status |
+|---|---|---|
+| 1 | Repo scaffold, health check, latency metrics, decision log | Done |
+| 2 | Database schema | Not started |
+| 3 | Auth + profile/routine CRUD | Not started |
+| 4 | OCR pipeline (Tesseract) | Not started |
+| 5 | Ingredient database + deterministic matching | Not started |
+| 6 | OCR-cleanup model fine-tuning (QLoRA) | Not started |
+| 7 | Full scan pipeline + latency benchmarks | Not started |
+| 8 | Mobile UI | Not started |
+| 9 | Google Calendar OAuth + read/write tools | Not started |
+| 10 | Agentic routine scheduler | Not started |
+| 11 | Security pass | Not started |
+| 12 | CI | Not started |
+
+**Performance:** not measured yet. Per-stage p50/p95 latency will be benchmarked on real hardware in Phase 7 and reported here only after measurement.
+
+## Repository layout
+
+```
+backend/   FastAPI API, SQLAlchemy + Alembic, latency metrics. The Phase 10 agent will live here too.
+mobile/    Expo (React Native, TypeScript) app
+ml/        Offline fine-tuning of the OCR-cleanup model (Phase 6)
+infra/     Local setup scripts
+DECISION_LOG.md   Every architecture decision, with the alternatives rejected and why
+```
+
+## Prerequisites (macOS, Apple Silicon)
+
+- Native Homebrew at `/opt/homebrew` (see `DECISION_LOG.md` D-002)
+- Python 3.12
+- Postgres 17: `brew install postgresql@17 && brew services start postgresql@17`
+- Node 24 via fnm, pinned in `.node-version` (see the setup below)
+- Xcode with an iOS simulator, or the Expo Go app on a phone
+
+### fnm setup
+
+```bash
+brew install fnm
+fnm install          # run in the repo root; installs the version in .node-version
+fnm default system   # other projects keep using your global Node
+```
+
+Add to `~/.zshrc`:
+
+```bash
+eval "$(fnm env --use-on-cd --version-file-strategy=recursive --shell zsh)"
+autoload -U add-zsh-hook && _fnm_rehash() { rehash } && add-zsh-hook chpwd _fnm_rehash
+```
+
+`recursive` makes subfolders like `mobile/` find the root `.node-version`, and switches back to the default when you leave the repo. The rehash hook stops zsh from reusing a cached path to the old `node` after fnm switches versions.
+
+## Quickstart
+
+```bash
+make db-setup          # create the dewbetter role and databases
+make backend-install   # create backend/.venv and install pinned dependencies
+make migrate           # apply database migrations (none until Phase 2)
+make backend-dev       # API on http://localhost:8000, interactive docs at /docs
+make backend-test
+```
+
+```bash
+cd mobile && npm install
+make mobile-start      # press i for the iOS simulator
+```
+
+On a physical phone, `localhost` means the phone itself. Point the app at your Mac instead:
+
+```bash
+EXPO_PUBLIC_API_URL=http://<your-mac-LAN-IP>:8000 npx expo start
+```
+
+and run the API with `--host 0.0.0.0`.
+
+## API so far
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /health` | Liveness: the process is up. Never touches the database. |
+| `GET /health/ready` | Readiness: runs `SELECT 1`. Returns 503 if the database is unreachable. |
+| `GET /metrics` | Prometheus text format: per-stage and per-route latency histograms, stage error counts. |
+| `GET /metrics/latency` | JSON p50/p95 per pipeline stage over the last 1000 samples. |
