@@ -1,0 +1,68 @@
+"""Allowed values for the schema's fixed-choice columns.
+
+Each column stores plain text, and a named CHECK constraint limits it to these values
+(see DECISION_LOG.md D-011). The API layer in Phase 3 reuses the same enums for validation.
+"""
+
+from enum import StrEnum
+
+
+class SkinType(StrEnum):
+    NORMAL = "normal"
+    DRY = "dry"
+    OILY = "oily"
+    COMBINATION = "combination"
+
+
+class SkinConcern(StrEnum):
+    ACNE = "acne"
+    AGING = "aging"
+    HYPERPIGMENTATION = "hyperpigmentation"
+    REDNESS = "redness"
+
+
+class TimeOfDay(StrEnum):
+    """When a product is used, as set in a routine's schedule rule."""
+
+    AM = "am"
+    PM = "pm"
+    BOTH = "both"  # morning and evening
+    EITHER = "either"  # the scheduler picks
+
+
+class FrequencyKind(StrEnum):
+    DAILY = "daily"
+    EVERY_N_DAYS = "every_n_days"  # every_n_days = 2 means every other day
+    TIMES_PER_WEEK = "times_per_week"
+    WEEKDAYS = "weekdays"  # specific days, 0 = Monday ... 6 = Sunday
+
+
+class InteractionKind(StrEnum):
+    """How two ingredients must be kept apart."""
+
+    AVOID_SAME_DAY = "avoid_same_day"
+    AVOID_SAME_SESSION = "avoid_same_session"  # fine on one day if one is AM and the other PM
+    USE_WITH_CAUTION = "use_with_caution"  # a flag for the user, not a hard scheduling rule
+
+
+class ConflictSource(StrEnum):
+    """Why two products are marked as never-together."""
+
+    INGREDIENT_RULE = "ingredient_rule"  # derived from an ingredient interaction
+    USER = "user"  # the user declared it
+
+
+class ScanInputMethod(StrEnum):
+    PHOTO_OCR = "photo_ocr"
+    TYPED = "typed"
+
+
+class CalendarAction(StrEnum):
+    CREATE = "create"
+    UPDATE = "update"
+    DELETE = "delete"
+
+
+class SyncStatus(StrEnum):
+    SUCCEEDED = "succeeded"
+    FAILED = "failed"

@@ -1,0 +1,67 @@
+from __future__ import annotations
+
+import uuid
+from typing import TYPE_CHECKING
+
+from sqlalchemy import CheckConstraint, ForeignKey, String, Text, UniqueConstraint, false, text
+from sqlalchemy.dialects.postgresql import ARRAY
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.db import Base
+from app.models.choices import SkinConcern, SkinType
+from app.models.common import TimestampMixin, one_of, uuid_primary_key
+
+if TYPE_CHECKING:
+    from app.models.ingredient import Ingredient
+    from app.models.user import User
+
+_ALLOWED_CONCERNS = ", ".join(f"'{concern}'" for concern in SkinConcern)
+
+
+class SkinProfile(TimestampMixin, Base):
+    """Exactly one per user (unique user_id). Drives the personalized flags in Phase 5."""
+
+    __tablename__ = "skin_profiles"
+    __table_args__ = (
+        CheckConstraint(one_of("skin_type", SkinType), name="skin_type_valid"),
+        # <@ means "is contained by": every listed concern must be an allowed value.
+        CheckConstraint(f"concerns <@ ARRAY[{_ALLOWED_CONCERNS}]::text[]", name="concerns_valid"),
+    )
+
+    id: Mapped[uuid.UUID] = uuid_primary_key()
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), unique=True
+    )
+    # NULL means the user hasn't said, or doesn't know.
+    skin_type: Mapped[str | None] = mapped_column(String(20))
+    is_sensitive: Mapped[bool] = mapped_column(default=False, server_default=false())
+    concerns: Mapped[list[str]] = mapped_column(
+        ARRAY(Text), default=list, server_default=text("'{}'")
+    )
+
+    user: Mapped[User] = relationship(back_populates="skin_profile")
+    avoided_ingredients: Mapped[list[AvoidedIngredient]] = relationship(
+        back_populates="skin_profile", cascade="all, delete-orphan", passive_deletes=True
+    )
+
+
+class AvoidedIngredient(TimestampMixin, Base):
+    """An ingredient the user reacts to or wants to avoid."""
+
+    __tablename__ = "avoided_ingredients"
+    __table_args__ = (UniqueConstraint("skin_profile_id", "raw_name"),)
+
+    id: Mapped[uuid.UUID] = uuid_primary_key()
+    skin_profile_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("skin_profiles.id", ondelete="CASCADE")
+    )
+    # Exactly as the user typed it.
+    raw_name: Mapped[str] = mapped_column(String(255))
+    # The matched curated ingredient, set by the matching engine in Phase 5. NULL means no match.
+    ingredient_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("ingredients.id", ondelete="SET NULL"), index=True
+    )
+    reason: Mapped[str | None] = mapped_column(Text)
+
+    skin_profile: Mapped[SkinProfile] = relationship(back_populates="avoided_ingredients")
+    ingredient: Mapped[Ingredient | None] = relationship()
