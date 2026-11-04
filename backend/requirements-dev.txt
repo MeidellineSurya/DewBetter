@@ -1,0 +1,5 @@
+# Test and lint tools. Installs the runtime deps too.
+-r requirements.txt
+pytest==9.2.0
+httpx2==2.16.0  # HTTP client used by FastAPI's TestClient (successor to httpx)
+ruff==0.17.3
