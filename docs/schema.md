@@ -1,0 +1,77 @@
+# Database schema
+
+Twelve tables in Postgres 17, created by one Alembic migration in `backend/alembic/versions/`. Models live in `backend/app/models/`. The decisions behind the design are in `DECISION_LOG.md`, entries D-010 to D-016.
+
+## Relationships
+
+```mermaid
+erDiagram
+    users ||--o| skin_profiles : has
+    skin_profiles ||--o{ avoided_ingredients : lists
+    users ||--o{ routines : owns
+    users ||--o{ products : owns
+    routines ||--o{ product_schedule_rules : contains
+    products ||--o{ product_schedule_rules : "scheduled by"
+    products ||--o{ product_ingredients : "made of"
+    ingredients |o--o{ product_ingredients : "matched to"
+    ingredients |o--o{ avoided_ingredients : "matched to"
+    ingredients ||--o{ ingredient_interactions : "pair a and b"
+    ingredient_interactions |o--o{ product_conflicts : derives
+    products ||--o{ product_conflicts : "pair a and b"
+    users ||--o{ scans : submits
+    products |o--o{ scans : "saved as"
+    users ||--o{ calendar_sync_log : logs
+    product_schedule_rules |o--o{ calendar_sync_log : wrote
+```
+
+## Tables
+
+| Table | Owned by | Purpose |
+|---|---|---|
+| `users` | | Account. Email stored lowercase. |
+| `skin_profiles` | user, exactly one | Skin type, sensitivity, concerns. Drives personalized flags. |
+| `avoided_ingredients` | skin profile | Ingredients the user reacts to, as typed, plus the matched curated ingredient. |
+| `routines` | user, any number | Named set of products. Active routines are scheduled together. |
+| `products` | user | Private, editable product. Needn't be a known brand. |
+| `product_ingredients` | product | Ingredient list in label order. Keeps the raw name even when unmatched. |
+| `product_schedule_rules` | user | A product's place in a routine: time of day and frequency. |
+| `ingredients` | shared | Curated ingredient database, loaded from a cited source in Phase 5. |
+| `ingredient_interactions` | shared | Never-together rules between two ingredients, each with a citation. |
+| `product_conflicts` | user | Never-together marks between two products, derived or user-declared. |
+| `scans` | user | Submitted ingredient text, from OCR or typed. Photos are never stored. |
+| `calendar_sync_log` | user | Append-only record of every Google Calendar write. |
+
+Deleting a user deletes every row they own. The shared ingredient tables are untouched.
+
+## How routine rules map to the schema
+
+| Rule | Where it lives |
+|---|---|
+| Retinol every other night | `product_schedule_rules`: `time_of_day = pm`, `frequency_kind = every_n_days`, `every_n_days = 2` |
+| Vitamin C mornings only | `product_schedule_rules`: `time_of_day = am` |
+| Exfoliant on Mondays and Thursdays | `product_schedule_rules`: `frequency_kind = weekdays`, `weekdays = {0, 3}` (0 is Monday) |
+| Never retinol on the same day as an exfoliant | `ingredient_interactions` row between the two ingredients with `kind = avoid_same_day`. Any two of the user's products containing them get a derived `product_conflicts` row. |
+| "I never use these two together" | `product_conflicts` row with `source = user` |
+
+## Rules the database enforces
+
+These are constraints in Postgres, not just API validation, and each one has a test in `backend/tests/schema/`.
+
+- **Fixed choices:** skin type, concerns, time of day, frequency kind, interaction kind, scan input method, and calendar action and status are each limited to known values.
+- **Frequency shape:** each frequency kind requires its own field and forbids the others. For example, "every N days" needs N of at least 2 and no weekday list.
+- **One of each:** one skin profile per user, one rule per product per routine, one interaction per ingredient pair, and unique routine names per user.
+- **Same owner:** every link between two user-owned rows must stay within one user. A schedule rule, conflict, scan or calendar entry can't point at another user's product, routine or rule. Composite foreign keys enforce this.
+- **Pairs stored once:** interaction and conflict pairs are stored smallest ID first. Use `ordered_pair()` in `app/models/common.py`.
+- **Conflict provenance:** a derived conflict must name its ingredient rule, and a user-declared one must not. Each pair allows one user-declared row and one derived row per rule.
+- **Citations required:** every ingredient interaction must have a source.
+- **Failures explained:** a failed calendar write must record an error message.
+
+## Not in the schema yet
+
+| Missing | Arrives in |
+|---|---|
+| Ingredient risk attributes and matching embeddings | Phase 5, shaped by the data source you choose |
+| Match confidence on product and avoided ingredients | Phase 5 |
+| Google OAuth tokens, encrypted | Phases 9 and 11 |
+| Agent runs and reasoning traces | Phase 10 |
+| Preferred morning and evening times for calendar events | Phases 9 and 10 |

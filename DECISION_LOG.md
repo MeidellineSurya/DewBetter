@@ -96,3 +96,64 @@ Every non-trivial architecture decision, the alternatives rejected, and why. Ent
 | Dependencies | Ollama's HTTP API only | langgraph, langchain-core, langchain-ollama |
 
 - **Model size, same phase:** this machine has 16 GB of unified memory. Candidates are Qwen2.5-3B and Qwen2.5-7B at 4-bit quantization. Both should fit, but I'll measure speed and constraint-following on real scheduling prompts before choosing. Multi-step constraint planning is genuinely hard for small models, which is why the constraint checks themselves will be deterministic code the agent calls as tools.
+
+---
+
+## D-010 — UUID primary keys
+
+- **Date / phase:** 2026-11-05 · Phase 2 · **Accepted**
+- **Decision:** Every table uses a UUID primary key. Python generates it by default, and Postgres's `gen_random_uuid()` covers rows inserted with plain SQL.
+- **Why:** The mobile app is meant to be local-first. With UUIDs it can create products and routines offline and sync them later without ID collisions. IDs in URLs also don't reveal row counts or invite guessing neighbouring records, although authorization checks are still what actually protects data.
+- **Rejected:** auto-incrementing integers. Smaller and easier to read, but they need the server to hand out IDs.
+- **Revisit if:** index size or insert speed matters. UUIDv7, which is time-ordered and keeps indexes compact, becomes easy once the project moves to Python 3.14.
+
+## D-011 — Text columns with named CHECK constraints instead of Postgres ENUM types
+
+- **Date / phase:** 2026-11-05 · Phase 2 · **Accepted**
+- **Decision:** Fixed-choice columns such as `skin_type` and `frequency_kind` are plain text, limited by a named CHECK constraint generated from the Python enums in `app/models/choices.py`.
+- **Why:** Changing the allowed values later is an ordinary migration that drops and re-adds a constraint. Native ENUM types are awkward to change: a new value can't be used in the same transaction that adds it, and removing a value means rebuilding the type. Named constraints also make test failures precise, because each test asserts which constraint fired.
+- **Rejected:** native Postgres ENUM types; validation in the API only, which would let bad rows in through scripts or future code paths.
+
+## D-012 — Schedule rules are the routine-to-product link
+
+- **Date / phase:** 2026-11-05 · Phase 2 · **Accepted**
+- **Context:** Users can have several routines (your answer before Phase 2). A product such as a cleanser may sit in more than one.
+- **Decision:** `product_schedule_rules` is the link table itself: one row per product per routine, holding time of day and frequency. The same product can follow different rules in different routines.
+- **Frequency model:** one of `daily`, `every_n_days`, `times_per_week` or `weekdays`, each with exactly the fields it needs. A CHECK constraint enforces the shape.
+- **Multiple routines:** every routine has `is_active`. The Phase 10 agent schedules all active routines together and checks conflicts across them, so separate morning and evening routines work. Deactivating a routine, such as a summer one, leaves it out.
+- **Rejected:** a separate routine-products table plus a rules table, which needs two rows to express one fact; rules per product regardless of routine, which can't express "twice a week in summer, every other day in winter".
+
+## D-013 — Never-together: ingredient rules are the source of truth, product marks are stored
+
+- **Date / phase:** 2026-11-05 · Phase 2 · **Accepted**
+- **Context:** Your answer before Phase 2: check never-together rules between ingredients, mark products that contain clashing ingredients, and support both levels.
+- **Decision:**
+  - `ingredient_interactions` holds rules between two curated ingredients. Each has a kind (`avoid_same_day`, `avoid_same_session` or `use_with_caution`), a plain-language reason, and a required citation.
+  - `product_conflicts` stores marks between two of a user's products. Derived marks have `source = ingredient_rule` and name the interaction that caused them, one row per rule. Users can also declare a pair themselves with `source = user`.
+- **Why store the marks rather than compute them on every read:** the scheduler and the UI read them often, the user wanted products visibly marked, and user-declared marks have to be stored anyway.
+- **The cost:** derived marks can go stale. Whenever a product's ingredient list changes, Phase 5 must recompute that product's derived marks. Deleting an interaction removes its derived marks automatically through the foreign key.
+- **Rejected:** product-level rules only, which means writing the same retinol and AHA rule for every product pair; ingredient-level only, which loses user-declared pairs.
+
+## D-014 — Composite foreign keys keep cross-table links within one user
+
+- **Date / phase:** 2026-11-05 · Phase 2 · **Accepted**
+- **Decision:** Every link between two user-owned rows carries `user_id` and points at its target through a composite key, for example `(product_id, user_id)` to `products(id, user_id)`. The database itself refuses a rule that puts another user's product into your routine. Six links work this way: schedule rule to routine and to product, conflict to each of its two products, scan to product, and calendar entry to schedule rule.
+- **Why:** The API will check ownership too. This is a second layer, because a missed check in one endpoint would otherwise silently link two users' data.
+- **Nullable links:** a scan's product and a calendar entry's rule become NULL when the target is deleted. Plain `SET NULL` on a composite key would also null `user_id`, which must never be NULL. These two keys use `SET NULL (product_id)` and `SET NULL (schedule_rule_id)`, a Postgres 15 form that clears only the named column. I first assumed SQLAlchemy couldn't express that and planned to leave these two checks to the API; testing showed SQLAlchemy 2.1 handles it, so the database enforces them too.
+- **ORM note:** the schedule rule's two composite keys share `user_id`. Only the routine relationship writes it, using the pattern from the SQLAlchemy docs section "Overlapping Foreign Keys".
+
+## D-015 — Scans store text, never photos
+
+- **Date / phase:** 2026-11-05 · Phase 2 · **Accepted**
+- **Context:** Your answer before Phase 2: keep the extracted label text, or let users type ingredients in.
+- **Decision:** A `scans` row holds `raw_text`, either Tesseract's output or what the user typed, with `input_method` recording which. The cleaned ingredient list from Phase 7 goes in `cleaned_ingredients`. The photo is discarded after OCR.
+- **Why:** No user images to store, secure or delete, which makes Phase 11 simpler.
+- **Consequence:** the Phase 6 evaluation set of real label photos must be collected separately, with photos you take yourself, not from user scans.
+
+## D-016 — Schema tests run the real migration on a real Postgres test database
+
+- **Date / phase:** 2026-11-05 · Phase 2 · **Accepted**
+- **Decision:** At the start of each test run, `dewbetter_test` is wiped and rebuilt by running the Alembic migration. Each test runs in a transaction that is rolled back. Tests assert the exact constraint name that rejected bad data. A guard refuses to run unless the database name ends in `_test`.
+- **Why:** The constraints are Postgres features: arrays, NULLS NOT DISTINCT, and CHECK constraints with SQL's NULL rules. SQLite would not behave the same. Running the migration rather than `create_all()` also tests the migration itself, and a further test checks that the models and migration match.
+- **Evidence it was worth it:** the first run caught a real hole. A frequency CHECK passed when a required field was NULL, because SQL treats a comparison with NULL as unknown and Postgres lets unknown pass. Fixed with explicit `IS NOT NULL` checks, and covered by tests.
+- **Rejected:** SQLite in-memory tests, which are faster but can't run these constraints; mocking the database, which tests nothing about the schema.

@@ -11,7 +11,7 @@ Built in phases. Each phase is reviewed before the next starts.
 | Phase | Scope | Status |
 |---|---|---|
 | 1 | Repo scaffold, health check, latency metrics, decision log | Done |
-| 2 | Database schema | Not started |
+| 2 | Database schema | Done |
 | 3 | Auth + profile/routine CRUD | Not started |
 | 4 | OCR pipeline (Tesseract) | Not started |
 | 5 | Ingredient database + deterministic matching | Not started |
@@ -32,6 +32,7 @@ backend/   FastAPI API, SQLAlchemy + Alembic, latency metrics. The Phase 10 agen
 mobile/    Expo (React Native, TypeScript) app
 ml/        Offline fine-tuning of the OCR-cleanup model (Phase 6)
 infra/     Local setup scripts
+docs/      Design docs. Start with docs/schema.md for the database.
 DECISION_LOG.md   Every architecture decision, with the alternatives rejected and why
 ```
 
@@ -65,9 +66,17 @@ autoload -U add-zsh-hook && _fnm_rehash() { rehash } && add-zsh-hook chpwd _fnm_
 ```bash
 make db-setup          # create the dewbetter role and databases
 make backend-install   # create backend/.venv and install pinned dependencies
-make migrate           # apply database migrations (none until Phase 2)
+make migrate           # apply database migrations
 make backend-dev       # API on http://localhost:8000, interactive docs at /docs
 make backend-test
+```
+
+The schema tests in `backend/tests/schema/` need Postgres running. They wipe and rebuild `dewbetter_test` on every run and refuse to touch any database whose name doesn't end in `_test`. Point them elsewhere with `TEST_DATABASE_URL`.
+
+After changing a model, generate and review a migration:
+
+```bash
+cd backend && .venv/bin/alembic revision --autogenerate -m "describe the change"
 ```
 
 ```bash
