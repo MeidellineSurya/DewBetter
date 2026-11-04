@@ -9,6 +9,8 @@ requires-python = ">=3.12"
 testpaths = ["tests"]
 pythonpath = ["."]
 addopts = "-ra"
+# Treat SQLAlchemy configuration warnings (e.g. ambiguous relationships) as test failures.
+filterwarnings = ["error::sqlalchemy.exc.SAWarning"]
 
 [tool.ruff]
 line-length = 100
@@ -18,3 +20,8 @@ extend-exclude = ["alembic/versions"]
 [tool.ruff.lint]
 # E/F: pycodestyle + pyflakes, I: import sorting, B: bugbear, UP: modern Python syntax
 select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.isort]
+# The backend/alembic/ migrations folder shares the library's name; without this, the import
+# sorter mistakes `from alembic import ...` for one of our own modules.
+known-third-party = ["alembic"]
