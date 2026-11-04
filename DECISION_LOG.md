@@ -157,3 +157,57 @@ Every non-trivial architecture decision, the alternatives rejected, and why. Ent
 - **Why:** The constraints are Postgres features: arrays, NULLS NOT DISTINCT, and CHECK constraints with SQL's NULL rules. SQLite would not behave the same. Running the migration rather than `create_all()` also tests the migration itself, and a further test checks that the models and migration match.
 - **Evidence it was worth it:** the first run caught a real hole. A frequency CHECK passed when a required field was NULL, because SQL treats a comparison with NULL as unknown and Postgres lets unknown pass. Fixed with explicit `IS NOT NULL` checks, and covered by tests.
 - **Rejected:** SQLite in-memory tests, which are faster but can't run these constraints; mocking the database, which tests nothing about the schema.
+
+---
+
+## D-017 — Short-lived JWT access tokens plus single-use refresh tokens
+
+- **Date / phase:** 2026-11-05 · Phase 3 · **Accepted**
+- **Decision:**
+  - **Access token:** a JWT signed with HS256, valid for 15 minutes. It carries the user ID, a type, and issue and expiry times. Decoding pins the algorithm, which blocks "alg: none" and algorithm-swap forgeries. Every request still loads the user, so a deleted account's token stops working at once.
+  - **Refresh token:** 256 random bits, valid for 30 days. The server stores only its SHA-256 hash. Each one works once: refreshing revokes it and issues a new pair. The token row is locked during refresh, so two simultaneous refreshes can't both succeed.
+  - **Reuse detection:** if a revoked refresh token is presented again, it was probably stolen, so every session for that user is revoked.
+  - **Logout** revokes the refresh token and needs no access token, so an app whose access token expired can still log out.
+- **Known trade-off:** after logout, the current access token keeps working until it expires, at most 15 minutes. That is the price of not checking a token list on every request. A test documents it, and the app should discard the token on logout.
+- **Why SHA-256 and not argon2 for refresh tokens:** slow hashing protects guessable secrets like passwords. A 256-bit random token can't be guessed, so a fast hash loses nothing.
+- **Rejected:**
+  - *One long-lived JWT:* simplest, but impossible to revoke when a phone is lost.
+  - *JWT refresh tokens:* revocation still needs a database lookup, so signing them adds nothing.
+  - *Cookie sessions:* awkward for a native mobile app, and the brief asks for JWT.
+- **Revisit in Phase 11:** used and expired token rows accumulate and need periodic cleanup, and login and refresh need rate limiting.
+
+## D-018 — Passwords: argon2id, length-only rule, no account probing through login
+
+- **Date / phase:** 2026-11-05 · Phase 3 · **Accepted**
+- **Decision:**
+  - Hash with argon2id through `argon2-cffi`, using its defaults: 3 passes over 64 MiB with 4 lanes, the low-memory profile from RFC 9106. Each hash records its own parameters, and a successful login rehashes anything made with weaker settings.
+  - Passwords must be 12 to 128 characters. No composition rules such as "one digit, one symbol", following NIST's guidance that length matters and composition rules mostly produce predictable passwords. The upper bound caps hashing work per request.
+  - Unknown email and wrong password return the same 401 and take about the same time, because a dummy hash is verified when the email doesn't exist.
+- **Accepted leak:** registration returns 409 for an email that's already taken, which reveals that the account exists. Most sign-up flows accept this. Rate limiting in Phase 11 limits bulk probing.
+- **Rejected:**
+  - *bcrypt:* can only use the first 72 bytes of a password. Older versions silently truncate and newer ones reject longer input, so it would force a lower length limit or pre-hashing.
+  - *passlib:* no longer maintained.
+  - *pwdlib:* a thin wrapper over the same argon2 library, one more layer to explain.
+
+## D-019 — Ownership: every query is scoped to the user, and other users' data returns 404
+
+- **Date / phase:** 2026-11-05 · Phase 3 · **Accepted**
+- **Decision:** Every lookup filters by the current user's ID, so another user's product, routine or profile is simply "not found". The API answers 404 rather than 403, so a guessed ID doesn't reveal that the resource exists. The composite foreign keys from D-014 are the second layer if a query ever forgets the filter.
+- **Rejected:** 403 for other users' resources, which confirms the ID is real.
+
+## D-020 — API shape
+
+- **Date / phase:** 2026-11-05 · Phase 3 · **Accepted**
+- **Resources:** plural collections, `/products` and `/routines`, plus a singular `/profile` because each user has exactly one. `PUT /profile` replaces the whole profile and returns 201 the first time, 200 after.
+- **Products added beyond the brief:** Phase 3 named `/profile` and `/routine`, but a routine is a list of products, so routines are unusable without a way to create products. Products currently take a typed ingredient list; Phase 4 adds filling it from a scan.
+- **Schedule rules** live at `PUT /routines/{routine_id}/products/{product_id}`. A product appears at most once per routine, so the pair identifies the rule. PUT adds it with 201 or replaces it with 200, and DELETE removes it.
+- **Frequency** is a tagged union. `kind` picks the variant, and each variant accepts exactly its own fields, mirroring the database constraint. For example `{"kind": "every_n_days", "every_n_days": 2}`.
+- **Strict input:** request bodies reject unknown fields, so a typo becomes a 422 rather than being silently ignored.
+- **Login** takes a JSON body, and protected endpoints read a standard `Authorization: Bearer` header. In the interactive docs at `/docs`, paste an access token into "Authorize".
+- **Rejected:** OAuth2's form-encoded password flow, which only exists to make the docs page's login button work and is unnatural for a mobile client.
+
+## D-021 — API tests share the rolled-back test session
+
+- **Date / phase:** 2026-11-05 · Phase 3 · **Accepted**
+- **Decision:** API tests replace the app's database dependency with the test's own session from D-016. Everything an endpoint commits is rolled back when the test ends, and tests can set up or inspect rows directly, for example by expiring a refresh token.
+- **Trade-off:** in production every request gets a fresh session, but in tests requests share one. A bug that only appears with stale objects across requests could hide. Each commit expires loaded objects, which narrows the gap, and the live smoke test against a running server covers the real per-request path.

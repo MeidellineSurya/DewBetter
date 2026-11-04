@@ -12,7 +12,7 @@ Built in phases. Each phase is reviewed before the next starts.
 |---|---|---|
 | 1 | Repo scaffold, health check, latency metrics, decision log | Done |
 | 2 | Database schema | Done |
-| 3 | Auth + profile/routine CRUD | Not started |
+| 3 | Auth + profile, product and routine CRUD | Done |
 | 4 | OCR pipeline (Tesseract) | Not started |
 | 5 | Ingredient database + deterministic matching | Not started |
 | 6 | OCR-cleanup model fine-tuning (QLoRA) | Not started |
@@ -69,9 +69,16 @@ make backend-install   # create backend/.venv and install pinned dependencies
 make migrate           # apply database migrations
 make backend-dev       # API on http://localhost:8000, interactive docs at /docs
 make backend-test
+make backend-coverage  # same tests, plus a line-coverage report for app/
 ```
 
-The schema tests in `backend/tests/schema/` need Postgres running. They wipe and rebuild `dewbetter_test` on every run and refuse to touch any database whose name doesn't end in `_test`. Point them elsewhere with `TEST_DATABASE_URL`.
+The schema and API tests need Postgres running. They wipe and rebuild `dewbetter_test` on every run and refuse to touch any database whose name doesn't end in `_test`. Point them elsewhere with `TEST_DATABASE_URL`.
+
+Outside development, the API refuses to start without a real signing secret:
+
+```bash
+APP_ENV=production JWT_SECRET="$(python3 -c 'import secrets; print(secrets.token_urlsafe(48))')" ...
+```
 
 After changing a model, generate and review a migration:
 
@@ -94,9 +101,24 @@ and run the API with `--host 0.0.0.0`.
 
 ## API so far
 
+Interactive docs with request and response schemas are at `/docs` while the API runs. To call protected endpoints there, register or log in, then paste the `access_token` into "Authorize".
+
 | Endpoint | Purpose |
 |---|---|
 | `GET /health` | Liveness: the process is up. Never touches the database. |
 | `GET /health/ready` | Readiness: runs `SELECT 1`. Returns 503 if the database is unreachable. |
 | `GET /metrics` | Prometheus text format: per-stage and per-route latency histograms, stage error counts. |
 | `GET /metrics/latency` | JSON p50/p95 per pipeline stage over the last 1000 samples. |
+| `POST /auth/register` | Create an account. Returns an access and refresh token pair. |
+| `POST /auth/login` | Exchange email and password for a token pair. |
+| `POST /auth/refresh` | Exchange a refresh token for a new pair. Each refresh token works once. |
+| `POST /auth/logout` | Revoke a refresh token. |
+| `GET /auth/me` | The signed-in user. |
+| `GET`, `PUT /profile` | Read, or create and replace, the skin profile. |
+| `GET`, `POST /products` | List or add products. |
+| `GET`, `PATCH`, `DELETE /products/{id}` | Read, partly update, or delete one product. |
+| `GET`, `POST /routines` | List or add routines. |
+| `GET`, `PATCH`, `DELETE /routines/{id}` | Read, rename or deactivate, or delete one routine. |
+| `PUT`, `DELETE /routines/{id}/products/{product_id}` | Add a product to a routine with its schedule rule, change the rule, or remove it. |
+
+Every endpoint except health, metrics and the first four auth routes needs `Authorization: Bearer <access_token>`.

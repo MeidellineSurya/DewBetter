@@ -1,6 +1,6 @@
 # Database schema
 
-Twelve tables in Postgres 17, created by one Alembic migration in `backend/alembic/versions/`. Models live in `backend/app/models/`. The decisions behind the design are in `DECISION_LOG.md`, entries D-010 to D-016.
+Thirteen tables in Postgres 17, created by the Alembic migrations in `backend/alembic/versions/`. Models live in `backend/app/models/`. The decisions behind the design are in `DECISION_LOG.md`, entries D-010 to D-016, plus D-017 for refresh tokens.
 
 ## Relationships
 
@@ -21,6 +21,7 @@ erDiagram
     users ||--o{ scans : submits
     products |o--o{ scans : "saved as"
     users ||--o{ calendar_sync_log : logs
+    users ||--o{ refresh_tokens : "signed in with"
     product_schedule_rules |o--o{ calendar_sync_log : wrote
 ```
 
@@ -40,6 +41,7 @@ erDiagram
 | `product_conflicts` | user | Never-together marks between two products, derived or user-declared. |
 | `scans` | user | Submitted ingredient text, from OCR or typed. Photos are never stored. |
 | `calendar_sync_log` | user | Append-only record of every Google Calendar write. |
+| `refresh_tokens` | user | SHA-256 hashes of issued refresh tokens, each usable once. |
 
 Deleting a user deletes every row they own. The shared ingredient tables are untouched.
 
