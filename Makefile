@@ -1,6 +1,6 @@
 # Common commands. Each target is a plain shell line or two, so you can also run them by hand.
 
-.PHONY: db-setup backend-install backend-dev backend-test backend-lint migrate mobile-start
+.PHONY: db-setup backend-install backend-dev backend-test backend-coverage backend-lint migrate mobile-start
 
 # Create the dewbetter role and databases in local Postgres 17.
 db-setup:
@@ -17,6 +17,10 @@ backend-dev:
 
 backend-test:
 	cd backend && .venv/bin/pytest -q
+
+# Same tests, plus which lines of app/ they never ran.
+backend-coverage:
+	cd backend && .venv/bin/pytest -q --cov=app --cov-report=term-missing
 
 backend-lint:
 	cd backend && .venv/bin/ruff check . && .venv/bin/ruff format --check .

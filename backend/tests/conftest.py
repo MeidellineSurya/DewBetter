@@ -1,11 +1,25 @@
+"""Fixtures shared by every test.
+
+Database fixtures: once per test run, the test database's schema is wiped and rebuilt by
+running the Alembic migrations, so tests exercise the real migration rather than
+Base.metadata.create_all(). Each test then runs inside a transaction that is rolled back
+afterwards, so tests never see each other's rows. Tests that don't ask for `db` never touch
+Postgres. Requires Postgres running with the dewbetter_test database (make db-setup).
+"""
+
 from collections.abc import Iterator
 
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from sqlalchemy import Engine, create_engine, text
+from sqlalchemy.engine import make_url
+from sqlalchemy.exc import OperationalError
+from sqlalchemy.orm import Session
 
 from app.main import create_app
 from app.observability.timing import REGISTRY, latency_window
+from tests.database import TEST_DATABASE_URL, run_alembic
 
 
 @pytest.fixture
@@ -34,3 +48,51 @@ def sample_value(name: str, labels: dict[str, str]) -> float:
     Prometheus counters can't be reset, so tests compare before/after values instead.
     """
     return REGISTRY.get_sample_value(name, labels) or 0.0
+
+
+@pytest.fixture(scope="session")
+def migrated_engine() -> Iterator[Engine]:
+    url = make_url(TEST_DATABASE_URL)
+
+    # These tests drop the whole schema. Never let them run against a real database.
+    if not (url.database or "").endswith("_test"):
+        pytest.exit(
+            f"Refusing to run database tests against {url.database!r}: "
+            "its name must end in _test, because these tests drop and recreate its schema.",
+            returncode=2,
+        )
+
+    engine = create_engine(url)
+    try:
+        with engine.connect():
+            pass
+    except OperationalError as error:
+        pytest.fail(
+            f"Can't reach the test database at {url.render_as_string(hide_password=True)}. "
+            f"Start Postgres and run `make db-setup`.\n{error.orig}",
+            pytrace=False,
+        )
+
+    with engine.begin() as connection:
+        connection.execute(text("DROP SCHEMA public CASCADE"))
+        connection.execute(text("CREATE SCHEMA public"))
+    run_alembic(engine, "upgrade", "head")
+
+    yield engine
+    engine.dispose()
+
+
+@pytest.fixture
+def db(migrated_engine: Engine) -> Iterator[Session]:
+    """A session whose changes are all rolled back when the test ends."""
+    connection = migrated_engine.connect()
+    outer_transaction = connection.begin()
+    # create_savepoint: commits inside the test, including the API's own db.commit() calls,
+    # only release a savepoint, so the outer rollback below still undoes everything.
+    session = Session(bind=connection, join_transaction_mode="create_savepoint")
+    try:
+        yield session
+    finally:
+        session.close()
+        outer_transaction.rollback()
+        connection.close()

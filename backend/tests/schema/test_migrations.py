@@ -4,7 +4,7 @@ from sqlalchemy import Engine, inspect
 
 import app.models  # noqa: F401  (registers every model on Base.metadata)
 from app.db import Base
-from tests.schema.helpers import run_alembic
+from tests.database import run_alembic
 
 
 def test_migration_creates_every_model_table(migrated_engine: Engine) -> None:

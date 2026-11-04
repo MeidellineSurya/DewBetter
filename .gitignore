@@ -24,3 +24,7 @@ ml/outputs/
 ml/**/*.safetensors
 ml/**/*.gguf
 ml/**/*.bin
+
+# Test coverage output
+.coverage
+htmlcov/

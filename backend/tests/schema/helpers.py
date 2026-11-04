@@ -1,11 +1,7 @@
 """Small factories and assertions shared by the schema tests."""
 
-from pathlib import Path
-
 import pytest
-from alembic import command
-from alembic.config import Config
-from sqlalchemy import Engine, func, select
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -19,17 +15,6 @@ from app.models import (
 )
 from app.models.choices import FrequencyKind, InteractionKind, TimeOfDay
 from app.models.common import ordered_pair
-
-BACKEND_DIR = Path(__file__).resolve().parents[2]
-
-
-def run_alembic(engine: Engine, action: str, revision: str) -> None:
-    """Run `alembic upgrade|downgrade <revision>` on the given engine's database."""
-    config = Config(str(BACKEND_DIR / "alembic.ini"))
-    with engine.begin() as connection:
-        # alembic/env.py uses this connection instead of the dev DATABASE_URL.
-        config.attributes["connection"] = connection
-        getattr(command, action)(config, revision)
 
 
 def assert_rejected(db: Session, constraint: str, *rows: object) -> None:
