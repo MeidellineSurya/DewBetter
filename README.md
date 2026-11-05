@@ -13,7 +13,7 @@ Built in phases. Each phase is reviewed before the next starts.
 | 1 | Repo scaffold, health check, latency metrics, decision log | Done |
 | 2 | Database schema | Done |
 | 3 | Auth + profile, product and routine CRUD | Done |
-| 4 | OCR pipeline (Tesseract) | Not started |
+| 4 | OCR pipeline (Tesseract) | Done |
 | 5 | Ingredient database + deterministic matching | Not started |
 | 6 | OCR-cleanup model fine-tuning (QLoRA) | Not started |
 | 7 | Full scan pipeline + latency benchmarks | Not started |
@@ -41,6 +41,7 @@ DECISION_LOG.md   Every architecture decision, with the alternatives rejected an
 - Native Homebrew at `/opt/homebrew` (see `DECISION_LOG.md` D-002)
 - Python 3.12
 - Postgres 17: `brew install postgresql@17 && brew services start postgresql@17`
+- Tesseract 5: `brew install tesseract`. If it isn't on your PATH, set `TESSERACT_CMD` in `backend/.env`. Tests that need it are skipped, with a reason, when it's missing.
 - Node 24 via fnm, pinned in `.node-version` (see the setup below)
 - Xcode with an iOS simulator, or the Expo Go app on a phone
 
@@ -120,5 +121,8 @@ Interactive docs with request and response schemas are at `/docs` while the API 
 | `GET`, `POST /routines` | List or add routines. |
 | `GET`, `PATCH`, `DELETE /routines/{id}` | Read, rename or deactivate, or delete one routine. |
 | `PUT`, `DELETE /routines/{id}/products/{product_id}` | Add a product to a routine with its schedule rule, change the rule, or remove it. |
+| `POST /scans` | Upload a label photo, as multipart field `image`. Runs OCR and saves the raw text. |
+| `POST /scans/text` | Save a typed or pasted ingredient list instead. |
+| `GET /scans`, `GET /scans/{id}` | Your recent scans, newest first, or one scan. |
 
 Every endpoint except health, metrics and the first four auth routes needs `Authorization: Bearer <access_token>`.

@@ -211,3 +211,37 @@ Every non-trivial architecture decision, the alternatives rejected, and why. Ent
 - **Date / phase:** 2026-11-05 · Phase 3 · **Accepted**
 - **Decision:** API tests replace the app's database dependency with the test's own session from D-016. Everything an endpoint commits is rolled back when the test ends, and tests can set up or inspect rows directly, for example by expiring a refresh token.
 - **Trade-off:** in production every request gets a fresh session, but in tests requests share one. A bug that only appears with stale objects across requests could hide. Each commit expires loaded objects, which narrows the gap, and the live smoke test against a running server covers the real per-request path.
+
+---
+
+## D-022 — Run Tesseract's command-line tool directly, image on stdin
+
+- **Date / phase:** 2026-11-05 · Phase 4 · **Accepted**
+- **Decision:** Tesseract 5.5, installed natively through Homebrew (D-002), runs once per scan as a subprocess. The prepared PNG goes in on stdin and the text comes back on stdout, with no temporary files. The command is an argument list, never a shell string, and is stopped after 30 seconds.
+- **Settings:** English, page segmentation mode 3 (fully automatic layout, Tesseract's default), and a stated 300 DPI. Phone photos carry no meaningful DPI, and without one Tesseract guesses 70 and warns. The segmentation mode is a setting so Phase 7 can tune it against real photos.
+- **Known cost:** every call starts a new process and loads the language model. A prototype on a clean synthetic label took about 36 ms just to start, of about 63 ms in total. Those were five runs on an easy image, not a benchmark, and the real breakdown is Phase 7's job.
+- **Rejected:**
+  - *pytesseract:* a wrapper around the same command-line tool that writes temporary files. It adds a dependency without changing how Tesseract runs.
+  - *tesserocr:* binds Tesseract's library directly and keeps the model loaded between calls, which removes the startup cost. It often has to be compiled against the installed Tesseract, which is more setup to explain. It's the first thing to try if Phase 7 shows startup dominating OCR time.
+- **Not handled yet:** many simultaneous scans each start a Tesseract process, and Tesseract can use several CPU threads per process. Limiting how many run at once belongs with the Phase 7 load measurements and the Phase 11 rate limiting.
+
+## D-023 — Validate and prepare uploads before OCR
+
+- **Date / phase:** 2026-11-05 · Phase 4 · **Accepted**
+- **Decision:** `app/ocr/image.py` treats every upload as untrusted:
+  - **Format:** only the JPEG, PNG and WebP decoders are enabled, whatever the client's Content-Type header claims. Pillow can read dozens of formats, and every extra decoder is attack surface.
+  - **Size:** at most 10 MB, and at most 50 megapixels, checked from the header before any pixels are decoded. A tiny file claiming hundreds of megapixels, a "decompression bomb", is rejected cheaply. A test sends a 57-byte PNG claiming 200 megapixels.
+  - **Orientation:** the EXIF orientation tag is applied, because phones often store a sideways photo plus a tag, and Tesseract ignores the tag.
+  - **Transparency** is flattened onto white, so a transparent background doesn't become black around black text.
+  - **Grayscale**, and photos longer than 4000 pixels on a side are shrunk, keeping their shape.
+- **HEIC isn't supported.** iPhones save HEIC by default, and Pillow can't read it without an extra plugin. The Phase 8 app will send JPEG, which Expo's camera produces.
+- **Limitation:** the web framework receives the whole upload before the endpoint can check its size, buffering large files to disk. A hard limit on request size belongs at the server or proxy level, in Phase 11.
+- **Rejected:** trusting the Content-Type header; storing the original photo (D-015).
+
+## D-024 — Scan API shape and honest stage timing
+
+- **Date / phase:** 2026-11-05 · Phase 4 · **Accepted**
+- **Endpoints:** `POST /scans` takes a photo as multipart form data. `POST /scans/text` takes typed or pasted ingredients, following your Phase 2 answer that users can type when they can't photograph. `GET /scans` and `GET /scans/{id}` read them back. The brief said `/scan`; the plural matches the other collections (D-020).
+- **No text, no scan:** if OCR finds no text, the API returns 422 with advice to take a closer, sharper photo, and saves nothing.
+- **Errors:** 413 too large, 415 not a supported image, 503 OCR engine missing, 504 OCR timed out. An OCR crash is deliberately left as a 500 with a full traceback, because it means a bug or a broken install.
+- **Honest timing:** the pipeline now times a new `preprocess` stage, covering image decoding and resizing, separately from `ocr`, so Phase 7 can see which one costs more. Stages that aren't built yet, LLM cleanup and matching, are no longer run as timed placeholders. They report a count of 0 instead of near-zero times that would make them look fast.
