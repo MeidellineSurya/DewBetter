@@ -268,6 +268,10 @@ PROTECTED = [
     ("DELETE", f"/routines/{uuid.uuid4()}"),
     ("PUT", f"/routines/{uuid.uuid4()}/products/{uuid.uuid4()}"),
     ("DELETE", f"/routines/{uuid.uuid4()}/products/{uuid.uuid4()}"),
+    ("POST", "/scans"),
+    ("POST", "/scans/text"),
+    ("GET", "/scans"),
+    ("GET", f"/scans/{uuid.uuid4()}"),
 ]
 
 

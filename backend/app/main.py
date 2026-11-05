@@ -5,7 +5,7 @@ Run locally from backend/:  .venv/bin/uvicorn app.main:app --reload
 
 from fastapi import FastAPI
 
-from app.api import auth, health, metrics, products, profile, routines
+from app.api import auth, health, metrics, products, profile, routines, scans
 from app.observability.timing import http_timing_middleware
 
 
@@ -19,6 +19,7 @@ def create_app() -> FastAPI:
     app.include_router(profile.router)
     app.include_router(products.router)
     app.include_router(routines.router)
+    app.include_router(scans.router)
     return app
 
 
