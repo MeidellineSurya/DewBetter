@@ -31,8 +31,10 @@ from prometheus_client import CollectorRegistry, Counter, Histogram
 from app.config import get_settings
 
 # The pipeline stages we time. "total" wraps the whole pipeline.
+# "preprocess" (image decoding and resizing) is separate from "ocr" so Phase 7 can tell
+# whether time goes to image handling or to Tesseract itself.
 # Phase 7 may split llm_cleanup into model_load + inference once we know where time goes.
-STAGES = ("ocr", "llm_cleanup", "matching", "total")
+STAGES = ("preprocess", "ocr", "llm_cleanup", "matching", "total")
 
 # 5 ms to 60 s. Matching should land at the low end; CPU LLM inference may land at the high end.
 LATENCY_BUCKETS = (0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1.0, 2.5, 5.0, 10.0, 30.0, 60.0)

@@ -29,6 +29,20 @@ class Settings(BaseSettings):
     access_token_ttl_minutes: int = Field(default=15, ge=1)
     refresh_token_ttl_days: int = Field(default=30, ge=1)
 
+    # --- OCR (DECISION_LOG.md D-022, D-023) ---
+    # The tesseract binary: a name found on PATH, or a full path.
+    tesseract_cmd: str = "tesseract"
+    ocr_language: str = "eng"
+    # Tesseract page segmentation mode. 3 = fully automatic layout analysis, Tesseract's
+    # default. To be tuned against real label photos in Phase 7.
+    ocr_page_segmentation_mode: int = Field(default=3, ge=0, le=13)
+    ocr_timeout_seconds: float = Field(default=30, gt=0)
+    # Upload limits. Phone photos are typically 2 to 8 MB and 12 to 48 megapixels.
+    max_upload_bytes: int = Field(default=10 * 1024 * 1024, gt=0)
+    max_image_pixels: int = Field(default=50_000_000, gt=0)
+    # Larger photos are shrunk to this longest side before OCR.
+    ocr_max_side_px: int = Field(default=4000, ge=500)
+
     @model_validator(mode="after")
     def _real_secret_outside_dev(self) -> "Settings":
         """Refuse to start a non-dev environment with the built-in or a weak signing secret."""

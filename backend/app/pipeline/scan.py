@@ -1,48 +1,35 @@
-"""STUB scan pipeline: image -> OCR -> LLM cleanup -> ingredient matching.
+"""Scan pipeline: photo -> prepared image -> OCR text, with each stage timed.
 
-Every stage body below is a placeholder that returns empty data. The timing wrappers are real,
-so the instrumentation points are fixed now and later phases only replace stage bodies:
+Built so far:
+    preprocess   Phase 4  validate, orient, grayscale and shrink the photo (app/ocr/image.py)
+    ocr          Phase 4  Tesseract (app/ocr/tesseract.py)
 
-    run_ocr            Phase 4  Tesseract
-    match_ingredients  Phase 5  deterministic matching engine (will also take the skin profile)
-    clean_with_llm     Phase 7  fine-tuned Qwen2.5-0.5B
+Still to come, slotting in after OCR:
+    matching     Phase 5  deterministic matching against the curated ingredient database
+    llm_cleanup  Phase 7  fine-tuned Qwen2.5-0.5B turns noisy OCR text into an ingredient list
 
-No endpoint calls this yet. POST /scan arrives in Phase 4.
+Only stages that exist are run and timed. Timing an empty placeholder would put near-zero
+samples into /metrics/latency and make an unbuilt stage look fast.
 """
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 from app.observability.timing import time_stage
+from app.ocr.image import prepare_image
+from app.ocr.tesseract import extract_text
 
 
 @dataclass
-class ScanResult:
+class PhotoScanResult:
     raw_text: str
-    ingredients: list[str]
-    flags: list[str] = field(default_factory=list)
 
 
-def run_ocr(image_bytes: bytes) -> str:
-    # STUB (Phase 4): Tesseract extracts raw text from the label photo.
-    return ""
-
-
-def clean_with_llm(raw_text: str) -> list[str]:
-    # STUB (Phase 7): fine-tuned model turns noisy OCR text into a clean ingredient list.
-    return []
-
-
-def match_ingredients(ingredients: list[str]) -> list[str]:
-    # STUB (Phase 5): deterministic matching against the curated ingredient database.
-    return []
-
-
-def run_scan_pipeline(image_bytes: bytes) -> ScanResult:
+def run_photo_pipeline(image_bytes: bytes) -> PhotoScanResult:
+    """Raises the errors of each stage: InvalidImageError, ImageTooLargeError,
+    OcrUnavailableError, OcrTimeoutError, OcrFailedError."""
     with time_stage("total"):
+        with time_stage("preprocess"):
+            prepared = prepare_image(image_bytes)
         with time_stage("ocr"):
-            raw_text = run_ocr(image_bytes)
-        with time_stage("llm_cleanup"):
-            ingredients = clean_with_llm(raw_text)
-        with time_stage("matching"):
-            flags = match_ingredients(ingredients)
-    return ScanResult(raw_text=raw_text, ingredients=ingredients, flags=flags)
+            raw_text = extract_text(prepared)
+    return PhotoScanResult(raw_text=raw_text)

@@ -9,3 +9,5 @@ prometheus-client==0.26.0
 argon2-cffi==25.1.0  # password hashing (argon2id)
 pyjwt==2.15.1  # access tokens
 email-validator==2.3.0  # used by pydantic's EmailStr
+pillow==13.0.0  # decode, validate and prepare uploaded label photos
+python-multipart==0.0.33  # multipart/form-data parsing for file uploads
