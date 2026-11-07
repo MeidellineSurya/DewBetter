@@ -28,3 +28,6 @@ ml/**/*.bin
 # Test coverage output
 .coverage
 htmlcov/
+
+# Interrupted CosIng download, resumed by backend/scripts/fetch_cosing.py
+*.partial.jsonl
