@@ -6,18 +6,26 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.api.errors import not_found
 from app.auth.dependencies import CurrentUser, DbSession
+from app.ingredients.analysis import record_matches
 from app.models import AvoidedIngredient, SkinProfile, User
+from app.schemas.analysis import MatchOut
 from app.schemas.profile import AvoidedIngredientOut, ProfileIn, ProfileOut
 
 router = APIRouter(prefix="/profile", tags=["profile"])
 
 
-def _load_profile(db: Session, user: User) -> SkinProfile | None:
-    return db.scalar(
+def _load_profile(db: Session, user: User, *, reload: bool = False) -> SkinProfile | None:
+    """reload=True re-reads from the database; see get_owned_product in api/products.py."""
+    query = (
         select(SkinProfile)
         .where(SkinProfile.user_id == user.id)
-        .options(selectinload(SkinProfile.avoided_ingredients))
+        .options(
+            selectinload(SkinProfile.avoided_ingredients).selectinload(AvoidedIngredient.ingredient)
+        )
     )
+    if reload:
+        query = query.execution_options(populate_existing=True)
+    return db.scalar(query)
 
 
 def _to_out(profile: SkinProfile) -> ProfileOut:
@@ -26,7 +34,7 @@ def _to_out(profile: SkinProfile) -> ProfileOut:
         is_sensitive=profile.is_sensitive,
         concerns=profile.concerns,
         avoided_ingredients=[
-            AvoidedIngredientOut(name=a.raw_name, reason=a.reason, ingredient_id=a.ingredient_id)
+            AvoidedIngredientOut(name=a.raw_name, reason=a.reason, match=MatchOut.of_row(a))
             for a in profile.avoided_ingredients
         ],
         updated_at=profile.updated_at,
@@ -61,12 +69,16 @@ def put_profile(
     # new list repeats an old name.
     profile.avoided_ingredients.clear()
     db.flush()
-    profile.avoided_ingredients.extend(
+    avoided = [
         AvoidedIngredient(raw_name=item.name, reason=item.reason)
         for item in body.avoided_ingredients
-    )
+    ]
+    # Matched like label entries, so "Fragrance" finds PARFUM and a flag fires on any label
+    # that lists it under either name.
+    record_matches(db, avoided)
+    profile.avoided_ingredients.extend(avoided)
 
     db.commit()
-    db.refresh(profile)
+    profile = _load_profile(db, user, reload=True)
     response.status_code = status.HTTP_201_CREATED if created else status.HTTP_200_OK
     return _to_out(profile)

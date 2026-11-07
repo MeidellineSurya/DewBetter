@@ -21,10 +21,11 @@ def test_create_keeps_label_order_and_trims_names(api: TestClient, alice: dict) 
 
     assert product["name"] == "Night Serum"
     assert product["brand"] == "Acme"
+    # No ingredient database loaded in this test, so nothing matches.
     assert product["ingredients"] == [
-        {"position": 1, "name": "Water", "ingredient_id": None},
-        {"position": 2, "name": "Retinol", "ingredient_id": None},
-        {"position": 3, "name": "Squalane", "ingredient_id": None},
+        {"position": 1, "name": "Water", "match": None},
+        {"position": 2, "name": "Retinol", "match": None},
+        {"position": 3, "name": "Squalane", "match": None},
     ]
 
 

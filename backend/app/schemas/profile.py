@@ -1,9 +1,9 @@
-import uuid
 from datetime import datetime
 
 from pydantic import BaseModel, Field, field_validator
 
 from app.models.choices import SkinConcern, SkinType
+from app.schemas.analysis import MatchOut
 from app.schemas.common import IngredientName, Reason, StrictInput
 
 
@@ -41,8 +41,9 @@ class ProfileIn(StrictInput):
 class AvoidedIngredientOut(BaseModel):
     name: str
     reason: str | None
-    # The matched curated ingredient. Always null until the matching engine arrives in Phase 5.
-    ingredient_id: uuid.UUID | None
+    # The matched database ingredient; null if the name wasn't recognized. Unrecognized
+    # names still trigger a flag when a label lists the same name.
+    match: MatchOut | None
 
 
 class ProfileOut(BaseModel):

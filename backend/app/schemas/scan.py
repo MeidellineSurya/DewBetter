@@ -5,6 +5,7 @@ from typing import Annotated
 from pydantic import BaseModel, StringConstraints
 
 from app.models.choices import ScanInputMethod
+from app.schemas.analysis import AnalysisOut
 from app.schemas.common import StrictInput
 
 # Generous for one label: long ingredient lists run to about 1,500 characters.
@@ -22,9 +23,16 @@ class TypedScanIn(StrictInput):
 class ScanOut(BaseModel):
     id: uuid.UUID
     input_method: ScanInputMethod
-    # Tesseract's output for a photo, or the typed text. Unprocessed in Phase 4.
+    # Tesseract's output for a photo, or the typed text, exactly as received.
     raw_text: str
-    # Always null until the Phase 7 cleanup model is wired in.
+    # Always null until the Phase 7 cleanup model is wired in. The Phase 5 analysis splits
+    # raw_text with simple rules instead (app/ingredients/splitter.py).
     cleaned_ingredients: list[str] | None
     product_id: uuid.UUID | None
     created_at: datetime
+
+
+class ScanWithAnalysisOut(ScanOut):
+    """A single scan: returned when one is created or read by ID."""
+
+    analysis: AnalysisOut

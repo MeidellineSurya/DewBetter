@@ -1,6 +1,9 @@
 """Submitting ingredient lists: a label photo run through OCR, or typed text.
 
-Only the text is stored, never the photo (DECISION_LOG.md D-015).
+Only the text is stored, never the photo (DECISION_LOG.md D-015). The analysis (matches,
+personalized flags, never-together findings) isn't stored either: it is worked out again
+whenever a single scan is read, so it always reflects the user's current profile and
+products (D-030).
 """
 
 import logging
@@ -13,12 +16,14 @@ from sqlalchemy import select
 from app.api.errors import not_found
 from app.auth.dependencies import CurrentUser, DbSession
 from app.config import get_settings
+from app.ingredients.analysis import Analysis
 from app.models import Scan
 from app.models.choices import ScanInputMethod
 from app.ocr.image import ImageTooLargeError, InvalidImageError
 from app.ocr.tesseract import OcrTimeoutError, OcrUnavailableError
-from app.pipeline.scan import run_photo_pipeline
-from app.schemas.scan import ScanOut, TypedScanIn
+from app.pipeline.scan import reanalyze, run_photo_pipeline, run_text_pipeline
+from app.schemas.analysis import AnalysisOut
+from app.schemas.scan import ScanOut, ScanWithAnalysisOut, TypedScanIn
 
 logger = logging.getLogger(__name__)
 
@@ -36,6 +41,10 @@ def _to_out(scan: Scan) -> ScanOut:
     )
 
 
+def _with_analysis(scan: Scan, analysis: Analysis) -> ScanWithAnalysisOut:
+    return ScanWithAnalysisOut(**_to_out(scan).model_dump(), analysis=AnalysisOut.of(analysis))
+
+
 def _error(code: int, detail: str) -> HTTPException:
     return HTTPException(status_code=code, detail=detail)
 
@@ -45,8 +54,8 @@ def scan_photo(
     image: Annotated[UploadFile, File(description="A JPEG, PNG or WebP photo of the label")],
     user: CurrentUser,
     db: DbSession,
-) -> ScanOut:
-    """Run OCR on a label photo and save the raw text.
+) -> ScanWithAnalysisOut:
+    """Run OCR on a label photo, save the raw text, and return it with its analysis.
 
     Errors: 413 file or image too large, 415 not a JPEG, PNG or WebP image, 422 no text
     found, 503 OCR engine unavailable, 504 OCR took too long.
@@ -58,7 +67,7 @@ def scan_photo(
         raise _error(413, f"Photo is larger than {max_bytes // (1024 * 1024)} MB")
 
     try:
-        result = run_photo_pipeline(data)
+        result = run_photo_pipeline(db, user, data)
     except InvalidImageError:
         raise _error(415, "Upload a JPEG, PNG or WebP photo") from None
     except ImageTooLargeError:
@@ -81,17 +90,19 @@ def scan_photo(
     db.add(scan)
     db.commit()
     db.refresh(scan)
-    return _to_out(scan)
+    return _with_analysis(scan, result.analysis)
 
 
 @router.post("/text", status_code=status.HTTP_201_CREATED)
-def scan_typed_text(body: TypedScanIn, user: CurrentUser, db: DbSession) -> ScanOut:
-    """Save an ingredient list the user typed or pasted. No OCR runs."""
+def scan_typed_text(body: TypedScanIn, user: CurrentUser, db: DbSession) -> ScanWithAnalysisOut:
+    """Save an ingredient list the user typed or pasted, and return it with its analysis.
+    No OCR runs."""
+    result = run_text_pipeline(db, user, body.text)
     scan = Scan(user_id=user.id, input_method=ScanInputMethod.TYPED, raw_text=body.text)
     db.add(scan)
     db.commit()
     db.refresh(scan)
-    return _to_out(scan)
+    return _with_analysis(scan, result.analysis)
 
 
 @router.get("")
@@ -100,7 +111,7 @@ def list_scans(
     db: DbSession,
     limit: Annotated[int, Query(ge=1, le=100)] = 50,
 ) -> list[ScanOut]:
-    """The user's most recent scans, newest first."""
+    """The user's most recent scans, newest first, without analysis (read one scan for it)."""
     scans = db.scalars(
         select(Scan)
         .where(Scan.user_id == user.id)
@@ -111,8 +122,9 @@ def list_scans(
 
 
 @router.get("/{scan_id}")
-def get_scan(scan_id: uuid.UUID, user: CurrentUser, db: DbSession) -> ScanOut:
+def get_scan(scan_id: uuid.UUID, user: CurrentUser, db: DbSession) -> ScanWithAnalysisOut:
+    """The scan, analysed again against the user's current profile and products."""
     scan = db.scalar(select(Scan).where(Scan.id == scan_id, Scan.user_id == user.id))
     if scan is None:
         raise not_found("Scan")
-    return _to_out(scan)
+    return _with_analysis(scan, reanalyze(db, user, scan.raw_text))

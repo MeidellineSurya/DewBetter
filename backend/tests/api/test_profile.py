@@ -26,8 +26,8 @@ def test_put_creates_the_profile(api: TestClient, alice: dict) -> None:
     assert body["concerns"] == ["acne", "redness"]
     # Returned alphabetically, names trimmed.
     assert body["avoided_ingredients"] == [
-        {"name": "Denatured Alcohol", "reason": None, "ingredient_id": None},
-        {"name": "Fragrance", "reason": "Makes my skin itch", "ingredient_id": None},
+        {"name": "Denatured Alcohol", "reason": None, "match": None},
+        {"name": "Fragrance", "reason": "Makes my skin itch", "match": None},
     ]
     assert api.get("/profile", headers=alice).json() == body
 

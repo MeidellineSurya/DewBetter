@@ -60,8 +60,8 @@ def test_a_photo_scan_records_per_stage_latency(api: TestClient, alice: dict) ->
     upload(api, alice, label_png())
 
     summary = latency_window.summary()
-    assert [summary[s]["count"] for s in ("preprocess", "ocr", "total")] == [1, 1, 1]
-    assert [summary[s]["count"] for s in ("llm_cleanup", "matching")] == [0, 0]
+    assert [summary[s]["count"] for s in ("preprocess", "ocr", "matching", "total")] == [1] * 4
+    assert summary["llm_cleanup"]["count"] == 0
 
 
 @requires_tesseract
@@ -142,6 +142,7 @@ def test_a_typed_ingredient_list_is_saved_without_ocr(api: TestClient, alice: di
     scan = response.json()
     assert scan["input_method"] == "typed"
     assert scan["raw_text"] == "Water, Glycerin"
+    assert [entry["name"] for entry in scan["analysis"]["ingredients"]] == ["Water", "Glycerin"]
     assert latency_window.summary()["ocr"]["count"] == 0
 
 

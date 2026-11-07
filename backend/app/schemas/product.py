@@ -3,6 +3,7 @@ from datetime import datetime
 
 from pydantic import BaseModel, Field, field_validator
 
+from app.schemas.analysis import MatchOut
 from app.schemas.common import BrandName, IngredientName, Notes, ProductName, StrictInput
 
 # A long ingredient label has around 50 to 80 entries; this leaves plenty of room.
@@ -13,7 +14,7 @@ class ProductIn(StrictInput):
     name: ProductName
     brand: BrandName | None = None
     notes: Notes | None = None
-    # In label order. Typed by the user here; Phase 4 adds filling it from a label scan.
+    # In label order: typed by the user, or taken from a scan's analysis.
     ingredients: list[IngredientName] = Field(default_factory=list, max_length=MAX_INGREDIENTS)
 
 
@@ -38,8 +39,8 @@ class ProductUpdate(StrictInput):
 class ProductIngredientOut(BaseModel):
     position: int
     name: str
-    # The matched curated ingredient. Always null until the matching engine arrives in Phase 5.
-    ingredient_id: uuid.UUID | None
+    # The matched database ingredient; null if the name wasn't recognized.
+    match: MatchOut | None
 
 
 class ProductOut(BaseModel):
