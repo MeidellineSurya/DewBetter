@@ -1,0 +1,245 @@
+# DewBetter's ingredient knowledge: the groups, never-together rules and personalized flags.
+#
+# Every rule cites a source from the [sources] table. A source's "quotes" are copied word
+# for word as checked on the date given; its "summary", where there is one, is ours. Nothing here was produced by a model. Where a rule
+# goes further than its source says, the entry's "interpretation" field explains how.
+# Reasoning and rejected alternatives: DECISION_LOG.md D-026.
+#
+# How it's used:
+# - scripts/load_ingredients.py adds the curated ingredients and aliases, tags each
+#   database ingredient with its groups, and turns each interaction into a row per
+#   ingredient pair in ingredient_interactions. Rerun it after editing this file.
+# - flags are read by the API at startup.
+#
+# Group members are INCI names exactly as CosIng spells them. The loader stops with an
+# error if any member is missing from the database, so a typo can't silently drop a rule.
+
+# --- sources -----------------------------------------------------------------------------------
+
+[sources.cosing]
+title = "European Commission, CosIng database of cosmetic ingredients"
+url = "https://ec.europa.eu/growth/tools-databases/cosing/"
+checked = "2026-11-05"
+
+[sources.aad_exfoliate]
+title = "American Academy of Dermatology, \"How to safely exfoliate at home\" (updated 2026-02-06)"
+url = "https://www.aad.org/public/everyday-care/skin-care-secrets/routine/safely-exfoliate-at-home"
+checked = "2026-11-05"
+quotes = [
+    "Chemical exfoliation uses chemicals, such as alpha and beta hydroxy acids, to dissolve dead skin cells.",
+    "Some medications and even over-the-counter products may cause your skin to be more sensitive or peel, such as prescription retinoid creams or products containing retinol or benzoyl peroxide. Exfoliating while using these products may worsen dry skin or even cause acne breakouts.",
+    "Those with dry, sensitive or acne-prone skin may prefer just a washcloth and a mild chemical exfoliator",
+    "Be careful not to over-exfoliate, as this could lead to skin that is red and irritated.",
+]
+
+[sources.aad_acne_treatment]
+title = "American Academy of Dermatology, \"Acne: Diagnosis and treatment\" (updated 2024-06-19)"
+url = "https://www.aad.org/public/diseases/acne/derm-treat/treat"
+checked = "2026-11-05"
+quotes = [
+    "You'll find acne treatment that contains this retinoid online and in stores.",
+]
+summary = "The quote is about adapalene. The page also lists tazarotene, tretinoin and trifarotene as prescription retinoids."
+
+[sources.fda_aha]
+title = "U.S. FDA, \"Alpha Hydroxy Acids\" (content current as of 2022-11-22)"
+url = "https://www.fda.gov/cosmetics/cosmetic-ingredients/alpha-hydroxy-acids"
+checked = "2026-11-05"
+quotes = [
+    "The most common AHAs in cosmetic products are glycolic acid and lactic acid.",
+    "Among others are citric acid, hydroxycaprylic acid, and hydroxycapric acid.",
+    "Use a sunscreen, wear protective clothing, and limit sun exposure while using this product and for a week afterwards.",
+]
+
+[sources.fda_bha]
+title = "U.S. FDA, \"Beta Hydroxy Acids\" (content current as of 2022-02-25)"
+url = "https://www.fda.gov/cosmetics/cosmetic-ingredients/beta-hydroxy-acids"
+checked = "2026-11-05"
+quotes = [
+    "Currently, the BHA most commonly used in cosmetics is salicylic acid.",
+    "Use sun protection if you use a BHA product.",
+]
+
+[sources.fda_fragrance]
+title = "U.S. FDA, \"Fragrances in Cosmetics\" (content current as of 2022-02-28)"
+url = "https://www.fda.gov/cosmetics/cosmetic-ingredients/fragrances-cosmetics"
+checked = "2026-11-05"
+quotes = [
+    "But under U.S. regulations, fragrance and flavor ingredients can be listed simply as \"Fragrance\" or \"Flavor.\"",
+    "Some components of fragrance formulas may have a potential to cause allergic reactions or sensitivities for some people.",
+]
+
+[sources.eu_fragrance_allergens]
+title = "Commission Regulation (EU) 2023/1545 on the labelling of fragrance allergens in cosmetic products, as listed in Annex III of Regulation (EC) No 1223/2009"
+url = "https://eur-lex.europa.eu/eli/reg/2023/1545/oj"
+checked = "2026-11-05"
+
+[sources.martin_1998]
+title = "Martin B, et al. \"Chemical stability of adapalene and tretinoin when combined with benzoyl peroxide in presence and in absence of visible light and ultraviolet radiation.\" Br J Dermatol. 1998;139 Suppl 52:8-11. PMID 9990414"
+url = "https://doi.org/10.1046/j.1365-2133.1998.1390s2008.x"
+checked = "2026-11-05"
+summary = "Tretinoin combined with benzoyl peroxide in light was more than 50% degraded within about 2 hours and 95% within 24 hours; adapalene stayed stable."
+
+[sources.pubchem_tretinoin]
+title = "PubChem, Retinoic Acid (CID 444795), synonyms include \"tretinoin\" and \"all-trans-Retinoic acid\", CAS 302-79-4"
+url = "https://pubchem.ncbi.nlm.nih.gov/compound/444795"
+checked = "2026-11-05"
+
+[sources.pubchem_adapalene]
+title = "PubChem, Adapalene (CID 60164), CAS 106685-40-9"
+url = "https://pubchem.ncbi.nlm.nih.gov/compound/60164"
+checked = "2026-11-05"
+
+[sources.pubchem_trifarotene]
+title = "PubChem, Trifarotene (CID 11518241)"
+url = "https://pubchem.ncbi.nlm.nih.gov/compound/11518241"
+checked = "2026-11-05"
+
+# --- names CosIng lacks ------------------------------------------------------------------------
+# Prescription and OTC acne drugs are not cosmetic ingredients, so CosIng doesn't list them,
+# but users will put them in their routines.
+
+[[curated_ingredients]]
+inci_name = "ADAPALENE"
+cas_no = "106685-40-9"
+description = "A retinoid acne medicine, sold over the counter in the US."
+sources = ["pubchem_adapalene", "aad_acne_treatment"]
+
+[[curated_ingredients]]
+inci_name = "TRIFAROTENE"
+description = "A prescription retinoid acne medicine."
+sources = ["pubchem_trifarotene", "aad_acne_treatment"]
+
+# Extra names for ingredients CosIng does list.
+[[curated_aliases]]
+inci_name = "RETINOIC ACID"
+aliases = ["TRETINOIN", "ALL-TRANS-RETINOIC ACID"]
+sources = ["pubchem_tretinoin"]
+note = "Same CAS number, 302-79-4, as CosIng's RETINOIC ACID entry."
+
+[[curated_aliases]]
+inci_name = "PARFUM"
+aliases = ["FRAGRANCE"]
+sources = ["fda_fragrance"]
+note = "US labels say Fragrance where EU labels say Parfum."
+
+[[curated_aliases]]
+inci_name = "AROMA"
+aliases = ["FLAVOR"]
+sources = ["fda_fragrance"]
+note = "US labels say Flavor where EU labels say Aroma."
+
+# --- groups ------------------------------------------------------------------------------------
+
+[groups.retinoid]
+label = "retinoid"
+members = ["RETINOL", "RETINOIC ACID", "ADAPALENE", "TAZAROTENE", "TRIFAROTENE"]
+sources = ["aad_exfoliate", "aad_acne_treatment"]
+interpretation = """
+Only the retinoids these sources name. Retinal, retinyl esters such as RETINYL PALMITATE,
+and HYDROXYPINACOLONE RETINOATE are left out until a source covers them."""
+
+[groups.exfoliating_acid]
+label = "exfoliating acid (AHA or BHA)"
+members = ["GLYCOLIC ACID", "LACTIC ACID", "HYDROXYCAPRYLIC ACID", "HYDROXYCAPRIC ACID", "SALICYLIC ACID"]
+sources = ["fda_aha", "fda_bha", "aad_exfoliate"]
+interpretation = """
+The AHAs the FDA names, and salicylic acid, the BHA it names. Citric acid is also on the
+FDA's list but is left out: on labels it is nearly always a small amount added to adjust
+pH (CosIng lists its functions as buffering and chelating), and flagging it would put a
+sun warning on most products. Their salts, such as SODIUM LACTATE, are left out too."""
+
+[groups.benzoyl_peroxide]
+label = "benzoyl peroxide"
+members = ["BENZOYL PEROXIDE"]
+sources = ["aad_exfoliate"]
+
+[groups.tretinoin]
+label = "tretinoin"
+members = ["RETINOIC ACID"]
+sources = ["martin_1998", "pubchem_tretinoin"]
+
+[groups.fragrance]
+label = "fragrance"
+members = ["PARFUM"]
+sources = ["fda_fragrance"]
+interpretation = """
+Fragrance is found by name, not by CosIng function. CosIng lists the PERFUMING or
+FRAGRANCE function for thousands of ingredients, including GLYCERIN and TOCOPHEROL, so a
+function-based check would flag almost every product."""
+
+[groups.eu_fragrance_allergen]
+label = "fragrance allergen named by EU law"
+# Members come from the Annex III snapshot: every entry whose conditions require it to be
+# named on the label above 0.001% in leave-on products. See importer.py.
+from_annex_iii = true
+sources = ["eu_fragrance_allergens", "cosing"]
+
+# --- never-together rules ----------------------------------------------------------------------
+# Each becomes one ingredient_interactions row per pair of members.
+
+[[interactions]]
+groups = ["retinoid", "exfoliating_acid"]
+kind = "avoid_same_day"
+reason = "Retinoids can make skin more sensitive or peel, and the American Academy of Dermatology warns that exfoliating while using them may worsen dry skin or even cause acne breakouts."
+sources = ["aad_exfoliate"]
+interpretation = "The AAD doesn't give a schedule. Keeping the two on separate days is DewBetter's conservative reading of its warning."
+
+[[interactions]]
+groups = ["benzoyl_peroxide", "exfoliating_acid"]
+kind = "avoid_same_day"
+reason = "Benzoyl peroxide can make skin more sensitive or peel, and the American Academy of Dermatology warns that exfoliating while using it may worsen dry skin or even cause acne breakouts."
+sources = ["aad_exfoliate"]
+interpretation = "The AAD doesn't give a schedule. Keeping the two on separate days is DewBetter's conservative reading of its warning."
+
+[[interactions]]
+groups = ["tretinoin", "benzoyl_peroxide"]
+kind = "avoid_same_session"
+reason = "Benzoyl peroxide breaks tretinoin down: in a laboratory study in light, more than half of the tretinoin was degraded within about 2 hours. Adapalene stayed stable in the same study."
+sources = ["martin_1998"]
+interpretation = "The study measured the chemistry, not effects on skin. Using the two at different times of day is DewBetter's reading of it. Products made to combine them are formulated to prevent this, so follow their directions."
+
+# --- personalized flags ------------------------------------------------------------------------
+# A flag is shown when an ingredient list contains a member of one of its groups and the
+# user's profile matches its audience. An audience matches if ANY of its conditions holds:
+#   everyone = true
+#   sensitive = true              the profile says sensitive skin
+#   skin_types = ["dry", ...]     the profile's skin type is one of these
+#   concerns = ["acne", ...]      the profile lists one of these concerns
+# The user's own avoided ingredients are flagged too; that rule is in flags.py.
+
+[[flags]]
+code = "sun_sensitivity"
+severity = "info"
+groups = ["exfoliating_acid"]
+audience = { everyone = true }
+title = "Can make skin more sensitive to the sun"
+message = "The FDA advises sun protection when using AHA and BHA products. For AHAs it adds: use sunscreen, wear protective clothing, and limit sun exposure while using the product and for a week afterwards."
+sources = ["fda_aha", "fda_bha"]
+
+[[flags]]
+code = "exfoliant_choose_mild"
+severity = "caution"
+groups = ["exfoliating_acid"]
+audience = { sensitive = true, skin_types = ["dry"], concerns = ["acne"] }
+title = "Exfoliating acid: a mild one may suit your skin better"
+message = "The American Academy of Dermatology says people with dry, sensitive or acne-prone skin may prefer a mild chemical exfoliator, and warns that over-exfoliating can leave skin red and irritated."
+sources = ["aad_exfoliate"]
+
+[[flags]]
+code = "retinoid_or_bpo_sensitive_skin"
+severity = "caution"
+groups = ["retinoid", "benzoyl_peroxide"]
+audience = { sensitive = true }
+title = "May make sensitive skin more sensitive or peel"
+message = "The American Academy of Dermatology notes that retinoids, retinol and benzoyl peroxide may make skin more sensitive or cause peeling."
+sources = ["aad_exfoliate"]
+
+[[flags]]
+code = "fragrance_sensitive_skin"
+severity = "caution"
+groups = ["fragrance", "eu_fragrance_allergen"]
+audience = { sensitive = true }
+title = "Contains fragrance or a listed fragrance allergen"
+message = "The FDA notes that some fragrance components may cause allergic reactions or sensitivities for some people. EU law treats the named ingredients as fragrance allergens and requires labels to list them above 0.001% in leave-on products."
+sources = ["fda_fragrance", "eu_fragrance_allergens"]

@@ -8,6 +8,7 @@ Postgres. Requires Postgres running with the dewbetter_test database (make db-se
 """
 
 from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
 from fastapi import FastAPI
@@ -17,9 +18,12 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
+from app.ingredients.importer import LoadReport, load
+from app.ingredients.rules import get_rules
 from app.main import create_app
 from app.observability.timing import REGISTRY, latency_window
 from tests.database import TEST_DATABASE_URL, run_alembic
+from tests.ingredients import write_sample_snapshot
 
 
 @pytest.fixture
@@ -96,3 +100,18 @@ def db(migrated_engine: Engine) -> Iterator[Session]:
         session.close()
         outer_transaction.rollback()
         connection.close()
+
+
+@pytest.fixture(scope="session")
+def cosing_sample(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, Path]:
+    """Paths of a small sample of the real CosIng snapshot (see tests/ingredients.py)."""
+    return write_sample_snapshot(tmp_path_factory.mktemp("cosing"))
+
+
+@pytest.fixture
+def ingredient_db(db: Session, cosing_sample: tuple[Path, Path]) -> LoadReport:
+    """The sample ingredient database and rules.toml, loaded by the real importer."""
+    inventory, annex = cosing_sample
+    report = load(db, get_rules(), inventory_path=inventory, annex_path=annex)
+    db.flush()
+    return report
