@@ -5,10 +5,12 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.models import (
+    AvoidedIngredient,
     IngredientInteraction,
     Product,
     ProductConflict,
     ProductIngredient,
+    SkinProfile,
 )
 from app.models.common import ordered_pair
 from tests.schema.helpers import (
@@ -140,6 +142,8 @@ def test_deleting_a_curated_ingredient_keeps_the_products_raw_name(db: Session) 
         position=1,
         raw_name="retinol",
         ingredient_id=retinol.id,
+        match_method="exact",
+        match_score=1.0,
     )
     db.add(line)
     db.flush()
@@ -249,3 +253,47 @@ def test_deleting_an_ingredient_rule_removes_only_marks_derived_from_it(
 
     remaining = db.query(ProductConflict).all()
     assert [c.source for c in remaining] == ["user"]
+
+
+# --- match columns (Phase 5) -----------------------------------------------------------------
+
+
+def _line(db: Session, **fields) -> ProductIngredient:
+    product = make_product(db, make_user(db))
+    return ProductIngredient(product_id=product.id, position=1, raw_name="Retinol", **fields)
+
+
+def test_a_matched_line_must_record_how_it_was_matched(db: Session) -> None:
+    retinol = make_ingredient(db, "Retinol")
+
+    assert_rejected(
+        db, "ck_product_ingredients_match_recorded", _line(db, ingredient_id=retinol.id)
+    )
+
+
+def test_match_method_must_be_known(db: Session) -> None:
+    retinol = make_ingredient(db, "Retinol")
+    line = _line(db, ingredient_id=retinol.id, match_method="guess", match_score=1.0)
+
+    assert_rejected(db, "ck_product_ingredients_match_method_valid", line)
+
+
+@pytest.mark.parametrize("score", [0.0, 1.5, -0.2])
+def test_match_score_is_above_0_and_at_most_1(db: Session, score: float) -> None:
+    retinol = make_ingredient(db, "Retinol")
+    line = _line(db, ingredient_id=retinol.id, match_method="fuzzy", match_score=score)
+
+    assert_rejected(db, "ck_product_ingredients_match_score_range", line)
+
+
+def test_avoided_ingredients_have_the_same_match_checks(db: Session) -> None:
+    profile = SkinProfile(user_id=make_user(db).id)
+    db.add(profile)
+    db.flush()
+    retinol = make_ingredient(db, "Retinol")
+
+    assert_rejected(
+        db,
+        "ck_avoided_ingredients_match_recorded",
+        AvoidedIngredient(skin_profile_id=profile.id, raw_name="Retinol", ingredient_id=retinol.id),
+    )

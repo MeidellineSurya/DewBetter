@@ -15,10 +15,10 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db import Base
 from app.models.choices import ConflictSource
-from app.models.common import TimestampMixin, one_of, uuid_primary_key
+from app.models.common import TimestampMixin, match_constraints, one_of, uuid_primary_key
 
 if TYPE_CHECKING:
-    from app.models.ingredient import Ingredient
+    from app.models.ingredient import Ingredient, IngredientInteraction
     from app.models.user import User
 
 
@@ -56,6 +56,7 @@ class ProductIngredient(Base):
     __table_args__ = (
         UniqueConstraint("product_id", "position"),
         CheckConstraint("position >= 1", name="position_positive"),
+        *match_constraints(),
     )
 
     id: Mapped[uuid.UUID] = uuid_primary_key()
@@ -64,10 +65,12 @@ class ProductIngredient(Base):
     position: Mapped[int]
     # Exactly as scanned or typed. Kept even when no curated ingredient matches.
     raw_name: Mapped[str] = mapped_column(String(255))
-    # The matched curated ingredient, set by the matching engine in Phase 5. NULL means no match.
+    # The matched database ingredient, set by the matcher. NULL means no match.
     ingredient_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("ingredients.id", ondelete="SET NULL"), index=True
     )
+    match_method: Mapped[str | None] = mapped_column(String(10))
+    match_score: Mapped[float | None]
 
     product: Mapped[Product] = relationship(back_populates="ingredients")
     ingredient: Mapped[Ingredient | None] = relationship()
@@ -118,3 +121,6 @@ class ProductConflict(TimestampMixin, Base):
         ForeignKey("ingredient_interactions.id", ondelete="CASCADE"), index=True
     )
     note: Mapped[str | None] = mapped_column(Text)
+
+    # The rule behind a derived mark; None for user-declared marks.
+    interaction: Mapped[IngredientInteraction | None] = relationship()

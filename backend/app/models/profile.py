@@ -9,7 +9,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db import Base
 from app.models.choices import SkinConcern, SkinType
-from app.models.common import TimestampMixin, one_of, uuid_primary_key
+from app.models.common import TimestampMixin, match_constraints, one_of, uuid_primary_key
 
 if TYPE_CHECKING:
     from app.models.ingredient import Ingredient
@@ -19,7 +19,8 @@ _ALLOWED_CONCERNS = ", ".join(f"'{concern}'" for concern in SkinConcern)
 
 
 class SkinProfile(TimestampMixin, Base):
-    """Exactly one per user (unique user_id). Drives the personalized flags in Phase 5."""
+    """Exactly one per user (unique user_id). Drives the personalized flags
+    (app/ingredients/flags.py)."""
 
     __tablename__ = "skin_profiles"
     __table_args__ = (
@@ -54,7 +55,7 @@ class AvoidedIngredient(TimestampMixin, Base):
     """An ingredient the user reacts to or wants to avoid."""
 
     __tablename__ = "avoided_ingredients"
-    __table_args__ = (UniqueConstraint("skin_profile_id", "raw_name"),)
+    __table_args__ = (UniqueConstraint("skin_profile_id", "raw_name"), *match_constraints())
 
     id: Mapped[uuid.UUID] = uuid_primary_key()
     skin_profile_id: Mapped[uuid.UUID] = mapped_column(
@@ -62,10 +63,12 @@ class AvoidedIngredient(TimestampMixin, Base):
     )
     # Exactly as the user typed it.
     raw_name: Mapped[str] = mapped_column(String(255))
-    # The matched curated ingredient, set by the matching engine in Phase 5. NULL means no match.
+    # The matched database ingredient, set by the matcher. NULL means no match.
     ingredient_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("ingredients.id", ondelete="SET NULL"), index=True
     )
+    match_method: Mapped[str | None] = mapped_column(String(10))
+    match_score: Mapped[float | None]
     reason: Mapped[str | None] = mapped_column(Text)
 
     skin_profile: Mapped[SkinProfile] = relationship(back_populates="avoided_ingredients")

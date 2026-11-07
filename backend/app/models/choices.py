@@ -52,6 +52,29 @@ class ConflictSource(StrEnum):
     USER = "user"  # the user declared it
 
 
+class IngredientSource(StrEnum):
+    """Where a row of the ingredient database comes from (DECISION_LOG.md D-025)."""
+
+    COSING = "cosing"  # the EU CosIng inventory snapshot
+    CURATED = "curated"  # added by us, for a label name CosIng lacks; must carry a citation
+
+
+class MatchMethod(StrEnum):
+    """How a label entry was matched to a database ingredient (DECISION_LOG.md D-027)."""
+
+    EXACT = "exact"  # same INCI name after normalizing
+    ALIAS = "alias"  # same as one of the ingredient's other names, e.g. its INCI USA name
+    FUZZY = "fuzzy"  # close enough in spelling, e.g. an OCR misread; has a score below 1
+
+
+class FlagSeverity(StrEnum):
+    """How prominently a personalized flag is shown."""
+
+    WARNING = "warning"  # something the user said they avoid
+    CAUTION = "caution"  # a cited reason to be careful, given this user's profile
+    INFO = "info"  # cited advice that applies to everyone using the ingredient
+
+
 class ScanInputMethod(StrEnum):
     PHOTO_OCR = "photo_ocr"
     TYPED = "typed"

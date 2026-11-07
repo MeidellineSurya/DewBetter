@@ -13,7 +13,7 @@ from app.models import (
     Routine,
     User,
 )
-from app.models.choices import FrequencyKind, InteractionKind, TimeOfDay
+from app.models.choices import FrequencyKind, IngredientSource, InteractionKind, TimeOfDay
 from app.models.common import ordered_pair
 
 
@@ -65,7 +65,10 @@ def new_rule(user: User, routine: Routine, product: Product, **overrides) -> Pro
 
 
 def make_ingredient(db: Session, inci_name: str) -> Ingredient:
-    ingredient = Ingredient(inci_name=inci_name)
+    """A curated test ingredient. Tests needing real CosIng data use tests/ingredients.py."""
+    ingredient = Ingredient(
+        inci_name=inci_name, source=IngredientSource.CURATED, citation="Test fixture."
+    )
     db.add(ingredient)
     db.flush()
     return ingredient

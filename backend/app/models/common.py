@@ -4,8 +4,10 @@ import uuid
 from collections.abc import Iterable
 from datetime import datetime
 
-from sqlalchemy import DateTime, func, text
+from sqlalchemy import CheckConstraint, DateTime, func, text
 from sqlalchemy.orm import Mapped, mapped_column
+
+from app.models.choices import MatchMethod
 
 
 def uuid_primary_key() -> Mapped[uuid.UUID]:
@@ -34,6 +36,22 @@ def one_of(column: str, values: Iterable[str]) -> str:
     """
     quoted = ", ".join(f"'{value}'" for value in values)
     return f"{column} IN ({quoted})"
+
+
+def match_constraints() -> tuple[CheckConstraint, ...]:
+    """Checks for the match columns that product_ingredients and avoided_ingredients share.
+
+    A matched row records how it was matched. The reverse isn't required: if a database
+    ingredient is ever deleted, its foreign key is set to NULL and the old method stays.
+    """
+    return (
+        CheckConstraint(one_of("match_method", MatchMethod), name="match_method_valid"),
+        CheckConstraint(
+            "ingredient_id IS NULL OR (match_method IS NOT NULL AND match_score IS NOT NULL)",
+            name="match_recorded",
+        ),
+        CheckConstraint("match_score > 0 AND match_score <= 1", name="match_score_range"),
+    )
 
 
 def ordered_pair(a: uuid.UUID, b: uuid.UUID) -> tuple[uuid.UUID, uuid.UUID]:
