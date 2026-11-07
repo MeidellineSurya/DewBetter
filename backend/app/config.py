@@ -43,6 +43,11 @@ class Settings(BaseSettings):
     # Larger photos are shrunk to this longest side before OCR.
     ocr_max_side_px: int = Field(default=4000, ge=500)
 
+    # --- Ingredient matching (DECISION_LOG.md D-027) ---
+    # Lowest cosine similarity accepted for a fuzzy match. Chosen from the measurements in
+    # docs/matching-evaluation.md; below it, an entry is reported as unmatched.
+    fuzzy_match_threshold: float = Field(default=0.75, gt=0, le=1)
+
     @model_validator(mode="after")
     def _real_secret_outside_dev(self) -> "Settings":
         """Refuse to start a non-dev environment with the built-in or a weak signing secret."""

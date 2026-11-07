@@ -11,3 +11,6 @@ pyjwt==2.15.1  # access tokens
 email-validator==2.3.0  # used by pydantic's EmailStr
 pillow==13.0.0  # decode, validate and prepare uploaded label photos
 python-multipart==0.0.33  # multipart/form-data parsing for file uploads
+scikit-learn==1.9.1  # character n-gram vectors for fuzzy ingredient-name matching (D-027)
+numpy==2.5.4  # used directly by the matcher; also a scikit-learn dependency
+scipy==1.18.1  # sparse matrices for the matcher; also a scikit-learn dependency
