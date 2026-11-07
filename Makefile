@@ -1,6 +1,6 @@
 # Common commands. Each target is a plain shell line or two, so you can also run them by hand.
 
-.PHONY: db-setup backend-install backend-dev backend-test backend-coverage backend-lint migrate mobile-start
+.PHONY: db-setup backend-install backend-dev backend-test backend-coverage backend-lint migrate load-ingredients evaluate-matching mobile-start
 
 # Create the dewbetter role and databases in local Postgres 17.
 db-setup:
@@ -28,6 +28,14 @@ backend-lint:
 # Apply all Alembic migrations to the database in DATABASE_URL.
 migrate:
 	cd backend && .venv/bin/alembic upgrade head
+
+# Load the CosIng snapshot and app/ingredients/rules.toml into DATABASE_URL. Safe to rerun.
+load-ingredients:
+	cd backend && .venv/bin/python scripts/load_ingredients.py
+
+# Measure the ingredient matcher's accuracy (docs/matching-evaluation.md).
+evaluate-matching:
+	cd backend && .venv/bin/python scripts/evaluate_matching.py
 
 # Start the Expo dev server. Press i for the iOS simulator, or scan the QR code with Expo Go.
 mobile-start:

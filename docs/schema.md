@@ -1,6 +1,6 @@
 # Database schema
 
-Thirteen tables in Postgres 17, created by the Alembic migrations in `backend/alembic/versions/`. Models live in `backend/app/models/`. The decisions behind the design are in `DECISION_LOG.md`, entries D-010 to D-016, plus D-017 for refresh tokens.
+Thirteen tables in Postgres 17, created by the Alembic migrations in `backend/alembic/versions/`. Models live in `backend/app/models/`. The decisions behind the design are in `DECISION_LOG.md`, entries D-010 to D-016, plus D-017 for refresh tokens and D-025 to D-029 for the ingredient database and matching.
 
 ## Relationships
 
@@ -31,13 +31,13 @@ erDiagram
 |---|---|---|
 | `users` | | Account. Email stored lowercase. |
 | `skin_profiles` | user, exactly one | Skin type, sensitivity, concerns. Drives personalized flags. |
-| `avoided_ingredients` | skin profile | Ingredients the user reacts to, as typed, plus the matched curated ingredient. |
+| `avoided_ingredients` | skin profile | Ingredients the user reacts to, as typed, plus the matched ingredient and how it was matched. |
 | `routines` | user, any number | Named set of products. Active routines are scheduled together. |
 | `products` | user | Private, editable product. Needn't be a known brand. |
-| `product_ingredients` | product | Ingredient list in label order. Keeps the raw name even when unmatched. |
+| `product_ingredients` | product | Ingredient list in label order. Keeps the raw name even when unmatched; a matched line records the method (exact, alias, fuzzy) and score. |
 | `product_schedule_rules` | user | A product's place in a routine: time of day and frequency. |
-| `ingredients` | shared | Curated ingredient database, loaded from a cited source in Phase 5. |
-| `ingredient_interactions` | shared | Never-together rules between two ingredients, each with a citation. |
+| `ingredients` | shared | 30,382 ingredients from the EU CosIng inventory, plus a few curated rows that cite their source. Holds aliases, CosIng functions, CAS number, and group tags from `rules.toml`. Loaded by `scripts/load_ingredients.py`. |
+| `ingredient_interactions` | shared | Never-together rules between two ingredients, each with a citation. Generated from the group rules in `rules.toml`: 31 pairs. |
 | `product_conflicts` | user | Never-together marks between two products, derived or user-declared. |
 | `scans` | user | Submitted ingredient text, from OCR or typed. Photos are never stored. |
 | `calendar_sync_log` | user | Append-only record of every Google Calendar write. |
@@ -65,15 +65,16 @@ These are constraints in Postgres, not just API validation, and each one has a t
 - **Same owner:** every link between two user-owned rows must stay within one user. A schedule rule, conflict, scan or calendar entry can't point at another user's product, routine or rule. Composite foreign keys enforce this.
 - **Pairs stored once:** interaction and conflict pairs are stored smallest ID first. Use `ordered_pair()` in `app/models/common.py`.
 - **Conflict provenance:** a derived conflict must name its ingredient rule, and a user-declared one must not. Each pair allows one user-declared row and one derived row per rule.
-- **Citations required:** every ingredient interaction must have a source.
+- **Citations required:** every ingredient interaction must have a source, and so must every curated ingredient. A CosIng ingredient must carry its CosIng ID.
+- **Match records:** a matched product or avoided ingredient records how it was matched (`exact`, `alias` or `fuzzy`) and a score above 0 and at most 1.
 - **Failures explained:** a failed calendar write must record an error message.
 
 ## Not in the schema yet
 
 | Missing | Arrives in |
 |---|---|
-| Ingredient risk attributes and matching embeddings | Phase 5, shaped by the data source you choose |
-| Match confidence on product and avoided ingredients | Phase 5 |
 | Google OAuth tokens, encrypted | Phases 9 and 11 |
 | Agent runs and reasoning traces | Phase 10 |
 | Preferred morning and evening times for calendar events | Phases 9 and 10 |
+
+The matcher's character n-gram vectors are not stored in the database. They are built in memory from the ingredient names in under half a second, and rebuilt whenever the table changes (DECISION_LOG.md D-027).

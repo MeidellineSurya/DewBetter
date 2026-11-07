@@ -245,3 +245,90 @@ Every non-trivial architecture decision, the alternatives rejected, and why. Ent
 - **No text, no scan:** if OCR finds no text, the API returns 422 with advice to take a closer, sharper photo, and saves nothing.
 - **Errors:** 413 too large, 415 not a supported image, 503 OCR engine missing, 504 OCR timed out. An OCR crash is deliberately left as a 500 with a full traceback, because it means a bug or a broken install.
 - **Honest timing:** the pipeline now times a new `preprocess` stage, covering image decoding and resizing, separately from `ocr`, so Phase 7 can see which one costs more. Stages that aren't built yet, LLM cleanup and matching, are no longer run as timed placeholders. They report a count of 0 instead of near-zero times that would make them look fast.
+
+## D-025 — Ingredient database: a committed snapshot of the EU CosIng inventory
+
+- **Date / phase:** 2026-11-05 · Phase 5 · **Accepted**
+- **Context:** you had no data source in mind and asked me to find the best fitting one. The rule was: real, free, licensed for reuse, nothing fabricated.
+- **Decision:** the European Commission's CosIng database. Its Inventory of Ingredients has 30,396 active entries, each with an INCI name, functions, CAS number and description, plus INCI USA and INN names on some. Its Annex III lists the fragrance allergens EU labels must name. It is reused under CC BY 4.0, per the Commission's reuse decision 2011/833/EU and its legal notice. Attribution and the list of changes are in `backend/data/cosing/README.md`.
+- **How it's fetched:** the CosIng website has no bulk export for the inventory. Its pages read from the Commission's public search API, using a key published in the site's own config file. `scripts/fetch_cosing.py` sends the same requests at one per second. The API returns at most 10,000 results per query, so the script pages by substance ID ("keyset pagination") and checks the row count against the API's total. A network failure stopped the first run at 14,600 rows, so the script now saves each page and resumes. Annex III comes from its official CSV export.
+- **Snapshot, not live:** two gzip files (1.6 MB) are committed and loaded by `scripts/load_ingredients.py`. Results are reproducible, tests use real rows, and the app never depends on the Commission's servers at run time.
+- **Schema:** `ingredients` gains `source` (`cosing` or `curated`), `cosing_id`, `aliases`, `functions`, `tags`, `cas_no`, `description` and `citation`. CHECK constraints require a CosIng ID on CosIng rows and a citation on curated rows. `common_name` is dropped: it was never used, and CosIng's glossary name always equals the INCI name. `inci_name` becomes `Text`, because 60 CosIng names exceed 255 characters, the longest 2,046.
+- **Data quirks handled:** 12 INCI names appear twice in CosIng and are merged into one row each. Prescription retinoids aren't cosmetic ingredients, so adapalene and trifarotene are added as curated rows with PubChem and AAD citations. Tretinoin is an alias of CosIng's RETINOIC ACID: same CAS number, 302-79-4.
+- **Rejected:**
+  - A Zenodo fragrance and cosmetics dataset (NORMAN S13, CC BY 4.0): built from 2000 and 2006 data, so out of date.
+  - Open Beauty Facts (ODbL): crowd-sourced product records rather than an ingredient reference. Set aside for later phases, e.g. barcode lookup.
+  - Paid INCI dictionaries: ruled out by the free-only rule.
+  - Writing an ingredient list myself: that would be fabricating a data source.
+- **Revisit if:** CosIng publishes a bulk export, changes its API, or changes its licence. Refreshing is two commands, in the data README.
+
+## D-026 — Rules live in a reviewed, cited TOML file, and say only what their sources say
+
+- **Date / phase:** 2026-11-05 · Phase 5 · **Accepted**
+- **Decision:** `backend/app/ingredients/rules.toml` holds sources, ingredient groups, never-together rules and personalized flags. Every entry names its sources, and each source carries a URL, the date checked and verbatim quotes. `rules.py` rejects unknown keys, unknown groups or sources, and invalid kinds or profile values at load time, so a typo can't silently drop a rule. The loader expands each group rule into one `ingredient_interactions` row per ingredient pair: 31 pairs today.
+- **The rules:**
+  - Retinoids with exfoliating acids, and benzoyl peroxide with exfoliating acids: separate days. AAD: "Exfoliating while using these products may worsen dry skin or even cause acne breakouts." The AAD gives no schedule, so "separate days" is my conservative reading. The rule's `interpretation` field says so, and the user sees it in the reason text.
+  - Tretinoin with benzoyl peroxide: separate sessions, so morning and evening on one day is fine. Martin et al. 1998 found benzoyl peroxide degraded tretinoin in light, while adapalene stayed stable. So adapalene with benzoyl peroxide gets no rule, and nor does retinol, which the study didn't test.
+- **Strict group membership:**
+  - Retinoids are only those the AAD names: retinol, tretinoin, adapalene, tazarotene and trifarotene. Retinal and retinyl esters are left out until a source covers them.
+  - Exfoliating acids are only the AHAs the FDA names, plus salicylic acid. Citric acid is on the FDA's list but excluded: on labels it is almost always a pH adjuster (CosIng: buffering, chelating), and including it would put sun warnings on most products. Acid salts are excluded too.
+- **Not a rule:** vitamin C with niacinamide. The incompatibility is a myth, and no source supports it.
+- **Fragrance is detected by name, never by CosIng function.** CosIng gives the PERFUMING or FRAGRANCE function to thousands of ingredients, including glycerin and tocopherol. The fragrance group is PARFUM, plus the 81 Annex III entries that labels must name. Those resolve to 133 ingredients: 77 entries by name, 4 by CAS number.
+- **Rejected:**
+  - Rules written in Python: citations would end up far from the rules they support.
+  - Rules drafted by an LLM: fabrication risk, and impossible to audit.
+  - Function-based detection, for the reason above.
+- **Revisit if:** a source covers retinal or retinyl esters, or another pairing. Adding one is an edit to the TOML plus a rerun of the loader.
+
+## D-027 — Matching: exact, alias, then n-gram retrieval with an edit-distance decision
+
+- **Date / phase:** 2026-11-06 · Phase 5 · **Accepted**
+- **Decision:** both sides are normalized the same way:
+  - NFKC, upper case, collapsed spaces, no spaces around "/" and "-"
+  - percentages and organic or natural-origin markers stripped
+  - stray quote marks stripped from the edges
+
+  Each label entry is then tried as a whole, and only then each of its "/" or bracketed parts. Each try goes exact INCI name, then alias, then fuzzy. Fuzzy has two stages:
+  1. **Retrieve:** the 10 most similar names by character 2- and 3-gram vectors (cosine similarity, no IDF).
+  2. **Decide:** score those 10 by edit similarity, where a substitution between OCR lookalikes (0/O, 1/I/L, 5/S, 8/B, 2/Z) costs half an edit. Accept the best at 0.75 or above.
+
+  Entries shorter than 4 characters, or containing the word FREE, are never fuzzy-matched. Every match records its method and score, so the app can ask the user to confirm fuzzy ones.
+- **Why, measured** (docs/matching-evaluation.md):
+  - At 0.75, real Tesseract misreads are 96.5% right and 0% wrong, random CosIng names with simulated errors 97.0% right and 1.4% wrong, and no packaging-text negative matches.
+  - Matching a 30-entry label takes 8 to 67 ms.
+  - The remaining wrong matches are genuinely ambiguous, e.g. "RNETHYLPARABEN" is as close to ETHYLPARABEN as to METHYLPARABEN.
+- **About "embedding-based":** the brief asked for embedding-based matching. Character n-gram vectors are embeddings, sparse ones built from spelling. A neural sentence embedding (all-MiniLM-L6-v2) was measured in the same retrieval slot and lost on every set: 44.5% against 90.6% right-first on noisy common names. It also takes 34 s against 0.4 s to build and needs 1.3 GB of dependencies.
+- **Rejected:**
+  - Vector similarity alone: to reject "FRAGRANCE FREE" it needed a threshold that lost most misreads.
+  - Neural embeddings, for the reasons above.
+  - A fuzzy-matching library such as rapidfuzz: edit distance is 20 readable lines, and fast enough on 10 candidates.
+  - Postgres `pg_trgm`: it would put the retrieval in SQL, split the logic across two systems, and make it harder to evaluate offline.
+- **Caching:** the index takes 0.4 s to build, so it is built once per process. It is rebuilt when the table's row count, latest `updated_at` or the threshold changes, so reloading the data needs no restart.
+- **Revisit if:** Phase 7's real-photo evaluation shows different error patterns; the threshold is a setting.
+
+## D-028 — A rule-based splitter until the Phase 7 cleanup model
+
+- **Date / phase:** 2026-11-06 · Phase 5 · **Accepted**
+- **Decision:** `app/ingredients/splitter.py` turns OCR or typed text into entries. It keeps text after the first "Ingredients:" heading, turns later headings into separators, and joins lines, gluing a line-end hyphen back on ("PEG-\n100"). It splits on commas, semicolons and bullets, except inside brackets or between digits ("1,2-Hexanediol"), and unwraps "[+/- …]" may-contain lists.
+- **Known gaps:** stray lines such as "Made in France" become entries, and the matcher leaves them unmatched. Multi-column layouts, other languages and run-on lists with missing commas are Phase 7's job.
+- **Rejected:** splitting on periods. "ALCOHOL DENAT." and "HC BLUE NO. 10" contain them.
+
+## D-029 — Personalized flags are a pure function; derived conflicts are recomputed by diff
+
+- **Date / phase:** 2026-11-06 · Phase 5 · **Accepted**
+- **Flags:** `personalized_flags(entries, profile, avoided, rules)` touches no database or clock, so it is unit-tested directly.
+  - **Avoided ingredients** are always a warning. They match by database ingredient, so avoiding "Fragrance" flags a label that says "Parfum", or by name when either side is unrecognized.
+  - **Rule flags** fire when a group member is present and the profile is in the flag's audience: everyone, sensitive skin, a skin type or a concern. Today there are four: sun advice for AHAs and BHAs, shown to everyone; "a mild exfoliant may suit you" for sensitive, dry or acne-prone skin; and two for sensitive skin, covering retinoids or benzoyl peroxide, and fragrance or EU-listed allergens.
+  - **Unused profile fields:** concerns other than acne, and skin types other than dry, drive no flag yet, because no gathered source ties an ingredient to them. They will get flags when a cited source does.
+- **Derived conflicts:** `recompute_derived_conflicts(user)` works out which mark each pair of products should have under each rule, then inserts and deletes only the difference. Unchanged marks keep their IDs, and user-declared marks are never touched. It runs whenever a product's ingredient list is saved, and for every user after a data reload. Deleting a product removes its marks by cascade.
+- **One product with both ingredients** of a rule, such as a retinol peel with glycolic acid, is not marked against itself: the pair table can't hold a self-pair, and a combined formula isn't two products to schedule apart. The analysis reports it as a finding within the product instead.
+- **Rejected:** computing marks on every read, since D-013 chose to store them; and deleting and reinserting all of a user's marks on every save, which churns IDs.
+
+## D-030 — API: analysis is computed on read; conflicts get their own endpoints
+
+- **Date / phase:** 2026-11-06 · Phase 5 · **Accepted**
+- **Scans:** `POST /scans`, `POST /scans/text` and `GET /scans/{id}` return the scan with an `analysis`: each entry's match, flags, and never-together findings within the list and against the user's saved products. It is recomputed on every read rather than stored, so editing the profile or products changes it, and only the text is kept (D-015). `GET /scans` lists scans without analysis, to stay cheap.
+- **Products:** each saved ingredient now carries `match: {ingredient_id, inci_name, method, score}` or null. This replaces the bare `ingredient_id`, a breaking change accepted because nothing consumes the API yet. `GET /products/{id}/analysis` gives a saved product's flags and findings. Avoided ingredients in the profile carry the same `match`.
+- **Conflicts:** `GET /conflicts` (optionally `?product_id=`), `POST /conflicts` to declare a pair, and `DELETE /conflicts/{id}`. Deleting a derived mark returns 409: it would come straight back, so the fix is to change an ingredient list. A user-declared mark is read as `avoid_same_day`, the stricter kind, because the scheduler needs a kind for every mark.
+- **Timing:** scans now time a `matching` stage, covering splitting, matching, flags and findings. "total" still covers photo scans only, since typed lists would drag its percentiles down. Product saves and re-reads aren't timed, because they aren't scans.
+- **Revisit if:** users want "never in the same session" as a separate choice for their own pairs. That needs a `kind` column on `product_conflicts`.
