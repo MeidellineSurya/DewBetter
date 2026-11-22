@@ -332,3 +332,83 @@ Every non-trivial architecture decision, the alternatives rejected, and why. Ent
 - **Conflicts:** `GET /conflicts` (optionally `?product_id=`), `POST /conflicts` to declare a pair, and `DELETE /conflicts/{id}`. Deleting a derived mark returns 409: it would come straight back, so the fix is to change an ingredient list. A user-declared mark is read as `avoid_same_day`, the stricter kind, because the scheduler needs a kind for every mark.
 - **Timing:** scans now time a `matching` stage, covering splitting, matching, flags and findings. "total" still covers photo scans only, since typed lists would drag its percentiles down. Product saves and re-reads aren't timed, because they aren't scans.
 - **Revisit if:** users want "never in the same session" as a separate choice for their own pairs. That needs a `kind` column on `product_conflicts`.
+
+## D-031 — The cleanup model reads and cleans the list; it never decides what an ingredient is
+
+- **Date / phase:** 2026-11-21 · Phase 6 · **Accepted**
+- **Decision:** the model gets the OCR text and a fixed system prompt, and answers with JSON only: `{"ingredients": [...]}`. Entries are written as on the label, in label order, with obvious OCR errors fixed and non-ingredient text dropped. It does not translate entries into CosIng names. That stays with the deterministic matcher, so a model mistake shows up as an unmatched or wrong entry the user can see, never as a silent wrong ingredient.
+- **One contract for training and serving:** the prompt, the target format and a forgiving parser live in `backend/app/ingredients/cleanup_format.py`. It uses only the standard library. The parser accepts chatter or code fences around the JSON, but requires an object whose `ingredients` is a list of strings. `ml/` imports it to build the training data, and Phase 7 will use it unchanged to serve the model.
+- **Rejected:**
+  - Asking the model for CosIng names: it would hallucinate plausible INCI names, and matching would become LLM-judged, which the brief rules out.
+  - Free-text output split afterwards: it reintroduces the splitting problem.
+  - A format with positions or confidences: more for a 0.5B model to get wrong, with no consumer yet.
+
+## D-032 — Training data: real Open Beauty Facts lists, rendered and read by real Tesseract
+
+- **Date / phase:** 2026-11-21 · Phase 6 · **Accepted**
+- **Clean targets:**
+  - **Source.** Open Beauty Facts (ODbL; attribution and share-alike notes in `ml/data/README.md`) has ingredient text for 24,063 of its 80,897 products.
+  - **Why it can't be used as is.** Many lists were themselves typed in or OCR'd and carry mistakes ("hydrolyzed wheat prote alepa"), and training on them would teach those mistakes.
+  - **Filter.** A list is kept only if the API's splitter gives 3 to 60 entries and every entry matches a CosIng name exactly or by alias. That leaves 6,602 distinct lists.
+- **Noisy inputs:**
+  - **Composition.** Each list is composed into a label with an optional heading, generic packaging lines and a varied separator.
+  - **Rendering.** It's drawn in one of nine fonts and degraded: blur, downscaling, JPEG compression, tilt and speckles.
+  - **OCR.** It's read back by Tesseract through the API's own preprocessing.
+  - **Mix.** Because clean renders read almost perfectly, 37% of examples also get OCR-style typos after OCR, and 18% are typos only, with no image. A further 5% have no ingredient list and must produce `[]`.
+- **No answer may contain what its input lost:** an example is dropped if any target ingredient is unreadable in its input (under half of its 3-letter sequences present). Otherwise the model would be trained to invent ingredients. About 12% of lists failed all three attempts, mostly renders too degraded to read, and dropped lists are no longer than kept ones (median 19 against 18 entries).
+- **Splits:**
+  - **By list.** Splitting is by list, so no list appears in two splits.
+  - **Photo set held back.** 60 products with an ingredient photo are excluded from all three splits; they become the real-photo set (D-034).
+  - **Sizes.** 4,643 train, 183 validation and 275 test examples.
+  - **Determinism.** Seeding is per example, so reruns are identical.
+- **Rejected:**
+  - Lists assembled from random CosIng names: unrealistic composition and order.
+  - Raw Open Beauty Facts text as targets: too noisy.
+  - Character-level noise only: it misses Tesseract's real mistakes, such as merged lines, dropped punctuation and "!" for "l".
+  - Generating data with a large LLM: paid, and its "OCR errors" would be its own idea of them.
+- **Limits:** the renders are flat, single-column and in Latin fonts. Real labels are curved, glossy, multi-column and multilingual, which is why evaluation uses real photos.
+
+## D-033 — QLoRA on Qwen2.5-0.5B-Instruct, trained on a free Colab T4
+
+- **Date / phase:** 2026-11-21 · Phase 6 · **Accepted** (settings to revisit after the first run)
+- **Model:** Qwen2.5-0.5B-Instruct (0.49B parameters, Apache 2.0, the size the brief names). It is small enough to serve on the M5 with little latency, which Phase 7 measures.
+- **Method:**
+  - **Weights.** The base weights are loaded in 4-bit NF4 with double quantization (bitsandbytes) and frozen.
+  - **Adapters.** LoRA adapters go on every linear layer, with r = 16, alpha = 32 and dropout 0.05: 8.8M trainable parameters, or 1.75% of the model.
+  - **Loss.** TRL's `SFTTrainer` computes it on the answer only, because the data is in prompt/completion form.
+- **Settings:**
+  - learning rate 2e-4, cosine schedule, short warm-up
+  - 2 epochs, effective batch 16
+  - sequences cut at 1,024 tokens
+  - float16 on a T4, which has no bfloat16
+  - the checkpoint with the lowest validation loss is kept
+  - the adapter alone is a few tens of MB
+- **Where it runs:** bitsandbytes 4-bit needs an NVIDIA GPU, so training runs on free Colab (T4) or Kaggle. `notebooks/train_on_colab.ipynb` takes a 1.7 MB bundle and returns the adapter. On the Mac, `--smoke-test` runs 3 CPU steps with plain LoRA to prove the script works end to end; it does, and it reports the 8.8M trainable parameters.
+- **Honest note:** a 0.5B model in 16-bit (about 1 GB) would also fit a T4 for plain LoRA. 4-bit QLoRA is used because the brief asks for it, and it leaves memory headroom. `--no-4bit` allows a comparison.
+- **Versions:** the code follows the current APIs of trl 1.18, transformers 5.23 and peft 0.22, checked against their documentation and the installed packages: `max_length`, `completion_only_loss`, `dtype=`, `activation_checkpointing`, and `warmup_steps`, since `warmup_ratio` no longer exists.
+- **Rejected:**
+  - Full fine-tuning: needs more memory, and its gain is unproven for a format task.
+  - A bigger model: slower to serve, and the brief fixes 0.5B for cleanup.
+  - A paid GPU or API: against the free-only rule.
+
+## D-034 — Evaluation: three systems, a real-photo set checked by hand, and an OCR ceiling
+
+- **Date / phase:** 2026-11-22 · Phase 6 · **Accepted**
+- **Systems:**
+  - the rule-based splitter the API uses today, which is the baseline to beat
+  - the untuned base model with the same prompt
+  - the fine-tuned model
+- **Datasets:**
+  - **Synthetic test:** 275 held-out lists, noised like the training data.
+  - **Real photos:** 60 full-size Open Beauty Facts ingredient photos (CC BY-SA, kept out of git), set aside before splitting and run through the API's OCR. Their Open Beauty Facts lists are only drafts, so each must be checked by a person against the photo and marked `checked`. Scores on unchecked drafts are labelled provisional. You can add your own photos with `real_photos.py add`.
+- **Metrics:**
+  - **Ingredient F1:** the CosIng ingredients the matcher finds in the prediction against the correct list. This is what changes the flags.
+  - **Entry F1:** spelled as on the label.
+  - **Exact list:** the whole list right, in order.
+  - **Valid JSON rate.**
+  - **OCR ceiling:** the share of correct entries still readable in Tesseract's text, which no cleanup can beat.
+- **Measured so far:**
+  - **Splitter:** ingredient F1 0.839 on the synthetic test, 0.635 on the provisional real set.
+  - **Untuned model:** 0.803 and 0.601, with 95% valid JSON. Of its wrong entries, 269 of 321 were names split into fragments and 52 weren't in the input at all.
+  - **OCR ceiling:** 0.767 on the real photos, so a quarter of real ingredients are lost before any cleanup.
+- **Rejected:** scoring only exact lists, which is too harsh to separate systems; scoring entries only, which misses that a spelling slip can still find the right ingredient; and treating drafts as ground truth.

@@ -1,11 +1,107 @@
-# ml/ — offline fine-tuning (Phase 6)
+# ml/: the OCR-cleanup model (Phase 6)
 
-Nothing here yet.
+A small language model reads Tesseract's noisy text from a label photo and returns the ingredient list as JSON:
 
-Phase 6 adds the OCR-cleanup model pipeline:
+```
+Hydrating cream INGREDIENTS: AQUA, GLYCERlN, CETEARY: ALCOHOL, PARFUM. Made in France
+  ->  {"ingredients": ["AQUA", "GLYCERIN", "CETEARYL ALCOHOL", "PARFUM"]}
+```
 
-- Synthetic data: clean ingredient lists turned into realistic noisy-OCR text, paired with clean JSON targets.
-- QLoRA fine-tuning of Qwen2.5-0.5B-Instruct with `peft`, `bitsandbytes` and `trl` on a free Colab or Kaggle GPU.
-- Evaluation on a small held-out set of real label photos with hand-corrected ingredient lists.
+The model is **Qwen2.5-0.5B-Instruct** (Apache 2.0), fine-tuned with **QLoRA** on a free Colab or Kaggle GPU. It only reads and cleans the list. Deciding which CosIng ingredient each entry is stays with the deterministic matcher (DECISION_LOG.md D-027, D-031).
 
-This folder has its own dependencies and is never imported by `backend/`. The trained model artifact is the only thing that crosses over. See `DECISION_LOG.md` D-001.
+This folder has its own environment, so torch never enters the API's (D-001). Its scripts import the backend's OCR, splitter and matcher code, so data and evaluation go through exactly what the API runs.
+
+## Status
+
+| Step | State |
+|---|---|
+| Training data | Built: 4,643 train, 183 validation, 275 test examples |
+| Training script | Built and smoke-tested on CPU. **The real run needs a GPU: you run it on Colab** (step 4) |
+| Real-photo evaluation set | 60 photos downloaded and OCR'd, drafts written. **Needs hand-checking: you** (step 5) |
+| Baselines | Measured: the rule-based splitter and the untuned base model ([results](results/README.md)) |
+| Fine-tuned model | Waiting on steps 4 and 5 |
+
+## Setup (Mac)
+
+```bash
+cd ml
+/usr/local/bin/python3.12 -m venv .venv      # or any Python 3.12
+.venv/bin/pip install -r requirements.txt    # about 1.4 GB: torch, transformers, peft, trl
+.venv/bin/pytest -q                           # data, metrics and label-loading tests
+```
+
+Tesseract must be installed (`brew install tesseract`), as for the backend.
+
+## 1. Download the source data
+
+Real ingredient lists come from Open Beauty Facts (ODbL), see [data/README.md](data/README.md):
+
+```bash
+mkdir -p data/raw
+curl -o data/raw/obf_products_$(date +%F).csv.gz \
+  https://static.openbeautyfacts.org/data/en.openbeautyfacts.org.products.csv.gz
+```
+
+## 2. Generate the training data
+
+```bash
+.venv/bin/python prepare_data.py     # about 6 minutes on an M5
+```
+
+It keeps only lists whose every entry is an exact CosIng name: 6,602 distinct lists from 80,897 products. It sets aside 60 products that have an ingredient photo for the real-photo evaluation, then splits the rest by list into train, validation and test. Each list becomes a label with packaging text around it. That label is rendered and read by Tesseract, and/or given OCR-style typos. Any example whose input lost an ingredient is dropped, so the model is never taught to invent one. Output goes to `data/generated/` (not committed: regenerate it with this command). How and why: D-032.
+
+## 3. Check the training script locally (optional)
+
+```bash
+.venv/bin/python train_qlora.py --smoke-test   # 3 CPU steps on 16 examples, no 4-bit
+```
+
+4-bit quantization (bitsandbytes) needs an NVIDIA GPU, so a Mac can only run this check.
+
+## 4. Train on a free GPU: your step
+
+1. `.venv/bin/python make_colab_bundle.py` creates `dist/dewbetter_colab_bundle.zip` (1.7 MB: the script, its requirements and the data).
+2. Open `notebooks/train_on_colab.ipynb` in [Colab](https://colab.research.google.com) (File → Upload notebook). Set Runtime → Change runtime type → **T4 GPU**.
+3. Run the cells in order, uploading the zip when asked. The last cell downloads `dewbetter_adapter.zip`.
+4. Unzip it here so that `ml/outputs/adapter/` exists.
+
+On **Kaggle** instead: create a notebook with a GPU accelerator, add the zip as a dataset, then run `pip install -r requirements-colab.txt` and `python train_qlora.py --data-dir data --output-dir outputs` from the unzipped folder.
+
+The free tiers have usage limits and can disconnect long sessions. 2 epochs over about 4,600 short examples on a 0.5B model is a small job, but I haven't run it on a T4. The measured time will be in `outputs/training_summary.json`. Settings and reasons: D-033.
+
+## 5. Check the real-photo labels: your step
+
+`real_photos.py fetch` has already downloaded 60 Open Beauty Facts ingredient photos into `data/real/photos/`, which isn't committed. It ran the API's OCR on each and wrote `data/real/labels/<id>.json` with a **draft** list taken from Open Beauty Facts. Drafts are often close but not exact, so every file needs a human check:
+
+1. Open the photo named in `"photo"`, and the label file, side by side.
+2. Set `"ingredients"` to the list exactly as the label prints it, in order. Start from `"draft_ingredients"` and fix what differs. If the photo isn't an ingredient list, or is unreadable, set `"ingredients": []` and say why in `"notes"`.
+3. Set `"checked": true`.
+
+`.venv/bin/python real_photos.py status` counts the checked files. Thirty or more makes a usable test set. Expect two to three minutes per label.
+
+To add your own photos: `.venv/bin/python real_photos.py add ~/Pictures/label1.jpg ...`, then check them the same way.
+
+## 6. Evaluate
+
+```bash
+.venv/bin/python evaluate.py --system splitter  --dataset real
+.venv/bin/python evaluate.py --system base      --dataset real
+.venv/bin/python evaluate.py --system finetuned --dataset real --adapter outputs/adapter
+.venv/bin/python evaluate.py --system finetuned --dataset synthetic --adapter outputs/adapter
+```
+
+`--provisional` scores unchecked labels against their drafts, and the results file says so. Each run writes `results/<dataset>-<system>.json` with every prediction. What the numbers mean: D-034 and [results/README.md](results/README.md).
+
+## Files
+
+| File | Purpose |
+|---|---|
+| `common.py` | Paths; puts `backend/` on the import path; builds the API's matcher from the CosIng snapshot |
+| `noise.py` | Composes a label around a list, renders and degrades it, adds OCR-style typos |
+| `prepare_data.py` | Steps 1 to 5 of the training data, above |
+| `train_qlora.py` | The fine-tuning script, self-contained for Colab |
+| `make_colab_bundle.py` | Zips the script and data for upload |
+| `notebooks/train_on_colab.ipynb` | The Colab notebook |
+| `real_photos.py` | Builds and checks the real-photo evaluation set |
+| `metrics.py`, `evaluate.py` | Scoring and the evaluation runs |
+| `../backend/app/ingredients/cleanup_format.py` | The model's prompt and reply format, shared with the API |

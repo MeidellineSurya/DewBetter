@@ -1,6 +1,6 @@
 # Common commands. Each target is a plain shell line or two, so you can also run them by hand.
 
-.PHONY: db-setup backend-install backend-dev backend-test backend-coverage backend-lint migrate load-ingredients evaluate-matching mobile-start
+.PHONY: db-setup backend-install backend-dev backend-test backend-coverage backend-lint migrate load-ingredients evaluate-matching ml-install ml-test ml-data ml-bundle mobile-start
 
 # Create the dewbetter role and databases in local Postgres 17.
 db-setup:
@@ -36,6 +36,22 @@ load-ingredients:
 # Measure the ingredient matcher's accuracy (docs/matching-evaluation.md).
 evaluate-matching:
 	cd backend && .venv/bin/python scripts/evaluate_matching.py
+
+# The ml/ environment (about 1.4 GB: torch, transformers, peft, trl). See ml/README.md.
+ml-install:
+	python3.12 -m venv ml/.venv
+	ml/.venv/bin/pip install -r ml/requirements.txt
+
+ml-test:
+	cd ml && .venv/bin/pytest -q && .venv/bin/ruff check . && .venv/bin/ruff format --check .
+
+# Training data from the Open Beauty Facts export in ml/data/raw/ (about 6 minutes).
+ml-data:
+	cd ml && .venv/bin/python prepare_data.py
+
+# The zip to upload to the Colab training notebook.
+ml-bundle:
+	cd ml && .venv/bin/python make_colab_bundle.py
 
 # Start the Expo dev server. Press i for the iOS simulator, or scan the QR code with Expo Go.
 mobile-start:

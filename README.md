@@ -15,7 +15,7 @@ Built in phases. Each phase is reviewed before the next starts.
 | 3 | Auth + profile, product and routine CRUD | Done |
 | 4 | OCR pipeline (Tesseract) | Done |
 | 5 | Ingredient database + deterministic matching | Done |
-| 6 | OCR-cleanup model fine-tuning (QLoRA) | Not started |
+| 6 | OCR-cleanup model fine-tuning (QLoRA) | Built; the GPU training run and checking the photo labels are yours (see `ml/README.md`) |
 | 7 | Full scan pipeline + latency benchmarks | Not started |
 | 8 | Mobile UI | Not started |
 | 9 | Google Calendar OAuth + read/write tools | Not started |
@@ -31,7 +31,7 @@ Built in phases. Each phase is reviewed before the next starts.
 backend/   FastAPI API, SQLAlchemy + Alembic, latency metrics. The Phase 10 agent will live here too.
            app/ingredients/ is the matching engine; data/cosing/ holds the ingredient data snapshot.
 mobile/    Expo (React Native, TypeScript) app
-ml/        Offline fine-tuning of the OCR-cleanup model (Phase 6)
+ml/        OCR-cleanup model: training data, QLoRA script, Colab notebook, evaluation. Own environment.
 infra/     Local setup scripts
 docs/      Design docs: schema.md for the database, matching-evaluation.md for the matcher.
 DECISION_LOG.md   Every architecture decision, with the alternatives rejected and why
@@ -133,6 +133,10 @@ Interactive docs with request and response schemas are at `/docs` while the API 
 | `DELETE /conflicts/{id}` | Remove a mark you declared. Derived marks change with the products' ingredients. |
 
 Every endpoint except health, metrics and the first four auth routes needs `Authorization: Bearer <access_token>`.
+
+## OCR-cleanup model
+
+`ml/` fine-tunes Qwen2.5-0.5B-Instruct with QLoRA to turn noisy OCR text into a JSON ingredient list; the deterministic matcher still decides what each entry is. Training data comes from real Open Beauty Facts ingredient lists (ODbL), rendered and read by Tesseract. Training runs on a free Colab GPU. Steps, results so far, and what still needs you are in `ml/README.md`.
 
 ## Ingredient data and rules
 
