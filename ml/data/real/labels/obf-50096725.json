@@ -1,0 +1,33 @@
+{
+  "id": "obf-50096725",
+  "photo": "photos/obf-50096725.jpg",
+  "source": "https://world.openbeautyfacts.org/product/50096725",
+  "photo_url": "https://images.openbeautyfacts.org/images/products/000/005/009/6725/ingredients_en.13.full.jpg",
+  "photo_licence": "Open Beauty Facts product photo, CC BY-SA (https://world.openbeautyfacts.org/data)",
+  "ocr_text": "ae >IN 2 Vw 4\n\nENTS: Aqua, Aluminum Chlorohydrate,\n\nREDIENTS: Aqua, Aluminum Chlorohydrat\n\nPer hus Annus Seed Oil, Glycerin, } \"8\n8\n\nSteareth-2, Parfum, Steareth-20, Disodium\n\nEDTA, Pentaerythrity! Tetra-ci-t-butyl\n= Hydroxyhydrocinnamate, Caprylic/Capric\n= yee, Alpha-lsomethy! |onone, Benzyl\nAlcohol, ey Salicylate, Citronellol, Coumarin,\n9 Eugenol, Hexyl Cinnamal, Limonene, Linalool,\n\nWww unilavercam",
+  "draft_from": "Open Beauty Facts ingredient text (ODbL), split by the API",
+  "draft_ingredients": [
+    "Aqua",
+    "Aluminum Chlorohydrate",
+    "Helianthus Annuus Seed Oil",
+    "Glycerin",
+    "Steareth-2",
+    "Parfum",
+    "Steareth-20",
+    "Disodium EDTA",
+    "Pentaerythrityl Tetra-di-t-butyl Hydroxyhydrocinnamate",
+    "Caprylic/Capric Triglyceride",
+    "Alpha-Isomethyl Ionone",
+    "Benzyl Alcohol",
+    "Benzyl Salicylate",
+    "Citronellol",
+    "Coumarin",
+    "Eugenol",
+    "Hexyl Cinnamal",
+    "Limonene",
+    "Linalool"
+  ],
+  "ingredients": null,
+  "checked": false,
+  "notes": ""
+}

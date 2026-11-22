@@ -1,0 +1,27 @@
+{
+  "id": "obf-3466762096007",
+  "photo": "photos/obf-3466762096007.jpg",
+  "source": "https://world.openbeautyfacts.org/product/3466762096007",
+  "photo_url": "https://images.openbeautyfacts.org/images/products/346/676/209/6007/ingredients_fr.7.full.jpg",
+  "photo_licence": "Open Beauty Facts product photo, CC BY-SA (https://world.openbeautyfacts.org/data)",
+  "ocr_text": "Testé sous contréie dermatologique\n\nngrédien:s : SODIUM BICARBONATE, CITRIC ACID, MONOSODIUM CITRATE, 4\nMAlOCEXTRIN, PEG 180, PARFUM, BE PUM, BENZYL BENZOATE, TALC, HYDRATED SILICA, Ci 77831,\n14700, Cl 17200. |\n\na",
+  "draft_from": "Open Beauty Facts ingredient text (ODbL), split by the API",
+  "draft_ingredients": [
+    "SODIUM BICARBONATE",
+    "CITRIC ACID",
+    "MONOSODIUM CITRATE",
+    "SUCROSE",
+    "MALTODEXTRIN",
+    "PEG-150",
+    "PARFUM",
+    "BENZYL BENZOATE",
+    "TALC",
+    "HYDRATED SILICA",
+    "CI 77891",
+    "CI 14700",
+    "CI 17200"
+  ],
+  "ingredients": null,
+  "checked": false,
+  "notes": ""
+}

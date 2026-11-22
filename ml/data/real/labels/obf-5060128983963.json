@@ -1,0 +1,25 @@
+{
+  "id": "obf-5060128983963",
+  "photo": "photos/obf-5060128983963.jpg",
+  "source": "https://world.openbeautyfacts.org/product/5060128983963",
+  "photo_url": "https://images.openbeautyfacts.org/images/products/506/012/898/3963/ingredients_fr.6.full.jpg",
+  "photo_licence": "Open Beauty Facts product photo, CC BY-SA (https://world.openbeautyfacts.org/data)",
+  "ocr_text": "INGREDIENTS: Paraffinum Liquidum, Polyisobutene,\nEthylhexyl Palmitate, Ozokerite, Cera Alba, Cera\nMicrocristallina, Ricinus Communis Seed Oil, Aroma,\nPhenoxyethanol, Tocopheryl Acetate, Limonene.",
+  "draft_from": "Open Beauty Facts ingredient text (ODbL), split by the API",
+  "draft_ingredients": [
+    "Paraffinum Liquidum",
+    "Polyisobutene",
+    "Ethylhexyl Palmitate",
+    "Ozokerite",
+    "Cera Alba",
+    "Cera Microcristallina",
+    "Ricinus Communis Seed Oil",
+    "Aroma",
+    "Phenoxyethanol",
+    "Tocopheryl Acetate",
+    "limonene"
+  ],
+  "ingredients": null,
+  "checked": false,
+  "notes": ""
+}

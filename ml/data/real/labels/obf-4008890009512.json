@@ -1,0 +1,33 @@
+{
+  "id": "obf-4008890009512",
+  "photo": "photos/obf-4008890009512.jpg",
+  "source": "https://world.openbeautyfacts.org/product/4008890009512",
+  "photo_url": "https://images.openbeautyfacts.org/images/products/400/889/000/9512/ingredients_de.9.full.jpg",
+  "photo_licence": "Open Beauty Facts product photo, CC BY-SA (https://world.openbeautyfacts.org/data)",
+  "ocr_text": "ADVANCED\nWHITENING\n\nZAHNCREME\n\nIngredients:\n\nSodium Bicarbonate, PEG-8,\nHydrated Silica, Glycerin,\nCalcium Sulfate, Sodium Lauryl\nSulfate, Alumina, Aroma, Dipo-\ntassium Phosphate, Sodium\nSaccharin, Sodium Carbonate,\nSodium Fluoride, PEG/PPG-\n116/66 Copolymer, Calcium\nPeroxide, Cocos Nucifera Oil,\nCalcium Hydroxide, Calcium\nCarbonate, Sodium Silicate,\nLimonene.\n\nWarnhinweise:\nEnthalt Natriumfiuorid (1360 ppm F)",
+  "draft_from": "Open Beauty Facts ingredient text (ODbL), split by the API",
+  "draft_ingredients": [
+    "Sodium Bicarbonate",
+    "PEG-8",
+    "Hydrated Silica",
+    "Glycerin",
+    "Calcium Sulfate",
+    "Sodium Lauryl Sulfate",
+    "Alumina",
+    "Aroma",
+    "Dipotassium Phosphate",
+    "Sodium Saccharin",
+    "Sodium Carbonate",
+    "Sodium Fluoride",
+    "PEG/PPG - 116/66 Copolymer",
+    "Calcium Peroxide",
+    "Cocos Nucifera Oil",
+    "Calcium Hydroxide",
+    "Calcium Carbonate",
+    "Sodium Silicate",
+    "Limonene"
+  ],
+  "ingredients": null,
+  "checked": false,
+  "notes": ""
+}

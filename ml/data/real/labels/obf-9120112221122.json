@@ -1,0 +1,31 @@
+{
+  "id": "obf-9120112221122",
+  "photo": "photos/obf-9120112221122.jpg",
+  "source": "https://world.openbeautyfacts.org/product/9120112221122",
+  "photo_url": "https://images.openbeautyfacts.org/images/products/912/011/222/1122/ingredients_de.22.full.jpg",
+  "photo_licence": "Open Beauty Facts product photo, CC BY-SA (https://world.openbeautyfacts.org/data)",
+  "ocr_text": ". a Se\n\nbes f\n\nINGREDIENTS: ALCOHOL DENAT., AQUA (WATER), P\n(FRAGRANCE), BENZYL SALICYLATE, HYDROXYCITR\nCiTRONELLOL, LINALOOL, ALPHA-ISOMETHYL Te}\nHEXYL CINNAMAL, LIMONENE, COUMARIN, GEk\nCiTRAL, BENZYL ALCOHOL, CI 19140 QYELLE\n\nC| 1700 (RED 4), Cl yf Vo",
+  "draft_from": "Open Beauty Facts ingredient text (ODbL), split by the API",
+  "draft_ingredients": [
+    "ALCOHOL DENAT",
+    "AQUA (WATER)",
+    "PARFUM (FRAGRANCE)",
+    "BENZYL SALICYLATE",
+    "HYDROXYCITRONELLAL",
+    "CITRONELLOL",
+    "LINALOOL",
+    "ALPHA-ISOMETHYL IONONE",
+    "HEXYL CINNAMAL",
+    "LIMONENE",
+    "COUMARIN",
+    "GERANIOL",
+    "CITRAL",
+    "BENZYL ALCOHOL",
+    "CI 19140 (YELLOW 5)",
+    "CI 14700 (RED 4)",
+    "CI 17200 (RED 33)"
+  ],
+  "ingredients": null,
+  "checked": false,
+  "notes": ""
+}

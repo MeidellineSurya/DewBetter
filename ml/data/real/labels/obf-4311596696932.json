@@ -1,0 +1,29 @@
+{
+  "id": "obf-4311596696932",
+  "photo": "photos/obf-4311596696932.jpg",
+  "source": "https://world.openbeautyfacts.org/product/4311596696932",
+  "photo_url": "https://images.openbeautyfacts.org/images/products/431/159/669/6932/ingredients_de.7.full.jpg",
+  "photo_licence": "Open Beauty Facts product photo, CC BY-SA (https://world.openbeautyfacts.org/data)",
+  "ocr_text": "AQUA, SORBITOL, “HYDRATED SILICA, TETRA-\nPOTASSIUM PYROPHOSPHATE, PENTASODIUM TRE\nPHOSPHATE, PROPYLENE GLYCOL, SODIUM (14-6\nOLEFIN SULFONATE, CHARCOAL POWDER, ZINC\nCHLORIDE, CELLULOSE GUM, SODIUM SACCHARN\nSODIUM FLUORIDE, AROMA, LIMONENE, EUGENOL.\n\n—_ ———",
+  "draft_from": "Open Beauty Facts ingredient text (ODbL), split by the API",
+  "draft_ingredients": [
+    "AQUA",
+    "SORBITOL",
+    "HYDRATED SILICA",
+    "TETRAPOTASSIUM PYROPHOSPHATE",
+    "PENTASODIUM TRIPHOSPHATE",
+    "PROPYLENE GLYCOL",
+    "SODIUM C14-16 OLEFIN SULFONATE",
+    "CHARCOAL POWDER",
+    "ZINC CHLORIDE",
+    "CELLULOSE GUM",
+    "SODIUM SACCHARIN",
+    "SODIUM FLUORIDE",
+    "AROMA",
+    "LIMONENE",
+    "EUGENOL"
+  ],
+  "ingredients": null,
+  "checked": false,
+  "notes": ""
+}

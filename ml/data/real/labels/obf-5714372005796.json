@@ -1,0 +1,23 @@
+{
+  "id": "obf-5714372005796",
+  "photo": "photos/obf-5714372005796.jpg",
+  "source": "https://world.openbeautyfacts.org/product/5714372005796",
+  "photo_url": "https://images.openbeautyfacts.org/images/products/571/437/200/5796/ingredients_nb.12.full.jpg",
+  "photo_licence": "Open Beauty Facts product photo, CC BY-SA (https://world.openbeautyfacts.org/data)",
+  "ocr_text": "ingredienser (INCI): Aqua, Glycerin, Xylitol,\nPEG-49 Hydrogenated Castor Oil, Sodium\n\nluoride, Potassium Sorbate, Citric Acid, Aroma,\n20dium Saccharin. baie",
+  "draft_from": "Open Beauty Facts ingredient text (ODbL), split by the API",
+  "draft_ingredients": [
+    "Aqua",
+    "Glycerin",
+    "Xylitol",
+    "PEG-40 Hydrogenated Castor Oil",
+    "Sodium Fluoride",
+    "Potassium Sorbate",
+    "Citric Acid",
+    "Aroma",
+    "Sodium Saccharin"
+  ],
+  "ingredients": null,
+  "checked": false,
+  "notes": ""
+}

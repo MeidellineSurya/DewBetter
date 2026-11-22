@@ -1,0 +1,26 @@
+{
+  "id": "obf-3468080082588",
+  "photo": "photos/obf-3468080082588.jpg",
+  "source": "https://world.openbeautyfacts.org/product/3468080082588",
+  "photo_url": "https://images.openbeautyfacts.org/images/products/346/808/008/2588/ingredients_fr.7.full.jpg",
+  "photo_licence": "Open Beauty Facts product photo, CC BY-SA (https://world.openbeautyfacts.org/data)",
+  "ocr_text": "a Se ee SS | ee ee PRA Caen Py ae !\n\nNGREDIENTS : Aqua, Zinc Oxide, Caprylic/Capric Triglyceride\n(erin, Paraffinum Liquidum, Polyglyceryl-3 Polyricinoleate\nbitan Isostearate, Magnesium Sulfate, 1,2-Hexanediol, Capry\\\\\ntycol, Panthenol, Prunus Amygdalus Dulcis Oil.",
+  "draft_from": "Open Beauty Facts ingredient text (ODbL), split by the API",
+  "draft_ingredients": [
+    "Aqua",
+    "Zinc Oxide",
+    "Caprylic/Capric Triglyceride",
+    "Glycerin",
+    "Paraffinum Liquidum",
+    "Polyglyceryl-3 Polyricinoleate",
+    "Sorbitan Isostearate",
+    "Magnesium Sulfate",
+    "1,2-Hexanediol",
+    "Caprylyl Glycol",
+    "Panthenol",
+    "Prunus Amygdalus Dulcis Oil"
+  ],
+  "ingredients": null,
+  "checked": false,
+  "notes": ""
+}

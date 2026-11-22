@@ -1,0 +1,21 @@
+{
+  "id": "obf-8003445600301",
+  "photo": "photos/obf-8003445600301.jpg",
+  "source": "https://world.openbeautyfacts.org/product/8003445600301",
+  "photo_url": "https://images.openbeautyfacts.org/images/products/800/344/560/0301/ingredients_it.7.full.jpg",
+  "photo_licence": "Open Beauty Facts product photo, CC BY-SA (https://world.openbeautyfacts.org/data)",
+  "ocr_text": "",
+  "draft_from": "Open Beauty Facts ingredient text (ODbL), split by the API",
+  "draft_ingredients": [
+    "SODIUM PALMATE",
+    "SODIUM PALM KERNELATE",
+    "AQUA (water)",
+    "GLYCERIN",
+    "SODIUM CHLORIDE",
+    "PENTASODIUM PENTETATE",
+    "TETRASODIUM ETIDRONATE"
+  ],
+  "ingredients": null,
+  "checked": false,
+  "notes": ""
+}

@@ -1,0 +1,24 @@
+{
+  "id": "obf-4059729586803",
+  "photo": "photos/obf-4059729586803.jpg",
+  "source": "https://world.openbeautyfacts.org/product/4059729586803",
+  "photo_url": "https://images.openbeautyfacts.org/images/products/405/972/958/6803/ingredients_fr.9.full.jpg",
+  "photo_licence": "Open Beauty Facts product photo, CC BY-SA (https://world.openbeautyfacts.org/data)",
+  "ocr_text": "CaTRICe Gre Q =\n\nIngrédients A\n\nINGREDIENTS: AQUA (WATER), POLYURETHANE-2,\nPROPYLENE GLYCOL, BUTYLENE GLYCOL, AMMONIUM\nSTYRENE/ACRYLATES COPOLYMER, XANTHAN GUM,\nCETEARETH-25, CAPRYLYL GLYCOL,\nPHENOXYETHANOL, Cl 77266 (BLACK 2) (NANO).",
+  "draft_from": "Open Beauty Facts ingredient text (ODbL), split by the API",
+  "draft_ingredients": [
+    "AQUA",
+    "POLYURETHANE-2",
+    "PROPYLENE GLYCOL",
+    "BUTYLENE GLYCOL",
+    "AMMONIUM STYRENE/ACRYLATES COPOLYMER",
+    "XANTHAN GUM",
+    "CETEARETH-25",
+    "CAPRYLYL GLYCOL",
+    "PHENOXYETHANOL",
+    "CI 77266 (BLACK 2, NANO)"
+  ],
+  "ingredients": null,
+  "checked": false,
+  "notes": ""
+}

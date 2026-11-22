@@ -1,0 +1,31 @@
+{
+  "id": "obf-3574661214771",
+  "photo": "photos/obf-3574661214771.jpg",
+  "source": "https://world.openbeautyfacts.org/product/3574661214771",
+  "photo_url": "https://images.openbeautyfacts.org/images/products/357/466/121/4771/ingredients_fr.6.full.jpg",
+  "photo_licence": "Open Beauty Facts product photo, CC BY-SA (https://world.openbeautyfacts.org/data)",
+  "ocr_text": "6019] - INGREDIENTS\nGlycerin, Kaolin,\nBentonite, Sodium Methyl\nCocoyl Taurate, Cl 77891,\n-9, Citric Acid,\nAcid, PEG-5\n\nexanoate, Xanthan Gum,\nSodium Chioride,\n\n=",
+  "draft_from": "Open Beauty Facts ingredient text (ODbL), split by the API",
+  "draft_ingredients": [
+    "Aqua",
+    "Glycerin",
+    "Kaolin",
+    "Bentonite",
+    "Sodium Methyl Cocoyl Taurate",
+    "CI 77891",
+    "Trideceth-9",
+    "Citric Acid",
+    "Coconut Acid",
+    "PEG-5 Ethylhexanoate",
+    "Xanthan Gum",
+    "Sodium Chloride",
+    "Disodium EDTA",
+    "Sodium Citrate",
+    "Chlorphenesin",
+    "Salicylic Acid",
+    "Parfum"
+  ],
+  "ingredients": null,
+  "checked": false,
+  "notes": ""
+}

@@ -1,0 +1,31 @@
+{
+  "id": "obf-2200042063096",
+  "photo": "photos/obf-2200042063096.jpg",
+  "source": "https://world.openbeautyfacts.org/product/2200042063096",
+  "photo_url": "https://images.openbeautyfacts.org/images/products/220/004/206/3096/ingredients_en.15.full.jpg",
+  "photo_licence": "Open Beauty Facts product photo, CC BY-SA (https://world.openbeautyfacts.org/data)",
+  "ocr_text": "ocTH SULFATE, SODIUM CHLORIDE, COCAMIDOPRapant\n“enum BENZOATE, PARFUM, STYRENE/ACRYLATES COpaivasee\nene coco.GLUCOSIDE, MAGNESIUM LAURETH ?\nsawaifaTe, MAGNESIUM LAURETH-8 SULFATE, MAGNES SUL\n\nmMcACID, C1 42090, C1 16185, Cl 14720. IUMO",
+  "draft_from": "Open Beauty Facts ingredient text (ODbL), split by the API",
+  "draft_ingredients": [
+    "AQUA",
+    "SODIUM LAURETH SULFATE",
+    "SODIUM CHLORIDE",
+    "COCAMIDOPROPYL BETAINE",
+    "SODIUM BENZOATE",
+    "PARFUM",
+    "Styrene/Acrylates Copolymer",
+    "Sodium Laureth-8 Sulfate",
+    "Coco-Glucoside",
+    "Magnesium Laureth Sulfate",
+    "Sodium Oleth Sulfate",
+    "Magnesium Laureth-8 Sulfate",
+    "Magnesium Oleth Sulfate",
+    "CITRIC ACID",
+    "CI 42090",
+    "CI 16185",
+    "CI 14720"
+  ],
+  "ingredients": null,
+  "checked": false,
+  "notes": ""
+}

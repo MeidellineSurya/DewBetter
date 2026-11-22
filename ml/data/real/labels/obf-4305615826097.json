@@ -1,0 +1,33 @@
+{
+  "id": "obf-4305615826097",
+  "photo": "photos/obf-4305615826097.jpg",
+  "source": "https://world.openbeautyfacts.org/product/4305615826097",
+  "photo_url": "https://images.openbeautyfacts.org/images/products/430/561/582/6097/ingredients_de.7.full.jpg",
+  "photo_licence": "Open Beauty Facts product photo, CC BY-SA (https://world.openbeautyfacts.org/data)",
+  "ocr_text": "a Aqua, Glycerin, C12-15 Alkyl Benzoate, Diisopro-\npy! Adipate, Diethylamino Hydroxybenzoyl Hexy! Benzoate,\nEthylhexyl Salicylate, Potassium Cetyl Phosphate, Diethylhexy!\nButamido Triazone, Dicaprylyl Ether, Myristyl Alcohol, Phen-\noxyethanol, Xanthan Gum, eaelberainiinel Sulfonic Acid,\nTocopheryl Acetate, Parfum, Potassium Hydroxide, Sclerotium\nGum, Acacia Senegal Gum, Caprylhydroxamic Acid.",
+  "draft_from": "Open Beauty Facts ingredient text (ODbL), split by the API",
+  "draft_ingredients": [
+    "Aqua",
+    "Glycerin",
+    "C12-15 Alkyl Benzoate",
+    "Diisopropyl Adipate",
+    "Diethylamino Hydroxybenzoyl Hexyl Benzoate",
+    "Ethylhexyl Salicylate",
+    "Potassium Cetyl Phosphate",
+    "Diethylhexyl Butamido Triazone",
+    "Dicaprylyl Ether",
+    "Myristyl Alcohol",
+    "Phenoxyethanol",
+    "Xanthan Gum",
+    "Phenylbenzimidazole Sulfonic Acid",
+    "Tocopheryl Acetate",
+    "Parfum",
+    "Potassium Hydroxide",
+    "Sclerotium Gum",
+    "Acacia Senegal Gum",
+    "Caprylhydroxamic Acid"
+  ],
+  "ingredients": null,
+  "checked": false,
+  "notes": ""
+}

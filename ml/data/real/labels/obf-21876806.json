@@ -1,0 +1,30 @@
+{
+  "id": "obf-21876806",
+  "photo": "photos/obf-21876806.jpg",
+  "source": "https://world.openbeautyfacts.org/product/21876806",
+  "photo_url": "https://images.openbeautyfacts.org/images/products/000/002/187/6806/ingredients_de.8.full.jpg",
+  "photo_licence": "Open Beauty Facts product photo, CC BY-SA (https://world.openbeautyfacts.org/data)",
+  "ocr_text": "INGREDIENTS: AQUA, SODIUM LAURETH SULFATE, GLYCERIN, SODIUM CHLO-\nRIDE, COCO-GLUCOSIDE, COCAMIDOPROPYL BETAINE, GLYCOL DISTEARATE,\nPANTHENOL, ALLANTOIN, PARFUM, CITRIC ACID, HEXYL CINNAMAL, ALPHA-\nISOMETHYL IONONE, SODIUM BENZOATE, CI 47005, C! 42090.\n\n\"MEHR INFORMATIONEN |\nunter: today-care.com/umweltbewus Z es\n— tw\n- HDPE\nHERGESTELLT IN DEUTSCHLAND\nOtto Cosmetic GmbH | 1297853-00126\nWerner-von-Siemens-Str, 3\n68649 GroB-Rohrheim 31114 == 8\nDeutschland ae\nQ =>\ntoday 0\n500 an | e Eine Marke dey ess \\ |\nREWE Group",
+  "draft_from": "Open Beauty Facts ingredient text (ODbL), split by the API",
+  "draft_ingredients": [
+    "AQUA",
+    "SODIUM LAURETH SULFATE",
+    "GLYCERIN",
+    "SODIUM CHLORIDE",
+    "COCO-GLUCOSIDE",
+    "COCAMIDOPROPYL BETAINE",
+    "GLYCOL DISTEARATE",
+    "PANTHENOL",
+    "ALLANTOIN",
+    "PARFUM",
+    "CITRIC ACID",
+    "HEXYL CINNAMAL",
+    "ALPHA-ISOMETHYL IONONE",
+    "SODIUM BENZOATE",
+    "CI 47005",
+    "CI 42090"
+  ],
+  "ingredients": null,
+  "checked": false,
+  "notes": ""
+}

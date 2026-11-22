@@ -1,0 +1,24 @@
+{
+  "id": "obf-3286010097057",
+  "photo": "photos/obf-3286010097057.jpg",
+  "source": "https://world.openbeautyfacts.org/product/3286010097057",
+  "photo_url": "https://images.openbeautyfacts.org/images/products/328/601/009/7057/ingredients_fr.7.full.jpg",
+  "photo_licence": "Open Beauty Facts product photo, CC BY-SA (https://world.openbeautyfacts.org/data)",
+  "ocr_text": "SENS OF TPOOING.\n\nban\n\nDE\nGLUCOS\nAPRYL\nYCERIN, CAPRYLYL/C\n\nAQUA (WATER) Gy\n\nOe UND\n\n“oy\n\npARFUN\n\n{NULIN, P are\nACIDS, a\nas. IVAKE\nOAT AM -\nDe LENOML ped\nNZOATE,\nTRICAC| In. Sa ODIU MBE\n\nWN Ae\nid 2UNe tern",
+  "draft_from": "Open Beauty Facts ingredient text (ODbL), split by the API",
+  "draft_ingredients": [
+    "AQUA (WATER)",
+    "GLYCERIN",
+    "CAPRYLYL/CAPRYL GLUCOSIDE",
+    "COCO-GLUCOSIDE",
+    "UNDECYLENOYL OAT AMINO ACIDS",
+    "INULIN",
+    "PARFUM (FRAGRANCE)",
+    "CITRIC ACID",
+    "SODIUM BENZOATE",
+    "AVENA SATIVA KERNEL EXTRACT"
+  ],
+  "ingredients": null,
+  "checked": false,
+  "notes": ""
+}

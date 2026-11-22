@@ -1,0 +1,18 @@
+{
+  "id": "obf-0037000393467",
+  "photo": "photos/obf-0037000393467.jpg",
+  "source": "https://world.openbeautyfacts.org/product/0037000393467",
+  "photo_url": "https://images.openbeautyfacts.org/images/products/003/700/039/3467/ingredients_en.5.full.jpg",
+  "photo_licence": "Open Beauty Facts product photo, CC BY-SA (https://world.openbeautyfacts.org/data)",
+  "ocr_text": "LOTION CONTAINS: MINERAL Oil, CETEARY: ALCOHOL, PARAFFIN AND STEARETH-2\nMADE IN THE USA FROM DOMESTIC AND IMPORTED MATERIALS\nDISTR. BY PROCTER & GAMBLE, CINCINNATI, OHIO 45202\n\nTHIS CARTON IS MADE FROM 100% RECYCLED PAPERBOARD,\nMINIMUM 35% POST-CONSUMER CONTENT.\n\n_ Patents: www.pg.com/patents ©2023P&G www.puffs.com",
+  "draft_from": "Open Beauty Facts ingredient text (ODbL), split by the API",
+  "draft_ingredients": [
+    "MINERAL OIL",
+    "CETEARYL ALCOHOL",
+    "PARAFFIN",
+    "STEARETH-2"
+  ],
+  "ingredients": null,
+  "checked": false,
+  "notes": ""
+}

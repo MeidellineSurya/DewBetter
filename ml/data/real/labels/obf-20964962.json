@@ -1,0 +1,27 @@
+{
+  "id": "obf-20964962",
+  "photo": "photos/obf-20964962.jpg",
+  "source": "https://world.openbeautyfacts.org/product/20964962",
+  "photo_url": "https://images.openbeautyfacts.org/images/products/000/002/096/4962/ingredients_fr.6.full.jpg",
+  "photo_licence": "Open Beauty Facts product photo, CC BY-SA (https://world.openbeautyfacts.org/data)",
+  "ocr_text": "rVitee Ges enfants.\n\nin, Sodium\nINGREDIENTS: Aqua, sorbitol, Propylene Glycol, Sodium Saccharin\n\nJU : Limonene,\nFluoride, Zinc Chloride, Cocamidopropyl Betaine, Citric Acid, Aroma,\nSodium Benzoate, (| 16035, Cl 42090.\n\nws \\\nCosmolny | Se Seer ee See ee",
+  "draft_from": "Open Beauty Facts ingredient text (ODbL), split by the API",
+  "draft_ingredients": [
+    "Aqua",
+    "Sorbitol",
+    "Propylene Glycol",
+    "Sodium Saccharin",
+    "Sodium Fluoride",
+    "Zinc Chloride",
+    "Cocamidopropyl Betaine",
+    "Citric Acid",
+    "Aroma",
+    "Limonene",
+    "Sodium Benzoate",
+    "CI 16035",
+    "CI 42090"
+  ],
+  "ingredients": null,
+  "checked": false,
+  "notes": ""
+}

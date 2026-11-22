@@ -1,0 +1,31 @@
+{
+  "id": "obf-3607345333588",
+  "photo": "photos/obf-3607345333588.jpg",
+  "source": "https://world.openbeautyfacts.org/product/3607345333588",
+  "photo_url": "https://images.openbeautyfacts.org/images/products/360/734/533/3588/ingredients_fr.6.full.jpg",
+  "photo_licence": "Open Beauty Facts product photo, CC BY-SA (https://world.openbeautyfacts.org/data)",
+  "ocr_text": "INGREDIENTS : ETHYL ACETATE, BUTYL ACETATE, ISOPROPYL ALCOHOL,\nCELLULOSE ACETATE BUTYRATE, MEK, ADIPIC ACID/NEOPENTYL\nGLYCOL/TRIMELLITIC ANHYDRIDE COPOLYMER, NITROCELLULOSE,\nACETYL TRIBUTYL CITRATE, SUCROSE BENZOATE, n-BUTYL ALCOHOL,\nETOCRYLENE, PLATINUM, AQUA/WATER/EAU, ALUMINA, SILICA, TITANIUM\nDIOXIDE (C! 77891), D&C VIOLET NO. 2 (Ci 60725).",
+  "draft_from": "Open Beauty Facts ingredient text (ODbL), split by the API",
+  "draft_ingredients": [
+    "ethyl acetate",
+    "butyl acetate",
+    "isopropyl alcohol",
+    "cellulose acetate butyrate",
+    "mek",
+    "adipic acid/neopentyl glycol/trimellitic anhydride copolymer",
+    "nitrocellulose",
+    "acetyl tributyl citrate",
+    "sucrose benzoate",
+    "n-Butyl alcohol",
+    "etocrylene",
+    "platinum",
+    "aqua/water/eau",
+    "alumina",
+    "silica",
+    "titanium dioxide (CI 77891)",
+    "D1c violet No. 2 (CI 60725)"
+  ],
+  "ingredients": null,
+  "checked": false,
+  "notes": ""
+}

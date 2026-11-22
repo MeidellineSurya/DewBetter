@@ -1,0 +1,30 @@
+{
+  "id": "obf-4056489708384",
+  "photo": "photos/obf-4056489708384.jpg",
+  "source": "https://world.openbeautyfacts.org/product/4056489708384",
+  "photo_url": "https://images.openbeautyfacts.org/images/products/405/648/970/8384/ingredients_en.22.full.jpg",
+  "photo_licence": "Open Beauty Facts product photo, CC BY-SA (https://world.openbeautyfacts.org/data)",
+  "ocr_text": "Ingredients - Aqua, Hydrated Silica\nssbitol, Glycerin, Sodium (14-16 Olefin\nsulfonate, Cellulose Gum, Aroma\nirapotassium Pyrophosphate, Sodium\nAuoride, Zinc Chloride, Menthol, Sodium\necharin, Carvone, Mentha Viridis Leal\nOi, Mentha Piperita Oil, Anethole.",
+  "draft_from": "Open Beauty Facts ingredient text (ODbL), split by the API",
+  "draft_ingredients": [
+    "Aqua",
+    "Hydrated Silica",
+    "Sorbitol",
+    "Glycerin",
+    "Sodium C14-16 Olefin Sulfonate",
+    "Cellulose Gum",
+    "Aroma",
+    "Tetrapotassium Pyrophosphate",
+    "Sodium Fluoride",
+    "Zinc Chloride",
+    "Menthol",
+    "Sodium Saccharin",
+    "Carvone",
+    "Mentha Viridis Leaf Oil",
+    "Mentha Piperita Oil",
+    "Anethole"
+  ],
+  "ingredients": null,
+  "checked": false,
+  "notes": ""
+}

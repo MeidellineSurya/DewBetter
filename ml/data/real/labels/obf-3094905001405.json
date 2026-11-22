@@ -1,0 +1,31 @@
+{
+  "id": "obf-3094905001405",
+  "photo": "photos/obf-3094905001405.jpg",
+  "source": "https://world.openbeautyfacts.org/product/3094905001405",
+  "photo_url": "https://images.openbeautyfacts.org/images/products/309/490/500/1405/ingredients_fr.7.full.jpg",
+  "photo_licence": "Open Beauty Facts product photo, CC BY-SA (https://world.openbeautyfacts.org/data)",
+  "ocr_text": "gh Oe a wee ee ae ae ee ee oe lax\n\nGSK group of companies.\n\nIngrédients /Ingredientes : Aqua, Hydrated Silica, Sorbitol, Glycerin, PEG-6, Sodium Lauryl Sulfate, Xanthan Gum, Aroma, Titanium Dioxide Sed\nirate, Sodium Fluoride. Zinc Chloride, Sodium Saccharin, Cai\n\nrrageenan, Limonene, Cl 73360, Cl 74260, Cl 74160. Contient /Contém : dui {> .\n20 ppm de fluor) fluoreto de sddio (1 450ppm de fluor).\n\ng i ———— s",
+  "draft_from": "Open Beauty Facts ingredient text (ODbL), split by the API",
+  "draft_ingredients": [
+    "Aqua",
+    "Hydrated Silica",
+    "Glycerin",
+    "PEG-6",
+    "Sodium Lauryl Sulfate",
+    "Xanthan Gum",
+    "Aroma",
+    "Titanium Dioxide",
+    "Sodium Citrate",
+    "Sodium Fluoride",
+    "Zinc Chloride",
+    "Sodium Saccharin",
+    "Carrageenan",
+    "Limonene",
+    "CI 73360",
+    "CI 74260",
+    "CI 74160"
+  ],
+  "ingredients": null,
+  "checked": false,
+  "notes": ""
+}

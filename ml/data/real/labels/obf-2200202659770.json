@@ -1,0 +1,30 @@
+{
+  "id": "obf-2200202659770",
+  "photo": "photos/obf-2200202659770.jpg",
+  "source": "https://world.openbeautyfacts.org/product/2200202659770",
+  "photo_url": "https://images.openbeautyfacts.org/images/products/220/020/265/9770/ingredients_de.7.full.jpg",
+  "photo_licence": "Open Beauty Facts product photo, CC BY-SA (https://world.openbeautyfacts.org/data)",
+  "ocr_text": "AQUA, SODIUM LAURETH SUL+'E, COCAMIDOPROPNL Brung\n¢ GLYCERIN, PARFUM, PANTHENOL, PHENOXYETHANOL sop\n“OL DISTEARATE, POTASSIUM SORBATE, ALLANTOIN, OcAig\n\nLA”",
+  "draft_from": "Open Beauty Facts ingredient text (ODbL), split by the API",
+  "draft_ingredients": [
+    "AQUA",
+    "SODIUM LAURETH SULFATE",
+    "COCAMIDOPROPYL BETAINE",
+    "SODIUM CHLORIDE",
+    "GLYCERIN",
+    "PARFUM",
+    "PANTHENOL",
+    "PHENOXYETHANOL",
+    "SODIUM BENZOATE",
+    "GLYCOL DISTEARATE",
+    "POTASSIUM SORBATE",
+    "ALLANTOIN",
+    "COCAMIDE MEA",
+    "CITRIC ACID",
+    "BENZYL SALICYLATE",
+    "COUMARIN"
+  ],
+  "ingredients": null,
+  "checked": false,
+  "notes": ""
+}

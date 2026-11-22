@@ -1,0 +1,25 @@
+{
+  "id": "obf-0774498601543",
+  "photo": "photos/obf-0774498601543.jpg",
+  "source": "https://world.openbeautyfacts.org/product/0774498601543",
+  "photo_url": "https://images.openbeautyfacts.org/images/products/077/449/860/1543/ingredients_fr.5.full.jpg",
+  "photo_licence": "Open Beauty Facts product photo, CC BY-SA (https://world.openbeautyfacts.org/data)",
+  "ocr_text": "Ingrédients\nAqua (Water), Coco-Betaine,\nGlycerin,\n~Coco-Glucoside, Disodium\n| Cocoy!/ Glutamate,\nXanthan Gum, Sclerotium\n\nGum, Mel (Honey),\nAotecenn Sorbate, Sodium\nBenzoate, Citric Aci@\n\nContact\nhell o@mussofi.cn com\nwww_.mussofi.com a\nSAS MUSSO rs\n29, Rue Jean Laviaa\n33240 V! Virsae\nf\n\n1RM",
+  "draft_from": "Open Beauty Facts ingredient text (ODbL), split by the API",
+  "draft_ingredients": [
+    "Aqua (Water)",
+    "Coco-Betaine",
+    "Glycerin",
+    "Coco-Glucoside",
+    "Disodium Cocoyl Glutamate",
+    "Xanthan Gum",
+    "Sclerotium Gum",
+    "Mel (Honey)",
+    "Potassium Sorbate",
+    "Sodium Benzoate",
+    "Citric Acid"
+  ],
+  "ingredients": null,
+  "checked": false,
+  "notes": ""
+}

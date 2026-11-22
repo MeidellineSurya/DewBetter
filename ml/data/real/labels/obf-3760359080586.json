@@ -1,0 +1,31 @@
+{
+  "id": "obf-3760359080586",
+  "photo": "photos/obf-3760359080586.jpg",
+  "source": "https://world.openbeautyfacts.org/product/3760359080586",
+  "photo_url": "https://images.openbeautyfacts.org/images/products/376/035/908/0586/ingredients_fr.14.full.jpg",
+  "photo_licence": "Open Beauty Facts product photo, CC BY-SA (https://world.openbeautyfacts.org/data)",
+  "ocr_text": "Liste INCI\nInternational Nomenclature of Cosmetics\nIngredients\n\nHydrogenated Vegetable Oil, Sodium Cocoyl\nIsethionate, Aqua (Water), Polyglyceryl-4 Laurate,\nErythritol, Glycerin, Parfum (Fragrance), Linum\nUsitatissimum (Linseed) Seed Oil, Kaolin, Zinc PCA,\nUrtica Dioica (Nettle) Leaf Powder, Tetrasodium\nGlutamate Diacetate, Cl 77007 (Ultramarines), Cl\n77492 (Iron Oxides), Silica, Limonene, Linalool",
+  "draft_from": "Open Beauty Facts ingredient text (ODbL), split by the API",
+  "draft_ingredients": [
+    "Hydrogenated Vegetable Oil",
+    "Sodium Cocoyl Isethionate",
+    "Aqua (Water)",
+    "Polyglyceryl-4 Laurate",
+    "Erythritol",
+    "Glycerin",
+    "Parfum (Fragrance)",
+    "Linum Usitatissimum (Linseed) Seed Oil",
+    "Kaolin",
+    "Zinc PCA",
+    "Urtica Dioica (Nettle) Leaf Powder",
+    "Tetrasodium Glutamate Diacetate",
+    "CI 77007 (Ultramarines)",
+    "CI 77492 (Iron Oxides)",
+    "Silica",
+    "Limonene",
+    "Linalool"
+  ],
+  "ingredients": null,
+  "checked": false,
+  "notes": ""
+}

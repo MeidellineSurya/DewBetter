@@ -1,0 +1,31 @@
+{
+  "id": "obf-8719281075912",
+  "photo": "photos/obf-8719281075912.jpg",
+  "source": "https://world.openbeautyfacts.org/product/8719281075912",
+  "photo_url": "https://images.openbeautyfacts.org/images/products/871/928/107/5912/ingredients_en.9.full.jpg",
+  "photo_licence": "Open Beauty Facts product photo, CC BY-SA (https://world.openbeautyfacts.org/data)",
+  "ocr_text": "Aqua (Water), Dipropylene Glycol, Cetearyl Alcohol,\nPolyquaternium-37, Propylene Glycol\nDicaprylate/Dicaprate, Polysilicone-29, PEG-40\nHydrogenated Castor Oil, Panthenol, Sodium\nBenzoate, Citric Acid, PPG-1 Trideceth-6, Parfum\n(Fragrance), Saccharomyces/Magnesium Ferment,\nSaccharomyces/Iron Ferment, Saccharomyces/Zinc\nFerment, Saccharomyces/Copper Ferment,\nSaccharomyces/Silicon Ferment.",
+  "draft_from": "Open Beauty Facts ingredient text (ODbL), split by the API",
+  "draft_ingredients": [
+    "Aqua (Water)",
+    "Dipropylene Glycol",
+    "Cetearyl Alcohol",
+    "Polyquaternium-37",
+    "Propylene Glycol Dicaprylate/Dicaprate",
+    "Polysilicone-29",
+    "PEG-40 Hydrogenated Castor Oil",
+    "Panthenol",
+    "Sodium Benzoate",
+    "Citric Acid",
+    "PPG-1 Trideceth-6",
+    "Parfum (Fragrance)",
+    "Saccharomyces/Magnesium Ferment",
+    "Saccharomyces/Iron Ferment",
+    "Saccharomyces/Zinc Ferment",
+    "Saccharomyces/Copper Ferment",
+    "Saccharomyces/Silicon Ferment"
+  ],
+  "ingredients": null,
+  "checked": false,
+  "notes": ""
+}

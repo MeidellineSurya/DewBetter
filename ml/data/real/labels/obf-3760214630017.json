@@ -1,0 +1,26 @@
+{
+  "id": "obf-3760214630017",
+  "photo": "photos/obf-3760214630017.jpg",
+  "source": "https://world.openbeautyfacts.org/product/3760214630017",
+  "photo_url": "https://images.openbeautyfacts.org/images/products/376/021/463/0017/ingredients_fr.13.full.jpg",
+  "photo_licence": "Open Beauty Facts product photo, CC BY-SA (https://world.openbeautyfacts.org/data)",
+  "ocr_text": "E ENTS: SESAMUM INDICUM ,\n\nME) SEED OIL\", SIMMONDSIA”\n\nISIS (JOJOBA) SEED Olle\n\n: SOMESTICA SEED OIL”,\n\nIS ARMENIACA (APRICOT) =\n\n_ OIL*, ALOE BARBADENSIS -\n\nJUICE POWDER*, ARGANIA\n\nSA KERNEL OIL?, OENOTHERA @\n\nBIENNIS. (EVENING PRIMROSE) |\n\nOIL\", CAMELINA SATIVA SEED O1L*,\n\nRORAGO OFFICINALIS SEED O1L*, ©\nICARTHAMUS TINCTORIUS | (SAF\n\n{LOWER SEED Ol , TOCOPHER\njGLYCINE >(",
+  "draft_from": "Open Beauty Facts ingredient text (ODbL), split by the API",
+  "draft_ingredients": [
+    "SESAMUM INDICUM (SESAME) SEED OIL",
+    "SIMMONDSIA CHINENSIS (JOJOBA) SEED OIL",
+    "PRUNUS DOMESTICA SEED OIL",
+    "PRUNUS ARMENIACA (APRICOT) KERNEL OIL",
+    "ALOE BARBADENSIS LEAF JUICE POWDER",
+    "ARGANIA SPINOSA KERNEL OIL",
+    "OENOTHERA BIENNIS (EVENING PRIMROSE) OIL",
+    "CAMELINA SATIVA SEED OIL",
+    "BORAGO OFFICINALIS SEED OIL",
+    "CARTHAMUS TINCTORIUS (SAFFLOWER) SEED OIL",
+    "TOCOPHEROL",
+    "GLYCINE SOJA (SOYBEAN) OIL"
+  ],
+  "ingredients": null,
+  "checked": false,
+  "notes": ""
+}

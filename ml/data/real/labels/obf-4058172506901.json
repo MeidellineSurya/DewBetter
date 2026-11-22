@@ -1,0 +1,23 @@
+{
+  "id": "obf-4058172506901",
+  "photo": "photos/obf-4058172506901.jpg",
+  "source": "https://world.openbeautyfacts.org/product/4058172506901",
+  "photo_url": "https://images.openbeautyfacts.org/images/products/405/817/250/6901/ingredients_de.7.full.jpg",
+  "photo_licence": "Open Beauty Facts product photo, CC BY-SA (https://world.openbeautyfacts.org/data)",
+  "ocr_text": "INGREDIENTS: Sodium Coco-Sulfate, Zea Mays Stare\nTheobroma Cacao Seed Butter”, Citric Acid, Parfum””,\n\nPrunus Amygdalus Dulcis (Sweet Almond) Oil*, Olea\nEuropaea Fruit Olletinaloolmey Limoneness\n\n*from natural organic agriculture\n**fromnatural oils",
+  "draft_from": "Open Beauty Facts ingredient text (ODbL), split by the API",
+  "draft_ingredients": [
+    "Sodium Coco-Sulfate",
+    "Zea Mays Starch",
+    "Theobroma Cacao Seed Butter",
+    "Citric Acid",
+    "Parfum",
+    "Prunus Amygdalus Dulcis (Sweet Almond) Oil",
+    "Olea Europaea Fruit Oil",
+    "Linalool",
+    "Limonene"
+  ],
+  "ingredients": null,
+  "checked": false,
+  "notes": ""
+}
