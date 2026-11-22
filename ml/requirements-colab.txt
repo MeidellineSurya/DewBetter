@@ -1,0 +1,9 @@
+# Installed by the Colab (or Kaggle) training notebook on top of the runtime's own torch.
+# bitsandbytes needs an NVIDIA GPU, which is why 4-bit QLoRA training happens there and not
+# on a Mac.
+transformers==5.23.0
+peft==0.22.0
+trl==1.18.2
+datasets==5.2.0
+accelerate==1.16.0
+bitsandbytes==0.50.2
