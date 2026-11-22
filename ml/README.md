@@ -73,9 +73,19 @@ The free tiers have usage limits and can disconnect long sessions. 2 epochs over
 
 `real_photos.py fetch` has already downloaded 60 Open Beauty Facts ingredient photos into `data/real/photos/`, which isn't committed. It ran the API's OCR on each and wrote `data/real/labels/<id>.json` with a **draft** list taken from Open Beauty Facts. Drafts are often close but not exact, so every file needs a human check:
 
-1. Open the photo named in `"photo"`, and the label file, side by side.
-2. Set `"ingredients"` to the list exactly as the label prints it, in order. Start from `"draft_ingredients"` and fix what differs. If the photo isn't an ingredient list, or is unreadable, set `"ingredients": []` and say why in `"notes"`.
-3. Set `"checked": true`.
+The easiest way is the label checker page:
+
+```bash
+make ml-label        # or: cd ml && .venv/bin/python label_tool.py
+```
+
+Open <http://127.0.0.1:8765>. For each photo:
+
+1. Read the ingredient list on the photo. Click the photo to zoom in, or rotate it if it's sideways.
+2. Fix the list on the right so it matches the photo exactly, one ingredient per line, in order. It starts from the draft. "Split pasted text" turns a pasted comma-separated list into lines.
+3. Press **Save as checked**, or ⌘/Ctrl+Enter, to save and open the next unchecked photo. If the photo isn't an ingredient list or can't be read, press **Not an ingredient list / unreadable** instead.
+
+The page only runs on your computer, and it writes to the same label files. You can also edit them by hand: set `"ingredients"` to the list as printed, then set `"checked": true`.
 
 `.venv/bin/python real_photos.py status` counts the checked files. Thirty or more makes a usable test set. Expect two to three minutes per label.
 
@@ -103,5 +113,6 @@ To add your own photos: `.venv/bin/python real_photos.py add ~/Pictures/label1.j
 | `make_colab_bundle.py` | Zips the script and data for upload |
 | `notebooks/train_on_colab.ipynb` | The Colab notebook |
 | `real_photos.py` | Builds and checks the real-photo evaluation set |
+| `label_tool.py`, `label_tool.html` | The local page for checking the labels |
 | `metrics.py`, `evaluate.py` | Scoring and the evaluation runs |
 | `../backend/app/ingredients/cleanup_format.py` | The model's prompt and reply format, shared with the API |

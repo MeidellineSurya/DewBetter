@@ -1,6 +1,6 @@
 # Common commands. Each target is a plain shell line or two, so you can also run them by hand.
 
-.PHONY: db-setup backend-install backend-dev backend-test backend-coverage backend-lint migrate load-ingredients evaluate-matching ml-install ml-test ml-data ml-bundle mobile-start
+.PHONY: db-setup backend-install backend-dev backend-test backend-coverage backend-lint migrate load-ingredients evaluate-matching ml-install ml-test ml-data ml-bundle ml-label mobile-start
 
 # Create the dewbetter role and databases in local Postgres 17.
 db-setup:
@@ -52,6 +52,10 @@ ml-data:
 # The zip to upload to the Colab training notebook.
 ml-bundle:
 	cd ml && .venv/bin/python make_colab_bundle.py
+
+# The page for checking the real-photo labels: http://127.0.0.1:8765
+ml-label:
+	cd ml && .venv/bin/python label_tool.py
 
 # Start the Expo dev server. Press i for the iOS simulator, or scan the QR code with Expo Go.
 mobile-start:

@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Label checker</title>
+<style>
+  :root { --bg: #fafaf9; --panel: #ffffff; --ink: #1c1917; --muted: #78716c; --line: #e7e5e4;
+          --accent: #0f766e; --done: #15803d; --warn: #b45309; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #1c1917; --panel: #292524; --ink: #f5f5f4; --muted: #a8a29e; --line: #44403c;
+            --accent: #2dd4bf; --done: #4ade80; --warn: #fbbf24; }
+  }
+  * { box-sizing: border-box; }
+  a { color: var(--accent); }
+  body { margin: 0; font: 15px/1.45 system-ui, sans-serif; background: var(--bg); color: var(--ink); }
+  header { display: flex; gap: 12px; align-items: center; padding: 10px 16px;
+           border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  header h1 { font-size: 16px; margin: 0 8px 0 0; }
+  select, button, input, textarea { font: inherit; color: inherit; }
+  select, input, textarea { background: var(--panel); border: 1px solid var(--line);
+                            border-radius: 6px; padding: 6px 8px; }
+  button { background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+           padding: 6px 12px; cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  #progress { color: var(--muted); margin-left: auto; }
+  main { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; padding: 16px;
+         height: calc(100vh - 56px); }
+  @media (max-width: 800px) { main { grid-template-columns: 1fr; height: auto; } }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+           padding: 12px; overflow: auto; min-height: 0; }
+  #photo-box { display: flex; flex-direction: column; gap: 8px; }
+  #photo-wrap { overflow: auto; flex: 1; min-height: 300px; text-align: center; }
+  #photo { max-width: 100%; cursor: zoom-in; transition: transform .15s; }
+  #photo.full { max-width: none; cursor: zoom-out; }
+  .tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  #editor { display: flex; flex-direction: column; gap: 10px; }
+  label.field { display: flex; flex-direction: column; gap: 4px; color: var(--muted); font-size: 13px; }
+  #ocr { white-space: pre-wrap; font: 13px/1.4 ui-monospace, monospace; color: var(--muted);
+         max-height: 140px; overflow: auto; border: 1px dashed var(--line); border-radius: 6px; padding: 8px; }
+  #ingredients { min-height: 260px; flex: 1; font: 14px/1.5 ui-monospace, monospace; resize: vertical; }
+  #status { font-size: 13px; }
+  .checked { color: var(--done); } .unchecked { color: var(--warn); }
+  kbd { border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Label checker</h1>
+  <button id="prev" title="Previous">&larr;</button>
+  <select id="picker" aria-label="Label"></select>
+  <button id="next" title="Next">&rarr;</button>
+  <span id="progress"></span>
+</header>
+<main>
+  <section class="panel" id="photo-box">
+    <div class="tools">
+      <button id="rotate">Rotate 90&deg;</button>
+      <span style="color:var(--muted);font-size:13px">Click the photo to zoom.</span>
+      <a id="source" target="_blank" rel="noopener" style="margin-left:auto;font-size:13px">product page</a>
+    </div>
+    <div id="photo-wrap"><img id="photo" alt="Label photo"></div>
+  </section>
+  <section class="panel" id="editor">
+    <div id="status"></div>
+    <label class="field">What OCR read (for reference)<div id="ocr"></div></label>
+    <label class="field">Ingredients exactly as the photo shows them, one per line, in order
+      <textarea id="ingredients" spellcheck="false"></textarea></label>
+    <div class="tools">
+      <button id="split" title="Cut a pasted comma-separated list into lines">Split pasted text</button>
+      <button id="reset">Reset to draft</button>
+    </div>
+    <label class="field">Notes (optional)<input id="notes" placeholder="e.g. bottom of the list is cut off in the photo"></label>
+    <div class="tools">
+      <button class="primary" id="save">Save as checked</button>
+      <button id="none" title="Saves an empty list">Not an ingredient list / unreadable</button>
+      <span style="color:var(--muted);font-size:13px"><kbd>&#8984;/Ctrl</kbd>+<kbd>Enter</kbd> saves and opens the next unchecked</span>
+    </div>
+  </section>
+</main>
+<script>
+let labels = [], current = null, rotation = 0;
+const $ = (id) => document.getElementById(id);
+
+async function api(path, options) {
+  const response = await fetch(path, options);
+  if (!response.ok) throw new Error(`${response.status} ${await response.text()}`);
+  return response.json();
+}
+
+function renderPicker() {
+  const done = labels.filter((l) => l.checked).length;
+  $("progress").textContent = `${done} of ${labels.length} checked`;
+  $("picker").innerHTML = labels
+    .map((l) => `<option value="${l.id}">${l.checked ? "\u2713" : "\u00b7"} ${l.id}</option>`)
+    .join("");
+  if (current) $("picker").value = current.id;
+}
+
+async function open(id) {
+  current = await api(`/api/labels/${id}`);
+  rotation = 0;
+  $("photo").style.transform = "";
+  $("photo").classList.remove("full");
+  $("photo").src = `/photo/${id}`;
+  $("source").href = current.source.startsWith("http") ? current.source : "#";
+  $("ocr").textContent = current.ocr_text || "(OCR found no text)";
+  const list = current.checked ? current.ingredients : current.draft_ingredients;
+  $("ingredients").value = (list || []).join("\n");
+  $("notes").value = current.notes || "";
+  $("status").innerHTML = current.checked
+    ? '<span class="checked">\u2713 Checked.</span> Saving again replaces the list.'
+    : `<span class="unchecked">Not checked yet.</span> The list starts from the draft (${current.draft_from}); fix it to match the photo.`;
+  renderPicker();
+}
+
+async function save(ingredients, notes) {
+  await api(`/api/labels/${current.id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ingredients, notes }),
+  });
+  labels.find((l) => l.id === current.id).checked = true;
+  const start = labels.findIndex((l) => l.id === current.id);
+  const next = labels.slice(start + 1).concat(labels.slice(0, start)).find((l) => !l.checked);
+  if (next) await open(next.id);
+  else { await open(current.id); alertDone(); }
+}
+
+function alertDone() { $("status").innerHTML = '<span class="checked">All labels are checked. Thank you!</span>'; }
+
+function lines() { return $("ingredients").value.split("\n").map((s) => s.trim()).filter(Boolean); }
+
+function step(offset) {
+  const index = labels.findIndex((l) => l.id === current.id);
+  open(labels[(index + offset + labels.length) % labels.length].id);
+}
+
+$("save").onclick = () => save(lines(), $("notes").value);
+$("none").onclick = () => save([], $("notes").value || "Not an ingredient list, or unreadable");
+$("reset").onclick = () => { $("ingredients").value = (current.draft_ingredients || []).join("\n"); };
+$("split").onclick = async () => {
+  const entries = await api("/api/split", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text: $("ingredients").value.replace(/\n/g, ", ") }),
+  });
+  $("ingredients").value = entries.join("\n");
+};
+$("prev").onclick = () => step(-1);
+$("next").onclick = () => step(1);
+$("picker").onchange = (event) => open(event.target.value);
+$("photo").onclick = () => $("photo").classList.toggle("full");
+$("rotate").onclick = () => { rotation = (rotation + 90) % 360; $("photo").style.transform = `rotate(${rotation}deg)`; };
+document.addEventListener("keydown", (event) => {
+  if ((event.metaKey || event.ctrlKey) && event.key === "Enter") { event.preventDefault(); $("save").click(); }
+});
+
+(async () => {
+  labels = await api("/api/labels");
+  if (!labels.length) { $("status").textContent = "No label files. Run real_photos.py fetch first."; return; }
+  await open((labels.find((l) => !l.checked) || labels[0]).id);
+})();
+</script>
+</body>
+</html>
