@@ -24,6 +24,13 @@ ml/outputs/
 ml/**/*.safetensors
 ml/**/*.gguf
 ml/**/*.bin
+# Downloads, generated training data and the Colab bundle: all regenerable (ml/README.md)
+ml/data/raw/
+ml/data/generated/
+ml/data/real/candidates.jsonl
+ml/dist/
+# Label photos: Open Beauty Facts photos are CC BY-SA, your own are yours (ml/real_photos.py)
+ml/data/real/photos/
 
 # Test coverage output
 .coverage

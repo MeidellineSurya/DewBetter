@@ -1,0 +1,27 @@
+[project]
+name = "dewbetter-ml"
+version = "0.1.0"
+description = "DewBetter OCR-cleanup model: training data, fine-tuning and evaluation"
+requires-python = ">=3.12"
+# Dependencies live in requirements.txt (local) and requirements-colab.txt (training).
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# ml/ scripts are run from ml/, and import the backend's app package.
+pythonpath = [".", "../backend"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["notebooks"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.isort]
+# `app` is the backend package. It is importable only after `common` has put backend/ on
+# sys.path, so this folder's own modules are sorted before it.
+known-first-party = ["app"]
+known-local-folder = ["common", "noise", "metrics", "prepare_data", "train_qlora", "evaluate", "real_photos", "make_colab_bundle"]
+section-order = ["future", "standard-library", "third-party", "local-folder", "first-party"]

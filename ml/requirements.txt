@@ -1,0 +1,15 @@
+# Local ML environment (Mac): data generation, evaluation, and a CPU smoke test of training.
+# Separate from the API's environment, so torch never enters the backend runtime (D-001).
+# The backend's runtime packages are included because data generation and evaluation reuse
+# its OCR, splitter and matcher code.
+-r ../backend/requirements.txt
+torch==2.15.0
+transformers==5.23.0
+peft==0.22.0
+trl==1.18.2
+datasets==5.2.0
+accelerate==1.16.0
+httpx2==2.16.0  # downloads the evaluation photos (real_photos.py)
+# Tests and lint for ml/
+pytest==9.2.0
+ruff==0.17.3
