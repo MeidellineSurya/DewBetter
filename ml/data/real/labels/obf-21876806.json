@@ -24,7 +24,24 @@
     "CI 47005",
     "CI 42090"
   ],
-  "ingredients": null,
-  "checked": false,
+  "ingredients": [
+    "AQUA",
+    "SODIUM LAURETH SULFATE",
+    "GLYCERIN",
+    "SODIUM CHLORIDE",
+    "COCO-GLUCOSIDE",
+    "COCAMIDOPROPYL BETAINE",
+    "GLYCOL DISTEARATE",
+    "PANTHENOL",
+    "ALLANTOIN",
+    "PARFUM",
+    "CITRIC ACID",
+    "HEXYL CINNAMAL",
+    "ALPHA-ISOMETHYL IONONE",
+    "SODIUM BENZOATE",
+    "CI 47005",
+    "CI 42090"
+  ],
+  "checked": true,
   "notes": ""
 }

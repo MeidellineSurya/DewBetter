@@ -25,7 +25,25 @@
     "titanium dioxide (CI 77891)",
     "D1c violet No. 2 (CI 60725)"
   ],
-  "ingredients": null,
-  "checked": false,
+  "ingredients": [
+    "ethyl acetate",
+    "butyl acetate",
+    "isopropyl alcohol",
+    "cellulose acetate butyrate",
+    "mek",
+    "adipic acid/neopentyl glycol/trimellitic anhydride copolymer",
+    "nitrocellulose",
+    "acetyl tributyl citrate",
+    "sucrose benzoate",
+    "n-Butyl alcohol",
+    "etocrylene",
+    "platinum",
+    "aqua/water/eau",
+    "alumina",
+    "silica",
+    "titanium dioxide (CI 77891)",
+    "D1c violet No. 2 (CI 60725)"
+  ],
+  "checked": true,
   "notes": ""
 }

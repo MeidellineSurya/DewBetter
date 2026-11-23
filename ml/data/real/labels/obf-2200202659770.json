@@ -24,7 +24,24 @@
     "BENZYL SALICYLATE",
     "COUMARIN"
   ],
-  "ingredients": null,
-  "checked": false,
+  "ingredients": [
+    "AQUA",
+    "SODIUM LAURETH SULFATE",
+    "COCAMIDOPROPYL BETAINE",
+    "SODIUM CHLORIDE",
+    "GLYCERIN",
+    "PARFUM",
+    "PANTHENOL",
+    "PHENOXYETHANOL",
+    "SODIUM BENZOATE",
+    "GLYCOL DISTEARATE",
+    "POTASSIUM SORBATE",
+    "ALLANTOIN",
+    "COCAMIDE MEA",
+    "CITRIC ACID",
+    "BENZYL SALICYLATE",
+    "COUMARIN"
+  ],
+  "checked": true,
   "notes": ""
 }

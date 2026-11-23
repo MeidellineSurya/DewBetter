@@ -30,7 +30,30 @@
     "CI 42090",
     "CI 15850"
   ],
-  "ingredients": null,
-  "checked": false,
+  "ingredients": [
+    "OCTYLDODECANOL",
+    "PARAFFINUM LIQUIDUM",
+    "CERA MICROCRISTALLINA",
+    "POLYETHYLENE",
+    "POLYBUTENE",
+    "RICINUS COMMUNIS SEED OIL",
+    "HYDROGENATED CASTOR OIL",
+    "PARAFFIN",
+    "SYNTHETIC WAX",
+    "PARFUM",
+    "MANGIFERA INDICA SEED BUTTER",
+    "BERTHOLLETIA EXCELSA SEED OIL",
+    "BIS-DIGLYCERYL POLYACYLADIPATE-2",
+    "TRIETHYL CITRATE",
+    "TOCOPHERYL ACETATE",
+    "BHT",
+    "TOCOPHEROL",
+    "CI 77891",
+    "CI 77491",
+    "CI 77492",
+    "CI 42090",
+    "CI 15850"
+  ],
+  "checked": true,
   "notes": ""
 }

@@ -30,7 +30,30 @@
     "Menthol",
     "Pinene"
   ],
-  "ingredients": null,
-  "checked": false,
+  "ingredients": [
+    "Aqua",
+    "Hydrated Silica",
+    "Sorbitol",
+    "PEG-12",
+    "Aroma",
+    "Sodium Lauryl Sulfate",
+    "Xanthan Gum",
+    "Potassium Hydroxide",
+    "Cellulose Gum",
+    "Tetrasodium Pyrophosphate",
+    "Phosphoric Acid",
+    "Sodium Fluoride",
+    "Benzyl Alcohol",
+    "Sodium Saccharin",
+    "Charcoal Powder",
+    "Volcanic Ash",
+    "Anethole",
+    "Beta-Caryophyllene",
+    "Limonene",
+    "Mentha Piperita Oil",
+    "Menthol",
+    "Pinene"
+  ],
+  "checked": true,
   "notes": ""
 }

@@ -30,7 +30,30 @@
     "Lactoperoxidase",
     "CI 77891"
   ],
-  "ingredients": null,
-  "checked": false,
+  "ingredients": [
+    "Aqua",
+    "Hydrated Silica",
+    "Sorbitol",
+    "Glycerin",
+    "Steareth-30",
+    "Xanthan Gum",
+    "Aroma",
+    "Carrageenan",
+    "Disodium Phosphate",
+    "Sodium Fluoride",
+    "Amyloglucosidase",
+    "Citric Acid",
+    "Zinc Gluconate",
+    "Sodium Benzoate",
+    "Glucose Oxidase",
+    "Sodium Saccharin",
+    "Lysozyme",
+    "Potassium Thiocyanate",
+    "Colostrum",
+    "Lactoferrin",
+    "Lactoperoxidase",
+    "CI 77891"
+  ],
+  "checked": true,
   "notes": ""
 }

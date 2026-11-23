@@ -25,7 +25,25 @@
     "Saccharomyces/Copper Ferment",
     "Saccharomyces/Silicon Ferment"
   ],
-  "ingredients": null,
-  "checked": false,
+  "ingredients": [
+    "Aqua (Water)",
+    "Dipropylene Glycol",
+    "Cetearyl Alcohol",
+    "Polyquaternium-37",
+    "Propylene Glycol Dicaprylate/Dicaprate",
+    "Polysilicone-29",
+    "PEG-40 Hydrogenated Castor Oil",
+    "Panthenol",
+    "Sodium Benzoate",
+    "Citric Acid",
+    "PPG-1 Trideceth-6",
+    "Parfum (Fragrance)",
+    "Saccharomyces/Magnesium Ferment",
+    "Saccharomyces/Iron Ferment",
+    "Saccharomyces/Zinc Ferment",
+    "Saccharomyces/Copper Ferment",
+    "Saccharomyces/Silicon Ferment"
+  ],
+  "checked": true,
   "notes": ""
 }

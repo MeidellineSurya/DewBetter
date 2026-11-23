@@ -19,7 +19,19 @@
     "Tocopheryl Acetate",
     "limonene"
   ],
-  "ingredients": null,
-  "checked": false,
+  "ingredients": [
+    "Paraffinum Liquidum",
+    "Polyisobutene",
+    "Ethylhexyl Palmitate",
+    "Ozokerite",
+    "Cera Alba",
+    "Cera Microcristallina",
+    "Ricinus Communis Seed Oil",
+    "Aroma",
+    "Phenoxyethanol",
+    "Tocopheryl Acetate",
+    "limonene"
+  ],
+  "checked": true,
   "notes": ""
 }

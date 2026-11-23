@@ -39,7 +39,26 @@
     "Hydroxyisohexyl 3-Cyclohexene Carboxaldehyde",
     "CI 77891"
   ],
-  "ingredients": null,
-  "checked": false,
+  "ingredients": [
+    "Aqua",
+    "Glycerin",
+    "Stearic Acid",
+    "Isopropyl Palmitate",
+    "Glycol Stearate",
+    "PEG-100 Stearate",
+    "Palmitic Acid",
+    "Dimethicone",
+    "Paraffinum Liquidum",
+    "Glyceryl Stearate",
+    "Petrolatum",
+    "Cetyl Alcohol",
+    "Phenoxyethanol",
+    "Methylparaben",
+    "Acrylates/C10-30 Alkyl Acrylate Crosspolymer",
+    "Disodium EDTA",
+    "Stearamide AMP",
+    "Propylparaben"
+  ],
+  "checked": true,
   "notes": ""
 }

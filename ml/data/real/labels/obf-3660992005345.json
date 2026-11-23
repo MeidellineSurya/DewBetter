@@ -31,7 +31,31 @@
     "CI 47005",
     "CI 42051"
   ],
-  "ingredients": null,
-  "checked": false,
+  "ingredients": [
+    "AQUA",
+    "SODIUM LAURETH SULFATE",
+    "COCAMIDOPROPYL BETAINE",
+    "DECYL GLUCOSIDE",
+    "SODIUM CHLORIDE",
+    "PARFUM",
+    "PEG-4 RAPESEEDAMIDE",
+    "LIMONENE",
+    "HEXYL CINNAMAL",
+    "CITRIC ACID",
+    "LINALOOL",
+    "PROPYLENE GLYCOL",
+    "ETHOXYDIGLYCOL",
+    "2-BROMO-2-NITROPROPANE-1,3-DIOL",
+    "CITRAL",
+    "TETRASODIUM EDTA",
+    "CITRUS LIMON FRUIT EXTRACT",
+    "CITRONELLOL",
+    "GLUCOSE",
+    "BUTYLENE GLYCOL",
+    "POTASSIUM SORBATE",
+    "CI 47005",
+    "CI 42051"
+  ],
+  "checked": true,
   "notes": ""
 }

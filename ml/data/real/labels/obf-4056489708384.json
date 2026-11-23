@@ -24,7 +24,24 @@
     "Mentha Piperita Oil",
     "Anethole"
   ],
-  "ingredients": null,
-  "checked": false,
+  "ingredients": [
+    "Aqua",
+    "Hydrated Silica",
+    "Sorbitol",
+    "Glycerin",
+    "Sodium C14-16 Olefin Sulfonate",
+    "Cellulose Gum",
+    "Aroma",
+    "Tetrapotassium Pyrophosphate",
+    "Sodium Fluoride",
+    "Zinc Chloride",
+    "Menthol",
+    "Sodium Saccharin",
+    "Carvone",
+    "Mentha Viridis Leaf Oil",
+    "Mentha Piperita Oil",
+    "Anethole"
+  ],
+  "checked": true,
   "notes": ""
 }

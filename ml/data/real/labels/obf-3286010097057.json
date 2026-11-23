@@ -18,7 +18,18 @@
     "SODIUM BENZOATE",
     "AVENA SATIVA KERNEL EXTRACT"
   ],
-  "ingredients": null,
-  "checked": false,
+  "ingredients": [
+    "AQUA (WATER)",
+    "GLYCERIN",
+    "CAPRYLYL/CAPRYL GLUCOSIDE",
+    "COCO-GLUCOSIDE",
+    "UNDECYLENOYL OAT AMINO ACIDS",
+    "INULIN",
+    "PARFUM (FRAGRANCE)",
+    "CITRIC ACID",
+    "SODIUM BENZOATE",
+    "AVENA SATIVA KERNEL EXTRACT"
+  ],
+  "checked": true,
   "notes": ""
 }

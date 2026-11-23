@@ -22,7 +22,22 @@
     "POTASSIUM SORBATE",
     "PERSEA GRATISSIMA (AVOCADO) FRUIT EXTRACT"
   ],
-  "ingredients": null,
-  "checked": false,
+  "ingredients": [
+    "AQUA/WATER/EAU",
+    "GLYCERIN",
+    "COCAMIDOPROPYL BETAINE",
+    "SODIUM MYRETH SULFATE",
+    "PEG-7 GLYCERYL COCOATE",
+    "COCO-GLUCOSIDE",
+    "PEG-150 DISTEARATE",
+    "GLYCERYL CAPRYLATE",
+    "GLYCOL DISTEARATE",
+    "PARFUM (FRAGRANCE)",
+    "CITRIC ACID",
+    "PANTHENOL",
+    "POTASSIUM SORBATE",
+    "PERSEA GRATISSIMA (AVOCADO) FRUIT EXTRACT"
+  ],
+  "checked": true,
   "notes": ""
 }

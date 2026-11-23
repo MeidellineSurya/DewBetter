@@ -30,7 +30,7 @@
     "Sodium Hydroxide",
     "Citric Acid"
   ],
-  "ingredients": null,
-  "checked": false,
-  "notes": ""
+  "ingredients": [],
+  "checked": true,
+  "notes": "Not an ingredient list, or unreadable"
 }

@@ -25,7 +25,25 @@
     "CI 74260",
     "CI 74160"
   ],
-  "ingredients": null,
-  "checked": false,
+  "ingredients": [
+    "Aqua",
+    "Hydrated Silica",
+    "Glycerin",
+    "PEG-6",
+    "Sodium Lauryl Sulfate",
+    "Xanthan Gum",
+    "Aroma",
+    "Titanium Dioxide",
+    "Sodium Citrate",
+    "Sodium Fluoride",
+    "Zinc Chloride",
+    "Sodium Saccharin",
+    "Carrageenan",
+    "Limonene",
+    "CI 73360",
+    "CI 74260",
+    "CI 74160"
+  ],
+  "checked": true,
   "notes": ""
 }

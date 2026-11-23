@@ -31,7 +31,31 @@
     "LINALOOL",
     "CI 42090"
   ],
-  "ingredients": null,
-  "checked": false,
+  "ingredients": [
+    "AQUA",
+    "SODIUM LAURETH SULFATE",
+    "COCAMIDOPROPYL BETAINE",
+    "SODIUM CHLORIDE",
+    "PEG-60 ALMOND GLYCERIDES",
+    "GLYCERIN",
+    "PARFUM",
+    "MARIS SAL",
+    "PANTHENOL",
+    "CITRIC ACID",
+    "2-BROMO-2-NITROPROPANE-1,3-DIOL",
+    "VITIS VINIFERA FRUIT EXTRACT",
+    "TETRASODIUM EDTA",
+    "PANTOLACTONE",
+    "ERUCA SATIVA LEAF EXTRACT",
+    "HEDERA HELIX LEAF/STEM EXTRACT",
+    "NASTURTIUM OFFICINALE FLOWER/LEAF EXTRACT",
+    "SODIUM BENZOATE",
+    "POTASSIUM SORBATE",
+    "SODIUM HYDROXIDE",
+    "HEXYL CINNAMAL",
+    "LINALOOL",
+    "CI 42090"
+  ],
+  "checked": true,
   "notes": ""
 }

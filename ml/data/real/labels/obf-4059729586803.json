@@ -18,7 +18,18 @@
     "PHENOXYETHANOL",
     "CI 77266 (BLACK 2, NANO)"
   ],
-  "ingredients": null,
-  "checked": false,
+  "ingredients": [
+    "AQUA",
+    "POLYURETHANE-2",
+    "PROPYLENE GLYCOL",
+    "BUTYLENE GLYCOL",
+    "AMMONIUM STYRENE/ACRYLATES COPOLYMER",
+    "XANTHAN GUM",
+    "CETEARETH-25",
+    "CAPRYLYL GLYCOL",
+    "PHENOXYETHANOL",
+    "CI 77266 (BLACK 2, NANO)"
+  ],
+  "checked": true,
   "notes": ""
 }

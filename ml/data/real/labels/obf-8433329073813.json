@@ -21,7 +21,21 @@
     "CI 47005",
     "CI 42051"
   ],
-  "ingredients": null,
-  "checked": false,
+  "ingredients": [
+    "AQUA",
+    "SORBITOL",
+    "HYDRATED SILICA",
+    "PEG-8",
+    "SODIUM LAURYL SULFATE",
+    "AROMA",
+    "XANTHAN GUM",
+    "SODIUM FLUORIDE",
+    "SODIUM SACCHARIN",
+    "SODIUM BENZOATE",
+    "LIMONENE",
+    "CI 47005",
+    "CI 42051"
+  ],
+  "checked": true,
   "notes": ""
 }

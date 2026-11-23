@@ -25,7 +25,25 @@
     "Salicylic Acid",
     "Parfum"
   ],
-  "ingredients": null,
-  "checked": false,
+  "ingredients": [
+    "Aqua",
+    "Glycerin",
+    "Kaolin",
+    "Bentonite",
+    "Sodium Methyl Cocoyl Taurate",
+    "CI 77891",
+    "Trideceth-9",
+    "Citric Acid",
+    "Coconut Acid",
+    "PEG-5 Ethylhexanoate",
+    "Xanthan Gum",
+    "Sodium Chloride",
+    "Disodium EDTA",
+    "Sodium Citrate",
+    "Chlorphenesin",
+    "Salicylic Acid",
+    "Parfum"
+  ],
+  "checked": true,
   "notes": ""
 }

@@ -28,7 +28,28 @@
     "Methylisothiazolinone",
     "CI 77499"
   ],
-  "ingredients": null,
-  "checked": false,
+  "ingredients": [
+    "Water",
+    "Sodium Lauryl Sulfate",
+    "Sodium Laureth Sulfate",
+    "Zinc Carbonate",
+    "Sodium Xylenesulfonate",
+    "Glycol Distearate",
+    "Dimethicone",
+    "Cocamidopropyl Betaine",
+    "Sodium Citrate",
+    "Sodium Chloride",
+    "Fragrance",
+    "Panthenol",
+    "Citric Acid",
+    "Sodium Benzoate",
+    "Guar Hydroxypropyltrimonium Chloride",
+    "Polyquaternium-10",
+    "Magnesium Carbonate Hydroxide",
+    "Methylchloroisothiazolinone",
+    "Methylisothiazolinone",
+    "CI 77499"
+  ],
+  "checked": true,
   "notes": ""
 }

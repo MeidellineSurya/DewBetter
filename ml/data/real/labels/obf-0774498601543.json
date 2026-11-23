@@ -19,7 +19,19 @@
     "Sodium Benzoate",
     "Citric Acid"
   ],
-  "ingredients": null,
-  "checked": false,
+  "ingredients": [
+    "Aqua (Water)",
+    "Coco-Betaine",
+    "Glycerin",
+    "Coco-Glucoside",
+    "Disodium Cocoyl Glutamate",
+    "Xanthan Gum",
+    "Sclerotium Gum",
+    "Mel (Honey)",
+    "Potassium Sorbate",
+    "Sodium Benzoate",
+    "Citric Acid"
+  ],
+  "checked": true,
   "notes": ""
 }

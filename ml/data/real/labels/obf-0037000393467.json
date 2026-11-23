@@ -12,7 +12,12 @@
     "PARAFFIN",
     "STEARETH-2"
   ],
-  "ingredients": null,
-  "checked": false,
+  "ingredients": [
+    "MINERAL OIL",
+    "CETEARYL ALCOHOL",
+    "PARAFFIN",
+    "STEARETH-2"
+  ],
+  "checked": true,
   "notes": ""
 }

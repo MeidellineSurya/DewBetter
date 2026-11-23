@@ -21,7 +21,21 @@
     "CI 14700",
     "CI 17200"
   ],
-  "ingredients": null,
-  "checked": false,
+  "ingredients": [
+    "SODIUM BICARBONATE",
+    "CITRIC ACID",
+    "MONOSODIUM CITRATE",
+    "SUCROSE",
+    "MALTODEXTRIN",
+    "PEG-150",
+    "PARFUM",
+    "BENZYL BENZOATE",
+    "TALC",
+    "HYDRATED SILICA",
+    "CI 77891",
+    "CI 14700",
+    "CI 17200"
+  ],
+  "checked": true,
   "notes": ""
 }

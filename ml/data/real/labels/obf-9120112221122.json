@@ -25,7 +25,25 @@
     "CI 14700 (RED 4)",
     "CI 17200 (RED 33)"
   ],
-  "ingredients": null,
-  "checked": false,
+  "ingredients": [
+    "ALCOHOL DENAT.",
+    "AQUA (WATER)",
+    "PARFUM (FRAGRANCE)",
+    "BENZYL SALICYLATE",
+    "HYDROXYCITRONELLAL",
+    "CITRONELLOL",
+    "LINALOOL",
+    "ALPHA-ISOMETHYL IONONE",
+    "HEXYL CINNAMAL",
+    "LIMONENE",
+    "COUMARIN",
+    "GERANIOL",
+    "CITRAL",
+    "BENZYL ALCOHOL",
+    "CI 19140 (YELLOW 5)",
+    "CI 14700 (RED 4)",
+    "CI 17200 (RED 33)"
+  ],
+  "checked": true,
   "notes": ""
 }

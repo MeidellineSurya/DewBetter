@@ -21,7 +21,26 @@
     "Linalool",
     "Alpha-Isomethyl Ionone"
   ],
-  "ingredients": null,
-  "checked": false,
+  "ingredients": [
+    "Aqua (Water)",
+    "Hydrolyzed Wheat Protein",
+    "Lauroyl Lysine",
+    "Neo-pentyl glycol diheptanoate",
+    "citric acid",
+    "sodium hydroxide",
+    "phenoxyethanol",
+    "carbomer",
+    "dicocoyl pentaerythrityl distearyl citrate",
+    "disodium cocoamphodiacetate",
+    "parfum (fragrance)",
+    "ethylhexylglycerin",
+    "sodium chloride",
+    "sodium benzoate",
+    "limonene",
+    "alpha-isomethyl ionone",
+    "citronellol",
+    "geranol"
+  ],
+  "checked": true,
   "notes": ""
 }

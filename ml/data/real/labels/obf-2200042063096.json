@@ -25,7 +25,26 @@
     "CI 16185",
     "CI 14720"
   ],
-  "ingredients": null,
-  "checked": false,
+  "ingredients": [
+    "AQUA",
+    "SODIUM LAURETH SULFATE",
+    "SODIUM CHLORIDE",
+    "COCAMIDOPROPYL BETAINE",
+    "GLYCERIN",
+    "SODIUM BENZOATE",
+    "PARFUM",
+    "Styrene/Acrylates Copolymer",
+    "Sodium Laureth-8 Sulfate",
+    "Coco-Glucoside",
+    "Magnesium Laureth Sulfate",
+    "Sodium Oleth Sulfate",
+    "Magnesium Laureth-8 Sulfate",
+    "Magnesium Oleth Sulfate",
+    "CITRIC ACID",
+    "CI 42090",
+    "CI 16185",
+    "CI 14720"
+  ],
+  "checked": true,
   "notes": ""
 }

@@ -28,7 +28,28 @@
     "Limonene",
     "Linalool"
   ],
-  "ingredients": null,
-  "checked": false,
+  "ingredients": [
+    "Aqua",
+    "Aluminum Chlorohydrate",
+    "Steareth-2",
+    "Helianthus Annuus Seed Oil",
+    "Parfum",
+    "Steareth-20",
+    "Silica Dimethyl Silylate",
+    "Caprylic/Capric Triglyceride",
+    "Gelatin Crosspolymer",
+    "Cellulose Gum",
+    "Sodium Benzoate",
+    "Hydrated Silica",
+    "Citric Acid",
+    "Potassium Lactate",
+    "Butylphenyl Methylpropional",
+    "Citral",
+    "Coumarin",
+    "Hydroxycitronellal",
+    "Limonene",
+    "Linalool"
+  ],
+  "checked": true,
   "notes": ""
 }

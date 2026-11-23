@@ -23,7 +23,27 @@
     "Limonene",
     "CI 42090"
   ],
-  "ingredients": null,
-  "checked": false,
+  "ingredients": [
+    "Aqua",
+    "Sodium Laureth Sulfate",
+    "Acrylates Copolymer",
+    "Cocamide MEA",
+    "Glycerin",
+    "Sodium Hydroxide",
+    "Benzophenone-4",
+    "Sodium Chloride",
+    "Parfum",
+    "Sodium Benzoate",
+    "Citric Acid",
+    "Disodium EDTA",
+    "PPG-6",
+    "Isopropyl Palmitate",
+    "Benzyl Salicylate",
+    "Hexyl Cinnamal",
+    "Limonene",
+    "Linalool",
+    "CI 42090"
+  ],
+  "checked": true,
   "notes": ""
 }

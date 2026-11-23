@@ -15,7 +15,15 @@
     "PENTASODIUM PENTETATE",
     "TETRASODIUM ETIDRONATE"
   ],
-  "ingredients": null,
-  "checked": false,
+  "ingredients": [
+    "SODIUM PALMATE",
+    "SODIUM PALM KERNELATE",
+    "AQUA (water)",
+    "GLYCERIN",
+    "SODIUM CHLORIDE",
+    "PENTASODIUM PENTETATE",
+    "TETRASODIUM ETIDRONATE"
+  ],
+  "checked": true,
   "notes": ""
 }

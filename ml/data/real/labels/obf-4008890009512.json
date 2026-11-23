@@ -27,7 +27,27 @@
     "Sodium Silicate",
     "Limonene"
   ],
-  "ingredients": null,
-  "checked": false,
+  "ingredients": [
+    "Sodium Bicarbonate",
+    "PEG-8",
+    "Hydrated Silica",
+    "Glycerin",
+    "Calcium Sulfate",
+    "Sodium Lauryl Sulfate",
+    "Alumina",
+    "Aroma",
+    "Dipotassium Phosphate",
+    "Sodium Saccharin",
+    "Sodium Carbonate",
+    "Sodium Fluoride",
+    "PEG/PPG - 116/66 Copolymer",
+    "Calcium Peroxide",
+    "Cocos Nucifera Oil",
+    "Calcium Hydroxide",
+    "Calcium Carbonate",
+    "Sodium Silicate",
+    "Limonene"
+  ],
+  "checked": true,
   "notes": ""
 }

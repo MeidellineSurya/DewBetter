@@ -31,7 +31,31 @@
     "Sodium Benzoate",
     "Potassium Sorbate"
   ],
-  "ingredients": null,
-  "checked": false,
+  "ingredients": [
+    "Aqua",
+    "Sorbitol",
+    "Hydrated Silica",
+    "Sodium Lauryl Sulfate",
+    "Sodium Gluconate",
+    "Carrageenan",
+    "Aroma",
+    "Sodium Citrate",
+    "Xanthan Gum",
+    "Zinc Citrate",
+    "Stannous Fluoride",
+    "Sodium Hydroxide",
+    "Stannous Chloride",
+    "Sodium Saccharin",
+    "Glycerin",
+    "Sodium Fluoride",
+    "Limonene",
+    "Sucralose",
+    "CI 74160",
+    "CI 42090",
+    "Citric Acid",
+    "Sodium Benzoate",
+    "Potassium Sorbate"
+  ],
+  "checked": true,
   "notes": ""
 }

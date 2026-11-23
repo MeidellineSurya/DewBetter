@@ -23,7 +23,23 @@
     "LIMONENE",
     "EUGENOL"
   ],
-  "ingredients": null,
-  "checked": false,
+  "ingredients": [
+    "AQUA",
+    "SORBITOL",
+    "HYDRATED SILICA",
+    "TETRAPOTASSIUM PYROPHOSPHATE",
+    "PENTASODIUM TRIPHOSPHATE",
+    "PROPYLENE GLYCOL",
+    "SODIUM C14-16 OLEFIN SULFONATE",
+    "CHARCOAL POWDER",
+    "ZINC CHLORIDE",
+    "CELLULOSE GUM",
+    "SODIUM SACCHARIN",
+    "SODIUM FLUORIDE",
+    "AROMA",
+    "LIMONENE",
+    "EUGENOL"
+  ],
+  "checked": true,
   "notes": ""
 }

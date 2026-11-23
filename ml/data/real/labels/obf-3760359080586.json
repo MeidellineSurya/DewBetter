@@ -25,7 +25,25 @@
     "Limonene",
     "Linalool"
   ],
-  "ingredients": null,
-  "checked": false,
+  "ingredients": [
+    "Hydrogenated Vegetable Oil",
+    "Sodium Cocoyl Isethionate",
+    "Aqua (Water)",
+    "Polyglyceryl-4 Laurate",
+    "Erythritol",
+    "Glycerin",
+    "Parfum (Fragrance)",
+    "Linum Usitatissimum (Linseed) Seed Oil",
+    "Kaolin",
+    "Zinc PCA",
+    "Urtica Dioica (Nettle) Leaf Powder",
+    "Tetrasodium Glutamate Diacetate",
+    "CI 77007 (Ultramarines)",
+    "CI 77492 (Iron Oxides)",
+    "Silica",
+    "Limonene",
+    "Linalool"
+  ],
+  "checked": true,
   "notes": ""
 }

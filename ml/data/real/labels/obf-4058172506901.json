@@ -17,7 +17,17 @@
     "Linalool",
     "Limonene"
   ],
-  "ingredients": null,
-  "checked": false,
+  "ingredients": [
+    "Sodium Coco-Sulfate",
+    "Zea Mays Starch",
+    "Theobroma Cacao Seed Butter",
+    "Citric Acid",
+    "Parfum",
+    "Prunus Amygdalus Dulcis (Sweet Almond) Oil",
+    "Olea Europaea Fruit Oil",
+    "Linalool",
+    "Limonene"
+  ],
+  "checked": true,
   "notes": ""
 }

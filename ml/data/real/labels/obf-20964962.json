@@ -21,7 +21,21 @@
     "CI 16035",
     "CI 42090"
   ],
-  "ingredients": null,
-  "checked": false,
+  "ingredients": [
+    "Aqua",
+    "Sorbitol",
+    "Propylene Glycol",
+    "Sodium Saccharin",
+    "Sodium Fluoride",
+    "Zinc Chloride",
+    "Cocamidopropyl Betaine",
+    "Citric Acid",
+    "Aroma",
+    "Limonene",
+    "Sodium Benzoate",
+    "CI 16035",
+    "CI 42090"
+  ],
+  "checked": true,
   "notes": ""
 }

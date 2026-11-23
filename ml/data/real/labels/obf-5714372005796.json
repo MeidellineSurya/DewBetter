@@ -17,7 +17,17 @@
     "Aroma",
     "Sodium Saccharin"
   ],
-  "ingredients": null,
-  "checked": false,
+  "ingredients": [
+    "Aqua",
+    "Glycerin",
+    "Xylitol",
+    "PEG-40 Hydrogenated Castor Oil",
+    "Sodium Fluoride",
+    "Potassium Sorbate",
+    "Citric Acid",
+    "Aroma",
+    "Sodium Saccharin"
+  ],
+  "checked": true,
   "notes": ""
 }

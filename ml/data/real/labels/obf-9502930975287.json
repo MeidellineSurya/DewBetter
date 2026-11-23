@@ -16,7 +16,16 @@
     "Sodium Saccharin",
     "CI 77491"
   ],
-  "ingredients": null,
-  "checked": false,
+  "ingredients": [
+    "Sodium Bicarbonate",
+    "Aqua",
+    "Glycerin",
+    "Cocamidopropyl Betaine",
+    "Aroma",
+    "Xanthan Gum",
+    "Sodium Saccharin",
+    "CI 77491"
+  ],
+  "checked": true,
   "notes": ""
 }

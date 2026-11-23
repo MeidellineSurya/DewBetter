@@ -31,7 +31,31 @@
     "POTASSIUM SORBATE",
     "CITRIC ACID"
   ],
-  "ingredients": null,
-  "checked": false,
+  "ingredients": [
+    "AQUA",
+    "SODIUM COCO-SULFATE",
+    "LAURYL GLUCOSIDE",
+    "ALOE BARBADENSIS LEAF JUICE",
+    "GLYCERIN",
+    "LACTIC ACID",
+    "JASMINUM OFFICINALE FLOWER WATER",
+    "CITRUS LIMON FRUIT WATER",
+    "DISODIUM COCO-GLUCOSIDE CITRATE",
+    "SORBITAN SESQUICAPRYLATE",
+    "COCO-GLUCOSIDE",
+    "GLYCERYL OLEATE",
+    "SODIUM CHLORIDE",
+    "SODIUM HYDROXIDE",
+    "SODIUM PHYTATE",
+    "ALCOHOL",
+    "LIMONENE",
+    "PARFUM",
+    "LINALOOL",
+    "CITRAL",
+    "SODIUM BENZOATE",
+    "POTASSIUM SORBATE",
+    "CITRIC ACID"
+  ],
+  "checked": true,
   "notes": ""
 }

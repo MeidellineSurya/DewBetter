@@ -31,7 +31,31 @@
     "BHT",
     "Parfum"
   ],
-  "ingredients": null,
-  "checked": false,
+  "ingredients": [
+    "Aqua",
+    "Alcohol Denat.",
+    "Isopropyl Palmitate",
+    "Glycerin",
+    "Dimethicone",
+    "Glyceryl Stearate SE",
+    "Cetearyl Alcohol",
+    "Xanthan Gum",
+    "Sodium Cetearyl Sulfate",
+    "Tocopheryl Acetate",
+    "Citric Acid",
+    "Panthenol",
+    "Rosa Damascena Flower Water",
+    "Potassium Sorbate",
+    "Sodium Benzoate",
+    "Sorbic Acid",
+    "Linalool",
+    "Citronellol",
+    "Limonene",
+    "Geraniol",
+    "Methyl Benzoate",
+    "BHT",
+    "Parfum"
+  ],
+  "checked": true,
   "notes": ""
 }

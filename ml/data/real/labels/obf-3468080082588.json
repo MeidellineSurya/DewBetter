@@ -20,7 +20,20 @@
     "Panthenol",
     "Prunus Amygdalus Dulcis Oil"
   ],
-  "ingredients": null,
-  "checked": false,
+  "ingredients": [
+    "Aqua",
+    "Zinc Oxide",
+    "Caprylic/Capric Triglyceride",
+    "Glycerin",
+    "Paraffinum Liquidum",
+    "Polyglyceryl-3 Polyricinoleate",
+    "Sorbitan Isostearate",
+    "Magnesium Sulfate",
+    "1,2-Hexanediol",
+    "Caprylyl Glycol",
+    "Panthenol",
+    "Prunus Amygdalus Dulcis Oil"
+  ],
+  "checked": true,
   "notes": ""
 }

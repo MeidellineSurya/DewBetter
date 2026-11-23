@@ -29,7 +29,29 @@
     "Mangifera Indica Fruit Extract",
     "Xanthan Gum"
   ],
-  "ingredients": null,
-  "checked": false,
+  "ingredients": [
+    "Aqua",
+    "Glycerin",
+    "Propylene Glycol",
+    "Erythritol",
+    "Glycereth-26",
+    "Phenoxyethanol",
+    "Carbomer",
+    "Chlorphenesin",
+    "Hydrolyzed Sclerotium Gum",
+    "Triethanolamine",
+    "PEG-40 Hydrogenated Castor Oil",
+    "Disodium EDTA",
+    "Tremella Fuciformis Polysaccharide",
+    "Polyglyceryl-4 Caprate",
+    "Parfum",
+    "Hydroxyacetophenone",
+    "Hexylene Glycol",
+    "Sorbic Acid",
+    "Ethylhexylglycerin",
+    "Mangifera Indica Fruit Extract",
+    "Xanthan Gum"
+  ],
+  "checked": true,
   "notes": ""
 }

@@ -27,7 +27,27 @@
     "Acacia Senegal Gum",
     "Caprylhydroxamic Acid"
   ],
-  "ingredients": null,
-  "checked": false,
+  "ingredients": [
+    "Aqua",
+    "Glycerin",
+    "C12-15 Alkyl Benzoate",
+    "Diisopropyl Adipate",
+    "Diethylamino Hydroxybenzoyl Hexyl Benzoate",
+    "Ethylhexyl Salicylate",
+    "Potassium Cetyl Phosphate",
+    "Diethylhexyl Butamido Triazone",
+    "Dicaprylyl Ether",
+    "Myristyl Alcohol",
+    "Phenoxyethanol",
+    "Xanthan Gum",
+    "Phenylbenzimidazole Sulfonic Acid",
+    "Tocopheryl Acetate",
+    "Parfum",
+    "Potassium Hydroxide",
+    "Sclerotium Gum",
+    "Acacia Senegal Gum",
+    "Caprylhydroxamic Acid"
+  ],
+  "checked": true,
   "notes": ""
 }

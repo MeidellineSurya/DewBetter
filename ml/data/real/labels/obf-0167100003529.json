@@ -19,7 +19,19 @@
     "Polyisobutene",
     "CI 77499"
   ],
-  "ingredients": null,
-  "checked": false,
+  "ingredients": [
+    "Mica",
+    "Magnesium Stearate",
+    "Polyethylene",
+    "CI 77491",
+    "Mineral Oil",
+    "Ethylhexyl Palmitate",
+    "Dimethicone",
+    "CI 77492",
+    "Phenoxyethanol",
+    "Polyisobutene",
+    "CI 77499"
+  ],
+  "checked": true,
   "notes": ""
 }
