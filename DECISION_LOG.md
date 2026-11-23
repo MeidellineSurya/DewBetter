@@ -412,3 +412,4 @@ Every non-trivial architecture decision, the alternatives rejected, and why. Ent
   - **Untuned model:** 0.803 and 0.601, with 95% valid JSON. Of its wrong entries, 269 of 321 were names split into fragments and 52 weren't in the input at all.
   - **OCR ceiling:** 0.767 on the real photos, so a quarter of real ingredients are lost before any cleanup.
 - **Rejected:** scoring only exact lists, which is too harsh to separate systems; scoring entries only, which misses that a spelling slip can still find the right ingredient; and treating drafts as ground truth.
+- **Update 2026-11-23, real photos checked by hand:** 46 of 60 drafts were right, 13 were fixed and 1 photo had no readable list. Against the checked answers, the splitter scores ingredient F1 0.646 and the untuned model 0.612, with an OCR ceiling of 0.782. These replace the provisional figures above.

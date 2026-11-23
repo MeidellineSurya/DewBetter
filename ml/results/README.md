@@ -6,17 +6,17 @@ Each JSON file here is one run of `evaluate.py`: every prediction, plus a summar
 - **entry F1** is stricter: each entry must be spelled as on the label.
 - **OCR ceiling** is the share of correct entries still readable in Tesseract's output. No cleanup step can recover an ingredient OCR didn't see.
 
-## So far (2026-11-22)
+## So far (2026-11-23)
 
-The **real** column is provisional. The 60 photos' lists are unchecked Open Beauty Facts drafts, not yet corrected by hand (ml/README.md step 5).
+The real-photo answers were checked by hand against each photo on 2026-11-23. 46 of the 60 Open Beauty Facts drafts were right as they were. 13 needed fixes (67 entries added or corrected), and 1 photo had no readable list, giving 1,091 checked ingredients in all. Numbers taken earlier against the unchecked drafts were within 0.02 of these and have been removed.
 
-| System | Synthetic test (275): ingredient F1 | precision | recall | valid JSON | Real photos (60, provisional): ingredient F1 | recall |
-|---|---|---|---|---|---|---|
-| Rule-based splitter (the API today) | 0.839 | 0.993 | 0.726 | n/a | 0.635 | 0.477 |
-| Qwen2.5-0.5B-Instruct, prompted, not fine-tuned | 0.803 | 0.907 | 0.721 | 95.3% | 0.601 | 0.455 |
-| Fine-tuned (QLoRA) | not trained yet | | | | | |
+| System | Synthetic test (275): ingredient F1 | precision | recall | valid JSON | Real photos (60, checked): ingredient F1 | precision | recall |
+|---|---|---|---|---|---|---|---|
+| Rule-based splitter (the API today) | 0.839 | 0.993 | 0.726 | n/a | 0.646 | 0.959 | 0.488 |
+| Qwen2.5-0.5B-Instruct, prompted, not fine-tuned | 0.803 | 0.907 | 0.721 | 95.3% | 0.612 | 0.894 | 0.466 |
+| Fine-tuned (QLoRA) | not trained yet | | | | | | |
 
-OCR ceiling: 1.0 on the synthetic test, by construction, and **0.767 on the real photos**. About a quarter of real ingredients aren't readable in Tesseract's output at all, so no cleanup model can reach full recall on these photos. Better OCR, such as cropping or page segmentation, is a separate lever for Phase 7.
+OCR ceiling: 1.0 on the synthetic test, by construction, and **0.782 on the real photos**. About a fifth of real ingredients aren't readable in Tesseract's output at all, so no cleanup model can reach full recall on these photos. Better OCR, such as cropping or page segmentation, is a separate lever for Phase 7.
 
 ### What the untuned model gets wrong
 
