@@ -52,6 +52,22 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
+def use_plain_float32_loss_head() -> None:
+    """On GPUs older than Ampere (T4, P100), make TRL's loss kernel multiply in plain float32.
+
+    trl 1.18 computes the loss with a kernel that, on CUDA with torch 2.8 or later, multiplies
+    half-precision tiles into a float32 result in one step (torch.addmm with out_dtype).
+    PyTorch supports that for bfloat16 only on compute capability 8.0+, and it crashed on a
+    Kaggle T4. Turning this flag off sends the kernel down its other branch, which converts both
+    inputs to float32 first: the same result, slightly slower, and supported on every GPU.
+    The flag is private to the pinned trl version (requirements-colab.txt), so re-check it when
+    upgrading trl.
+    """
+    from trl.kernels import chunked_logprob
+
+    chunked_logprob._MM_OUT_DTYPE = False
+
+
 def main() -> None:
     args = parse_args()
     if args.smoke_test:
@@ -61,9 +77,13 @@ def main() -> None:
     use_4bit = not args.no_4bit
     if use_4bit and not on_gpu:
         raise SystemExit("4-bit QLoRA needs an NVIDIA GPU. Use --no-4bit or --smoke-test.")
-    # A T4 (free Colab) has no bfloat16, so it trains in float16.
-    use_bf16 = on_gpu and torch.cuda.is_bf16_supported()
+    # bfloat16 needs compute capability 8.0 (Ampere) or newer. The free T4 is 7.5, so it trains
+    # in float16. The capability is checked directly: torch.cuda.is_bf16_supported() also says
+    # yes on a T4, because it counts emulation, and training then crashes at the first step.
+    use_bf16 = on_gpu and torch.cuda.get_device_capability(0)[0] >= 8
     compute_dtype = torch.bfloat16 if use_bf16 else torch.float16 if on_gpu else torch.float32
+    if on_gpu and not use_bf16:
+        use_plain_float32_loss_head()
 
     data = load_dataset(
         "json",
