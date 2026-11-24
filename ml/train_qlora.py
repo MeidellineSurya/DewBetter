@@ -68,6 +68,20 @@ def use_plain_float32_loss_head() -> None:
     chunked_logprob._MM_OUT_DTYPE = False
 
 
+def keep_adapter_in_float32(model: torch.nn.Module) -> None:
+    """Put the trainable LoRA weights back in float32, for float16 training on older GPUs.
+
+    For 4-bit models, trl 1.18 converts the adapter weights to bfloat16, as the QLoRA paper
+    recommends for GPUs that support it. On a T4, training runs in float16 with a gradient scaler,
+    and the scaler can't handle bfloat16 gradients ("_amp_foreach_non_finite_check_and_unscale_cuda
+    not implemented for 'BFloat16'"). Float32 adapter weights are the standard setup for float16
+    training. Only the ~9M trainable parameters change; the frozen 4-bit base stays as it is.
+    """
+    for parameter in model.parameters():
+        if parameter.requires_grad:
+            parameter.data = parameter.data.float()
+
+
 def main() -> None:
     args = parse_args()
     if args.smoke_test:
@@ -161,6 +175,8 @@ def main() -> None:
         peft_config=lora,
         quantization_config=quantization,
     )
+    if use_4bit and not use_bf16:
+        keep_adapter_in_float32(trainer.model)
     trainable, total = trainer.model.get_nb_trainable_parameters()
     print(f"Training {trainable:,} of {total:,} parameters ({trainable / total:.2%})")
 
