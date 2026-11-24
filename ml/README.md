@@ -13,13 +13,14 @@ This folder has its own environment, so torch never enters the API's (D-001). It
 
 ## Status
 
+Done. The fine-tuned model beats both baselines on real label photos: ingredient F1 **0.752**, against 0.646 for the rule-based splitter the API uses today and 0.612 for the untuned model. Full results and failure analysis: [results/README.md](results/README.md).
+
 | Step | State |
 |---|---|
-| Training data | Built: 4,643 train, 183 validation, 275 test examples |
-| Training script | Built and smoke-tested on CPU. **The real run needs a GPU: you run it on Colab** (step 4) |
-| Real-photo evaluation set | 60 photos downloaded and OCR'd, drafts written. **Needs hand-checking: you** (step 5) |
-| Baselines | Measured: the rule-based splitter and the untuned base model ([results](results/README.md)) |
-| Fine-tuned model | Waiting on steps 4 and 5 |
+| Training data | 4,643 train, 183 validation, 275 test examples |
+| Training | Done on a Kaggle T4: 36 minutes, validation loss 0.078 → 0.034. The adapter is in `outputs/adapter/` (not committed, 35 MB) |
+| Real-photo evaluation set | 60 photos, every answer checked by hand |
+| Evaluation | Rule-based splitter, untuned model, fine-tuned model, plus two safeguards (`guardrails.py`) |
 
 ## Setup (Mac)
 
@@ -120,4 +121,5 @@ To add your own photos: `.venv/bin/python real_photos.py add ~/Pictures/label1.j
 | `real_photos.py` | Builds and checks the real-photo evaluation set |
 | `label_tool.py`, `label_tool.html` | The local page for checking the labels |
 | `metrics.py`, `evaluate.py` | Scoring and the evaluation runs |
+| `guardrails.py` | Rescores saved predictions with the fallback and visibility safeguards |
 | `../backend/app/ingredients/cleanup_format.py` | The model's prompt and reply format, shared with the API |

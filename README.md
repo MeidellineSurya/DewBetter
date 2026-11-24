@@ -15,7 +15,7 @@ Built in phases. Each phase is reviewed before the next starts.
 | 3 | Auth + profile, product and routine CRUD | Done |
 | 4 | OCR pipeline (Tesseract) | Done |
 | 5 | Ingredient database + deterministic matching | Done |
-| 6 | OCR-cleanup model fine-tuning (QLoRA) | Built; the GPU training run and checking the photo labels are yours (see `ml/README.md`) |
+| 6 | OCR-cleanup model fine-tuning (QLoRA) | Done |
 | 7 | Full scan pipeline + latency benchmarks | Not started |
 | 8 | Mobile UI | Not started |
 | 9 | Google Calendar OAuth + read/write tools | Not started |
@@ -136,7 +136,7 @@ Every endpoint except health, metrics and the first four auth routes needs `Auth
 
 ## OCR-cleanup model
 
-`ml/` fine-tunes Qwen2.5-0.5B-Instruct with QLoRA to turn noisy OCR text into a JSON ingredient list; the deterministic matcher still decides what each entry is. Training data comes from real Open Beauty Facts ingredient lists (ODbL), rendered and read by Tesseract. Training runs on a free Colab GPU. Steps, results so far, and what still needs you are in `ml/README.md`.
+`ml/` fine-tunes Qwen2.5-0.5B-Instruct with QLoRA to turn noisy OCR text into a JSON ingredient list; the deterministic matcher still decides what each entry is. Training data comes from real Open Beauty Facts ingredient lists (ODbL), rendered and read by Tesseract, and training runs on a free Colab or Kaggle GPU. On 60 real label photos with hand-checked answers, the fine-tuned model scores ingredient F1 0.752, against 0.646 for the rule-based splitter. These are accuracy figures only; latency is measured in Phase 7. Details are in `ml/README.md` and `ml/results/README.md`.
 
 ## Ingredient data and rules
 

@@ -72,3 +72,14 @@ def test_only_checked_labels_count_unless_provisional(tmp_path, monkeypatch) -> 
     assert [r["id"] for r in real_photos.load_labels()] == ["a"]
     provisional = real_photos.load_labels(include_unchecked=True)
     assert [(r["id"], r["ingredients"]) for r in provisional] == [("a", ["Aqua"]), ("b", ["Aqua"])]
+
+
+def test_guardrails_fall_back_and_drop_invisible_entries() -> None:
+    from guardrails import guarded
+
+    ocr = "INGREDIENTS: AQUA, GLYCERIN"
+    # An invalid reply falls back to the rule-based splitter.
+    assert guarded(None, ocr, fallback=True, visible=False) == ["AQUA", "GLYCERIN"]
+    assert guarded(None, ocr, fallback=False, visible=False) is None
+    # An entry not readable in the OCR text is dropped.
+    assert guarded(["AQUA", "TOCOPHEROL"], ocr, fallback=False, visible=True) == ["AQUA"]

@@ -415,3 +415,28 @@ Every non-trivial architecture decision, the alternatives rejected, and why. Ent
   - **OCR ceiling:** 0.767 on the real photos, so a quarter of real ingredients are lost before any cleanup.
 - **Rejected:** scoring only exact lists, which is too harsh to separate systems; scoring entries only, which misses that a spelling slip can still find the right ingredient; and treating drafts as ground truth.
 - **Update 2026-11-23, real photos checked by hand:** 46 of 60 drafts were right, 13 were fixed and 1 photo had no readable list. Against the checked answers, the splitter scores ingredient F1 0.646 and the untuned model 0.612, with an OCR ceiling of 0.782. These replace the provisional figures above.
+
+## D-035 — Phase 6 result: the fine-tuned model beats the rule-based splitter on real photos
+
+- **Date / phase:** 2026-11-24 · Phase 6 · **Accepted**
+- **Training run:** Kaggle T4 (Colab had no free GPU), 4-bit NF4 QLoRA in float16, 582 steps in 36.2 minutes. Validation loss fell every time it was measured, from 0.078 to 0.034 (final training loss 0.028); the kept checkpoint is step 576. Getting there took two fixes for pre-Ampere GPUs (D-033 updates).
+- **Results on 60 real photos, answers checked by hand:**
+  - **Ingredient F1:** 0.752, against 0.646 for the splitter and 0.612 for the untuned model.
+  - **Recall:** 0.631, against 0.488 for the splitter, with an OCR ceiling of 0.782.
+  - **Precision:** 0.932, against the splitter's 0.959.
+  - **Synthetic test:** ingredient F1 0.964, and every "no list" input answered with an empty list.
+- **Remaining failures:**
+  - **Repetition loops:** 4 of 60 replies loop until they run out of tokens, so they aren't valid JSON.
+  - **Inventions:** 13 entries name an ingredient not readable in the OCR text.
+  - **Product names:** one photo with no list got its product name instead of an empty list.
+- **Safeguards for Phase 7 to adopt:**
+  - **Fallback:** use the rule-based splitter when a reply isn't valid JSON.
+  - **Visibility filter:** drop entries not readable in the OCR text.
+
+  Scored on the saved predictions, together they raise real-photo F1 to 0.760, raise precision to 0.945, and guarantee a list for every photo. They are cheap and deterministic. Phase 7 should also try decoding settings against the loops (a repetition penalty, or a token limit tied to the input length), measured on this same set.
+- **Honest limits:**
+  - **Sample size:** 60 photos, so small differences are noise. The 0.106 F1 gap to the splitter is not: a paired bootstrap (10,000 resamples) puts it between 0.060 and 0.160, and the model was ahead in every resample.
+  - **Source:** the photos come from one crowd-sourced database.
+  - **OCR:** it still loses about a fifth of real ingredients before any cleanup.
+- **Not decided here:** how the model is served on the M5 (transformers, llama.cpp or Ollama), and whether its latency is acceptable. Phase 7 measures that, and only then do latency claims go in the README.
+
