@@ -65,7 +65,12 @@ It keeps only lists whose every entry is an exact CosIng name: 6,602 distinct li
 3. Run the cells in order, uploading the zip when asked. The last cell downloads `dewbetter_adapter.zip`.
 4. Unzip it here so that `ml/outputs/adapter/` exists.
 
-On **Kaggle** instead: create a notebook with a GPU accelerator, add the zip as a dataset, then run `pip install -r requirements-colab.txt` and `python train_qlora.py --data-dir data --output-dir outputs` from the unzipped folder.
+**Train on Kaggle** instead, when Colab has no free GPU ("No backend with GPU available"). Kaggle needs an account with a verified phone number before it allows a GPU and internet access.
+
+1. Kaggle → **Datasets → New Dataset**: upload `dist/dewbetter_colab_bundle.zip`, name it `dewbetter-bundle`, keep it private, create.
+2. Kaggle → **Code → New Notebook**, then **File → Import Notebook** and choose `notebooks/train_on_kaggle.ipynb`.
+3. In the notebook's settings panel, set **Accelerator → GPU T4 x2** and **Internet → On**. Then **+ Add Input** → your datasets → `dewbetter-bundle`.
+4. Run the cells in order. The last one prints a link to `dewbetter_adapter.zip`. Unzip it here so that `ml/outputs/adapter/` exists.
 
 The free tiers have usage limits and can disconnect long sessions. 2 epochs over about 4,600 short examples on a 0.5B model is a small job, but I haven't run it on a T4. The measured time will be in `outputs/training_summary.json`. Settings and reasons: D-033.
 
