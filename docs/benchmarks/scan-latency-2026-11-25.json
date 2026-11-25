@@ -1,0 +1,139 @@
+{
+  "date": "2026-11-25",
+  "machine": {
+    "chip": "Apple M5",
+    "memory_gb": 16,
+    "macos": "26.3.1",
+    "python": "3.12.2",
+    "tesseract": "tesseract 5.5.4",
+    "ollama": "0.40.18",
+    "cleanup_model": "dewbetter-cleanup:q8_0"
+  },
+  "photos": 60,
+  "cold": {
+    "scans": 1,
+    "cleanup_methods": {
+      "model": 1
+    },
+    "request_p50_ms": 1444.1,
+    "request_p95_ms": 1444.1,
+    "request_mean_ms": 1444.1,
+    "stages": {
+      "preprocess": {
+        "count": 1,
+        "p50_ms": 69.519,
+        "p95_ms": 69.519
+      },
+      "ocr": {
+        "count": 1,
+        "p50_ms": 360.814,
+        "p95_ms": 360.814
+      },
+      "llm_cleanup": {
+        "count": 1,
+        "p50_ms": 972.883,
+        "p95_ms": 972.883
+      },
+      "llm_load": {
+        "count": 1,
+        "p50_ms": 295.647,
+        "p95_ms": 295.647
+      },
+      "llm_inference": {
+        "count": 1,
+        "p50_ms": 671.759,
+        "p95_ms": 671.759
+      },
+      "matching": {
+        "count": 1,
+        "p50_ms": 25.196,
+        "p95_ms": 25.196
+      },
+      "total": {
+        "count": 1,
+        "p50_ms": 1428.556,
+        "p95_ms": 1428.556
+      }
+    }
+  },
+  "warm": {
+    "scans": 180,
+    "cleanup_methods": {
+      "model": 147,
+      "splitter_fallback": 21,
+      "no text found": 12
+    },
+    "request_p50_ms": 1178.7,
+    "request_p95_ms": 3804.5,
+    "request_mean_ms": 1424.5,
+    "stages": {
+      "preprocess": {
+        "count": 180,
+        "p50_ms": 36.813,
+        "p95_ms": 116.037
+      },
+      "ocr": {
+        "count": 180,
+        "p50_ms": 256.364,
+        "p95_ms": 746.1
+      },
+      "llm_cleanup": {
+        "count": 168,
+        "p50_ms": 843.42,
+        "p95_ms": 4286.242
+      },
+      "llm_load": {
+        "count": 168,
+        "p50_ms": 1.274,
+        "p95_ms": 1.547
+      },
+      "llm_inference": {
+        "count": 168,
+        "p50_ms": 831.81,
+        "p95_ms": 4272.609
+      },
+      "matching": {
+        "count": 168,
+        "p50_ms": 32.216,
+        "p95_ms": 80.867
+      },
+      "total": {
+        "count": 180,
+        "p50_ms": 1169.501,
+        "p95_ms": 3796.466
+      }
+    }
+  },
+  "splitter_only": {
+    "scans": 60,
+    "cleanup_methods": {
+      "splitter": 56,
+      "no text found": 4
+    },
+    "request_p50_ms": 291.5,
+    "request_p95_ms": 838.8,
+    "request_mean_ms": 403.5,
+    "stages": {
+      "preprocess": {
+        "count": 60,
+        "p50_ms": 21.514,
+        "p95_ms": 99.738
+      },
+      "ocr": {
+        "count": 60,
+        "p50_ms": 238.166,
+        "p95_ms": 735.162
+      },
+      "matching": {
+        "count": 56,
+        "p50_ms": 26.628,
+        "p95_ms": 81.584
+      },
+      "total": {
+        "count": 60,
+        "p50_ms": 285.744,
+        "p95_ms": 831.11
+      }
+    }
+  }
+}

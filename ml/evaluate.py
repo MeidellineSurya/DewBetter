@@ -9,6 +9,9 @@ Systems:
   splitter   the API's current rule-based splitter (Phase 5): the baseline to beat
   base       Qwen2.5-0.5B-Instruct with the same prompt, not fine-tuned
   finetuned  the same model with the LoRA adapter from train_qlora.py
+  served     the fine-tuned model as the API runs it: exported to GGUF, served by Ollama, called
+             through the backend's cleanup step with its safeguards (--served-model picks the
+             Ollama model, e.g. dewbetter-cleanup:q8_0). Also scores the model's raw replies.
 
 Datasets:
   synthetic  data/generated/test.jsonl: held-out lists, noised like the training data
@@ -92,11 +95,38 @@ def run_model(examples: list[dict], adapter: str | None) -> list[dict]:
     return outputs
 
 
+def run_served(examples: list[dict], model_name: str) -> list[dict]:
+    from app.config import get_settings
+    from app.ingredients.cleanup import clean_ocr_text
+
+    settings = get_settings()
+    settings.ocr_cleanup = "model"
+    settings.cleanup_model = model_name
+    outputs = []
+    for index, example in enumerate(examples, start=1):
+        cleanup = clean_ocr_text(example["ocr_text"])
+        outputs.append(
+            {
+                "predicted": cleanup.ingredients,
+                "reply": None,
+                "raw_predicted": cleanup.model_ingredients,
+                "method": cleanup.method.value,
+                "fallback_reason": cleanup.fallback_reason,
+            }
+        )
+        if index % 20 == 0:
+            print(f"  {index}/{len(examples)}", flush=True)
+    return outputs
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--system", choices=["splitter", "base", "finetuned"], required=True)
+    parser.add_argument(
+        "--system", choices=["splitter", "base", "finetuned", "served"], required=True
+    )
     parser.add_argument("--dataset", choices=["synthetic", "real"], required=True)
     parser.add_argument("--adapter", help="LoRA adapter folder, for --system finetuned")
+    parser.add_argument("--served-model", default="dewbetter-cleanup:q8_0", help="for served")
     parser.add_argument("--provisional", action="store_true", help="real: include unchecked")
     parser.add_argument("--limit", type=int, help="only the first N examples")
     args = parser.parse_args()
@@ -109,6 +139,8 @@ def main() -> None:
     started = time.perf_counter()
     if args.system == "splitter":
         outputs = run_splitter(examples)
+    elif args.system == "served":
+        outputs = run_served(examples, args.served_model)
     else:
         outputs = run_model(examples, args.adapter if args.system == "finetuned" else None)
     seconds = time.perf_counter() - started
@@ -120,12 +152,22 @@ def main() -> None:
         details.append({**example, **output})
 
     summary = scores.summary()
-    name = f"{args.dataset}{'-provisional' if args.provisional else ''}-{args.system}"
+    if args.system == "served":
+        raw = Scores()
+        for example, output in zip(examples, outputs, strict=True):
+            score(raw, output["raw_predicted"], example["gold"], example["ocr_text"])
+        summary["raw_model"] = raw.summary()
+        summary["fallbacks"] = sum(o["method"] == "splitter_fallback" for o in outputs)
+    system_name = args.system
+    if args.system == "served":
+        system_name = f"served-{args.served_model.split(':')[-1]}"
+    name = f"{args.dataset}{'-provisional' if args.provisional else ''}-{system_name}"
     report = {
         "system": args.system,
         "dataset": args.dataset,
         "provisional": args.provisional,
         "adapter": args.adapter,
+        "served_model": args.served_model if args.system == "served" else None,
         "date": date.today().isoformat(),
         "seconds": round(seconds, 1),
         "summary": summary,
@@ -137,8 +179,12 @@ def main() -> None:
 
     print(f"\n{name}: {summary['examples']} examples in {seconds:.0f} s -> {path.name}")
     for key, value in summary.items():
-        if key != "examples":
+        if isinstance(value, float):
             print(f"  {key:22} {value:.3f}")
+        elif key == "raw_model":
+            print(f"  raw model ingredient F1 {value['ingredient_f1']:.3f}")
+        elif key == "fallbacks":
+            print(f"  fallbacks to splitter  {value}")
 
 
 if __name__ == "__main__":

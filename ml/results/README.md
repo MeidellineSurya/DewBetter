@@ -51,6 +51,24 @@ These rescore the saved predictions; no model is rerun.
 
 Both are cheap, and together they guarantee a list for every photo and cut inventions. Phase 7 decides whether the API uses them (D-035).
 
+## Served by Ollama (Phase 7)
+
+The API runs the model through Ollama, from a GGUF export (`export_model.py`, D-036). These rows score exactly what the API does: Ollama, the readability check, and the fallback to the splitter.
+
+| Real photos (60) | ingredient F1 | model alone | fallbacks | time for 60 |
+|---|---|---|---|---|
+| Phase 6 model, transformers, with both safeguards | 0.760 | 0.752 | | |
+| 16-bit GGUF (994 MB), answers up to 768 tokens | 0.758 | 0.746 | 5 | 117 s |
+| 8-bit GGUF (531 MB), answers up to 768 tokens | 0.758 | 0.745 | 5 | 68 s |
+| **8-bit, answer limit tied to OCR length (what the API uses)** | **0.762 to 0.767** | 0.742 to 0.747 | 7 | 58 to 62 s |
+| same, Ollama repetition penalty 1.1 | 0.752 | 0.736 | 4 | 59 s |
+| same, repetition penalty 1.2 | 0.723 | 0.716 | 5 | 48 s |
+
+- **8-bit loses nothing:** it scores the same as 16-bit, at half the size, and runs about 1.7 times faster here. "Time for 60" includes loading the model once, and isn't the per-stage benchmark; that's in `docs/benchmarks/`.
+- **Answer limit:** a correct answer never used more than 0.85 tokens per OCR character, across 4,448 training and real answers. So an answer may use at most the OCR text's length plus 32 tokens, capped at 768. Each of the 7 fallbacks was checked: every correct answer fit well within its limit (93 to 261 tokens). The limit only cut off repetition loops and rambling, and falling back on those raised F1 slightly.
+- **Run-to-run variation:** the API's settings were run twice, giving 0.762 and 0.767. Even at temperature 0, Ollama on the Mac's GPU isn't bit-for-bit repeatable, because floating-point sums can come out in slightly different orders. Treat differences under about 0.01 here as noise. The committed `real-served-q8_0.json` is the 0.767 run. On the synthetic test the served model scores 0.966, against the Phase 6 model's 0.968 with both safeguards.
+- **Repetition penalty:** it hurts. Ingredient lists legitimately repeat words ("SODIUM …") and JSON punctuation, so the penalty stays off.
+
 ## What the untuned model gets wrong
 
 For comparison. On the synthetic test, 144 answers contain an ingredient the correct list doesn't. Among those answers are 321 wrong extra entries:
