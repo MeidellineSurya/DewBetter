@@ -440,3 +440,73 @@ Every non-trivial architecture decision, the alternatives rejected, and why. Ent
   - **OCR:** it still loses about a fifth of real ingredients before any cleanup.
 - **Not decided here:** how the model is served on the M5 (transformers, llama.cpp or Ollama), and whether its latency is acceptable. Phase 7 measures that, and only then do latency claims go in the README.
 
+
+## D-036 — Serve the cleanup model with Ollama, from an 8-bit GGUF export
+
+- **Date / phase:** 2026-11-25 · Phase 7 · **Accepted**
+- **Decision:** `ml/export_model.py` folds the LoRA adapter into Qwen2.5-0.5B-Instruct and converts the result to one GGUF file with llama.cpp's converter. llama.cpp is MIT-licensed, pinned to release v1.0.0, and kept out of git under `ml/vendor/`. The script then registers the file with Ollama as `dewbetter-cleanup:q8_0`. Its Modelfile spells out Qwen's chat format, so the prompt Ollama builds is the one the model was trained on. The API calls Ollama's `/api/chat` over localhost.
+- **Why Ollama:**
+  - The brief already uses it for the Phase 10 agent, so one model server covers both.
+  - It runs as a separate local program, so torch and the model never enter the API's environment (D-001). The API only needs an HTTP client.
+  - It keeps the model loaded between requests.
+  - It reports load and inference times itself, which gives the bottleneck split the brief asks for.
+- **Why 8-bit:** measured on the 60 hand-checked photos, 8-bit and 16-bit both scored ingredient F1 0.758. 8-bit is half the size (531 against 994 MB) and about 1.7 times faster. Phase 6's model scored 0.760, so the export lost nothing measurable (`ml/results/README.md`).
+- **Checked, not assumed:**
+  - The served model was re-evaluated through the API's own code.
+  - A test checks the template against what transformers' `apply_chat_template` produced in training.
+  - Two live tests run against the real Ollama whenever it's available.
+- **Rejected:**
+  - **Loading the model in the API with transformers:** that puts about 1.4 GB of torch in the API, and each worker process would load its own copy.
+  - **llama-cpp-python in the API:** it puts native inference code in the API process, and gives no shared server for Phase 10.
+  - **MLX:** fast on Apple Silicon, but a separate stack from the Ollama that Phase 10 needs anyway.
+  - **Importing the safetensors into Ollama directly:** documented, but the docs don't say which architectures it supports, while GGUF import is documented plainly.
+- **Converter quirks:** it imports `sentencepiece` even though Qwen doesn't use it, and its pinned requirements (torch 2.11, transformers 4.57) are older than ours. It ran fine with ours, and the accuracy check is the proof.
+
+## D-037 — How the model fits into a scan: safeguards, fallback, stored lists
+
+- **Date / phase:** 2026-11-25 · Phase 7 · **Accepted**
+- **Photo scans:** OCR, then `clean_ocr_text()` (`app/ingredients/cleanup.py`), then matching. The cleanup step:
+  - sends the training prompt with temperature 0
+  - drops any returned entry that isn't readable in the OCR text, using the check that also filtered the training data, now shared from `app/ingredients/visibility.py`
+  - falls back to the rule-based splitter when Ollama is unreachable (`unavailable`), slower than `CLEANUP_TIMEOUT_SECONDS` (`timeout`), out of tokens (`too_long`, almost always a repetition loop), or the reply isn't the JSON list (`invalid_reply`)
+
+  A scan never fails because of the model. Fallbacks are counted by reason in `dewbetter_cleanup_fallbacks_total`.
+- **Answer limit:** the answer may use at most the OCR text's length in characters plus 32 tokens, capped at 768. Across 4,448 training and real answers, the longest used 0.85 tokens per character. On the real photos this cut only loops and rambling, never a correct answer, and loops end sooner.
+- **Repetition penalty:** measured and rejected. 1.1 lowered F1 from 0.762 to 0.752, and 1.2 lowered it to 0.723, because ingredient lists legitimately repeat words and punctuation. It stays a setting, defaulting to off.
+- **Typed lists** skip the model: a person typed them, so the splitter is enough and costs nothing.
+- **Stored lists:** each scan stores `cleaned_ingredients` and `cleanup_method` (`model`, `splitter` or `splitter_fallback`). The migration adds the column, plus a CHECK that the two are set together. Reading a scan reanalyses the stored list against the current profile, and never calls the model again.
+- **Settings:** `OCR_CLEANUP=splitter` turns the model off entirely. The tests use that by default, with a fake Ollama (an httpx mock transport) for the model path, so the suite never needs a running model.
+- **Rejected:**
+  - Failing the scan when the model fails: a working fallback exists.
+  - Re-running the model when a scan is read: slower, and the answer could change.
+  - Sending typed lists to the model: it adds latency for no measured gain.
+
+## D-038 — Benchmark on the M5: model inference is the bottleneck, repetition loops make the tail
+
+- **Date / phase:** 2026-11-25 · Phase 7 · **Accepted**
+- **Method:**
+  - **Harness:** `backend/scripts/benchmark_scans.py` drives the real API in-process, against Postgres, Tesseract and Ollama on the same Mac.
+  - **Photos and load:** the 60 real photos, 3 warm passes, one request at a time.
+  - **Cold start:** measured once, after unloading the model.
+  - **Baseline:** one pass with the splitter only.
+  - **Timing source:** stage times come from the same window `/metrics/latency` serves. `llm_load` and `llm_inference` are Ollama's own measurements, recorded through the new `record_stage()`.
+- **Results (Apple M5, 16 GB, model in memory, 180 scans):**
+
+  | Stage | p50 | p95 |
+  |---|---|---|
+  | preprocess | 37 ms | 116 ms |
+  | ocr | 256 ms | 746 ms |
+  | llm_cleanup | 843 ms | 4,286 ms |
+  | ↳ llm_load | 1 ms | 2 ms |
+  | ↳ llm_inference | 832 ms | 4,273 ms |
+  | matching | 32 ms | 81 ms |
+  | **total** | **1.17 s** | **3.80 s** |
+
+  The splitter-only pass ran at 0.29 s p50 and 0.83 s p95. The cold start added 296 ms of model loading, from the OS file cache; a first load after a reboot would be slower.
+- **Bottleneck:** model inference, about 72% of a typical scan. OCR is second at 22%. Model loading, once the model is in memory, and matching are negligible.
+- **The tail:** 21 of the 168 cleaned scans (the same 7 photos each pass) loop until the answer limit and then fall back. They are the slowest 5%.
+- **Trade-off:** the model costs about 0.9 s at p50 and 3 s at p95 per photo, for ingredient F1 0.767 against 0.646 without it. For a photo scan a user is waiting on, that's worth it. The README gives these as measured figures for this machine, not as targets.
+- **Next levers, not built:**
+  - **Stop loops early:** stream the answer and abandon it the moment an entry repeats. That's the biggest p95 win.
+  - **Prompt caching:** reuse the system prompt's cached prefix between calls.
+  - **Better OCR:** page segmentation and cropping, which would help speed and recall.

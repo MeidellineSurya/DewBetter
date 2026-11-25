@@ -108,6 +108,26 @@ To add your own photos: `.venv/bin/python real_photos.py add ~/Pictures/label1.j
 
 `--provisional` scores unchecked labels against their drafts, and the results file says so. Each run writes `results/<dataset>-<system>.json` with every prediction. What the numbers mean: D-034 and [results/README.md](results/README.md).
 
+## 7. Export the model for the API (Phase 7)
+
+The API doesn't load the model itself. Ollama serves it as a separate local program, so torch never enters the API (D-036). Exporting folds the adapter into the base model, converts it to a single GGUF file with llama.cpp's converter, and registers it with Ollama:
+
+```bash
+brew install ollama && brew services start ollama
+git clone --depth 1 --branch v1.0.0 https://github.com/ggml-org/llama.cpp.git vendor/llama.cpp   # the converter, not committed
+.venv/bin/python export_model.py               # 8-bit, 531 MB: what the API uses
+.venv/bin/python export_model.py --outtype f16 # optional: 16-bit, 994 MB, for comparison
+ollama list                                    # shows dewbetter-cleanup:q8_0
+```
+
+To check the served model is still as accurate, scoring exactly what the API does (Ollama, plus the safeguards):
+
+```bash
+.venv/bin/python evaluate.py --system served --dataset real
+```
+
+The results are in [results/README.md](results/README.md): the 8-bit model scores the same as before export.
+
 ## Files
 
 | File | Purpose |
@@ -121,5 +141,6 @@ To add your own photos: `.venv/bin/python real_photos.py add ~/Pictures/label1.j
 | `real_photos.py` | Builds and checks the real-photo evaluation set |
 | `label_tool.py`, `label_tool.html` | The local page for checking the labels |
 | `metrics.py`, `evaluate.py` | Scoring and the evaluation runs |
+| `export_model.py` | Merges the adapter, converts to GGUF and registers the model with Ollama |
 | `guardrails.py` | Rescores saved predictions with the fallback and visibility safeguards |
 | `../backend/app/ingredients/cleanup_format.py` | The model's prompt and reply format, shared with the API |

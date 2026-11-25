@@ -16,14 +16,24 @@ Built in phases. Each phase is reviewed before the next starts.
 | 4 | OCR pipeline (Tesseract) | Done |
 | 5 | Ingredient database + deterministic matching | Done |
 | 6 | OCR-cleanup model fine-tuning (QLoRA) | Done |
-| 7 | Full scan pipeline + latency benchmarks | Not started |
+| 7 | Full scan pipeline + latency benchmarks | Done |
 | 8 | Mobile UI | Not started |
 | 9 | Google Calendar OAuth + read/write tools | Not started |
 | 10 | Agentic routine scheduler | Not started |
 | 11 | Security pass | Not started |
 | 12 | CI | Not started |
 
-**Performance:** not measured yet. Per-stage p50/p95 latency will be benchmarked on real hardware in Phase 7 and reported here only after measurement.
+**Performance:** measured on an Apple M5 with 16 GB, scanning 60 real label photos one at a time with the model already in memory (`docs/benchmarks/`):
+
+| Stage | p50 | p95 |
+|---|---|---|
+| Image preparation | 37 ms | 116 ms |
+| OCR (Tesseract) | 256 ms | 746 ms |
+| OCR cleanup model (Ollama) | 843 ms | 4,286 ms |
+| Ingredient matching and flags | 32 ms | 81 ms |
+| **Whole photo scan** | **1.17 s** | **3.80 s** |
+
+The cleanup model is the bottleneck. Its slowest scans are repetition loops that end in a fallback to the rule-based splitter. The first scan after the model unloads adds about 0.3 s of loading. These are measurements on one machine, not guarantees.
 
 ## Repository layout
 
@@ -70,6 +80,7 @@ make db-setup          # create the dewbetter role and databases
 make backend-install   # create backend/.venv and install pinned dependencies
 make migrate           # apply database migrations
 make load-ingredients  # load the 30,382 CosIng ingredients and the cited rules (a few seconds)
+brew install ollama && brew services start ollama   # serves the OCR cleanup model (see ml/README.md step 7)
 make backend-dev       # API on http://localhost:8000, interactive docs at /docs
 make backend-test
 make backend-coverage  # same tests, plus a line-coverage report for app/
@@ -135,6 +146,9 @@ Interactive docs with request and response schemas are at `/docs` while the API 
 Every endpoint except health, metrics and the first four auth routes needs `Authorization: Bearer <access_token>`.
 
 ## OCR-cleanup model
+
+Photo scans go OCR, then the cleanup model, then matching. The model runs in Ollama, a separate local program, so the API never loads it. If Ollama is down, slow, or replies with something unusable, the scan falls back to the rule-based splitter and still succeeds. Each scan records which was used (`cleanup_method`). Set `OCR_CLEANUP=splitter` to run without Ollama.
+
 
 `ml/` fine-tunes Qwen2.5-0.5B-Instruct with QLoRA to turn noisy OCR text into a JSON ingredient list; the deterministic matcher still decides what each entry is. Training data comes from real Open Beauty Facts ingredient lists (ODbL), rendered and read by Tesseract, and training runs on a free Colab or Kaggle GPU. On 60 real label photos with hand-checked answers, the fine-tuned model scores ingredient F1 0.752, against 0.646 for the rule-based splitter. These are accuracy figures only; latency is measured in Phase 7. Details are in `ml/README.md` and `ml/results/README.md`.
 

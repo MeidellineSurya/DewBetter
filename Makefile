@@ -1,6 +1,6 @@
 # Common commands. Each target is a plain shell line or two, so you can also run them by hand.
 
-.PHONY: db-setup backend-install backend-dev backend-test backend-coverage backend-lint migrate load-ingredients evaluate-matching ml-install ml-test ml-data ml-bundle ml-label mobile-start
+.PHONY: db-setup backend-install backend-dev backend-test backend-coverage backend-lint migrate load-ingredients evaluate-matching ml-install ml-test ml-data ml-bundle ml-label ml-export benchmark mobile-start
 
 # Create the dewbetter role and databases in local Postgres 17.
 db-setup:
@@ -56,6 +56,14 @@ ml-bundle:
 # The page for checking the real-photo labels: http://127.0.0.1:8765
 ml-label:
 	cd ml && .venv/bin/python label_tool.py
+
+# Export the trained adapter to Ollama (ml/README.md step 7).
+ml-export:
+	cd ml && .venv/bin/python export_model.py
+
+# Benchmark photo scans stage by stage on this machine (docs/benchmarks/). Needs Postgres and Ollama.
+benchmark:
+	cd backend && .venv/bin/python scripts/benchmark_scans.py
 
 # Start the Expo dev server. Press i for the iOS simulator, or scan the QR code with Expo Go.
 mobile-start:

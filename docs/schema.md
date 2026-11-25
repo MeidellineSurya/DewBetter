@@ -39,7 +39,7 @@ erDiagram
 | `ingredients` | shared | 30,382 ingredients from the EU CosIng inventory, plus a few curated rows that cite their source. Holds aliases, CosIng functions, CAS number, and group tags from `rules.toml`. Loaded by `scripts/load_ingredients.py`. |
 | `ingredient_interactions` | shared | Never-together rules between two ingredients, each with a citation. Generated from the group rules in `rules.toml`: 31 pairs. |
 | `product_conflicts` | user | Never-together marks between two products, derived or user-declared. |
-| `scans` | user | Submitted ingredient text, from OCR or typed. Photos are never stored. |
+| `scans` | user | Submitted ingredient text, from OCR or typed, with the ingredient list taken from it and how: by the cleanup model, by the splitter, or by the splitter as a fallback. Photos are never stored. |
 | `calendar_sync_log` | user | Append-only record of every Google Calendar write. |
 | `refresh_tokens` | user | SHA-256 hashes of issued refresh tokens, each usable once. |
 
@@ -67,6 +67,7 @@ These are constraints in Postgres, not just API validation, and each one has a t
 - **Conflict provenance:** a derived conflict must name its ingredient rule, and a user-declared one must not. Each pair allows one user-declared row and one derived row per rule.
 - **Citations required:** every ingredient interaction must have a source, and so must every curated ingredient. A CosIng ingredient must carry its CosIng ID.
 - **Match records:** a matched product or avoided ingredient records how it was matched (`exact`, `alias` or `fuzzy`) and a score above 0 and at most 1.
+- **Cleanup recorded:** a scan's cleaned ingredient list always comes with the method that made it, and the reverse.
 - **Failures explained:** a failed calendar write must record an error message.
 
 ## Not in the schema yet
