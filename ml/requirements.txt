@@ -10,6 +10,8 @@ trl==1.18.2
 datasets==5.2.0
 accelerate==1.16.0
 httpx2==2.16.0  # downloads the evaluation photos (real_photos.py)
+gguf==0.19.0  # used by llama.cpp's converter (export_model.py)
+sentencepiece==0.2.3  # imported by the converter, though Qwen doesn't use it
 # Tests and lint for ml/
 pytest==9.2.0
 ruff==0.17.3

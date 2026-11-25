@@ -29,6 +29,8 @@ ml/data/raw/
 ml/data/generated/
 ml/data/real/candidates.jsonl
 ml/dist/
+# llama.cpp's converter, fetched at a pinned tag (ml/README.md)
+ml/vendor/
 # Label photos: Open Beauty Facts photos are CC BY-SA, your own are yours (ml/real_photos.py)
 ml/data/real/photos/
 

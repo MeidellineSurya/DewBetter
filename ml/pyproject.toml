@@ -14,7 +14,7 @@ addopts = "-ra"
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-extend-exclude = ["notebooks"]
+extend-exclude = ["notebooks", "vendor"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
@@ -23,5 +23,5 @@ select = ["E", "F", "I", "B", "UP"]
 # `app` is the backend package. It is importable only after `common` has put backend/ on
 # sys.path, so this folder's own modules are sorted before it.
 known-first-party = ["app"]
-known-local-folder = ["common", "noise", "metrics", "prepare_data", "train_qlora", "evaluate", "real_photos", "make_colab_bundle", "label_tool", "guardrails"]
+known-local-folder = ["common", "noise", "metrics", "prepare_data", "train_qlora", "evaluate", "real_photos", "make_colab_bundle", "label_tool", "guardrails", "export_model"]
 section-order = ["future", "standard-library", "third-party", "local-folder", "first-party"]
