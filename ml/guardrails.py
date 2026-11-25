@@ -14,9 +14,9 @@ import json
 
 from common import RESULTS_DIR
 from metrics import Scores, score
-from prepare_data import ingredients_visible
 
 from app.ingredients.splitter import split_ingredient_list
+from app.ingredients.visibility import ingredients_visible
 
 
 def guarded(predicted: list[str] | None, ocr_text: str, fallback: bool, visible: bool):

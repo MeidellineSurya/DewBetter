@@ -17,9 +17,9 @@ from collections import Counter
 from dataclasses import dataclass, field
 
 from common import cosing_matcher
-from prepare_data import ingredients_visible
 
 from app.ingredients.names import normalize_name
+from app.ingredients.visibility import ingredients_visible
 
 
 @dataclass

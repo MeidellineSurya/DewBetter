@@ -24,7 +24,6 @@ import argparse
 import hashlib
 import json
 import random
-import re
 import time
 from collections import Counter
 from dataclasses import dataclass
@@ -37,6 +36,7 @@ from noise import add_typos, compose_label, compose_non_label, render_label
 from app.ingredients.cleanup_format import build_messages, format_target
 from app.ingredients.names import normalize_name
 from app.ingredients.splitter import split_ingredient_list
+from app.ingredients.visibility import ingredients_visible
 from app.models.choices import MatchMethod
 
 MIN_ENTRIES, MAX_ENTRIES = 3, 60
@@ -48,9 +48,6 @@ LIST_VARIANTS = {"ocr": 0.45, "ocr+typos": 0.37, "typos": 0.18}
 # On top of those, this many extra examples per list have no ingredient list at all
 # ("no_list"), so the model learns to answer with an empty list.
 NO_LIST_SHARE = 0.05
-# An ingredient counts as readable in the input if at least this share of its 3-letter
-# sequences appear there. One or two OCR errors keep it above; a cut-off name falls below.
-MIN_VISIBLE_COVERAGE = 0.5
 ATTEMPTS_PER_EXAMPLE = 3
 
 
@@ -118,21 +115,6 @@ def split_lists(
 
 
 # --- 4-5: making an example ------------------------------------------------------------------
-
-
-def _trigrams(text: str) -> set[str]:
-    letters = re.sub(r"[^A-Z0-9]", "", text.upper())
-    return {letters[i : i + 3] for i in range(len(letters) - 2)}
-
-
-def ingredients_visible(text: str, ingredients: list[str]) -> bool:
-    """Is every ingredient still readable, allowing for a few OCR errors?"""
-    available = _trigrams(text)
-    for ingredient in ingredients:
-        grams = _trigrams(ingredient)
-        if grams and len(grams & available) / len(grams) < MIN_VISIBLE_COVERAGE:
-            return False
-    return True
 
 
 def _ocr(jpeg: bytes) -> str:

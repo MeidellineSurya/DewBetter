@@ -5,7 +5,9 @@ from collections import Counter
 
 import noise
 import prepare_data
-from prepare_data import CleanList, ingredients_visible, select_clean_lists, split_lists
+from prepare_data import CleanList, select_clean_lists, split_lists
+
+from app.ingredients.visibility import ingredients_visible
 
 LIST = ["Aqua", "Glycerin", "Cetearyl Alcohol", "Phenoxyethanol"]
 
