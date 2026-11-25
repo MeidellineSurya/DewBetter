@@ -5,7 +5,7 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db import Base
-from app.models.choices import ScanInputMethod
+from app.models.choices import CleanupMethod, ScanInputMethod
 from app.models.common import TimestampMixin, one_of, uuid_primary_key
 
 
@@ -26,6 +26,11 @@ class Scan(TimestampMixin, Base):
             ondelete="SET NULL (product_id)",
         ),
         CheckConstraint(one_of("input_method", ScanInputMethod), name="input_method_valid"),
+        CheckConstraint(one_of("cleanup_method", CleanupMethod), name="cleanup_method_valid"),
+        # A cleaned list always says how it was made, and a method always comes with a list.
+        CheckConstraint(
+            "(cleaned_ingredients IS NULL) = (cleanup_method IS NULL)", name="cleanup_recorded"
+        ),
     )
 
     id: Mapped[uuid.UUID] = uuid_primary_key()
@@ -37,5 +42,8 @@ class Scan(TimestampMixin, Base):
     input_method: Mapped[str] = mapped_column(String(20))
     # Tesseract's output, or exactly what the user typed.
     raw_text: Mapped[str] = mapped_column(Text)
-    # The cleaned ingredient list from the Phase 7 model. NULL until cleanup has run.
+    # The ingredient list taken from raw_text, stored so reading a scan never reruns the
+    # model (D-037). NULL only for scans saved before Phase 7.
     cleaned_ingredients: Mapped[list[str] | None] = mapped_column(JSONB)
+    # How cleaned_ingredients was made: the model, the splitter, or the splitter as a fallback.
+    cleanup_method: Mapped[str | None] = mapped_column(String(20))

@@ -30,11 +30,22 @@ from prometheus_client import CollectorRegistry, Counter, Histogram
 
 from app.config import get_settings
 
-# The pipeline stages we time. "total" wraps the whole pipeline.
-# "preprocess" (image decoding and resizing) is separate from "ocr" so Phase 7 can tell
-# whether time goes to image handling or to Tesseract itself.
-# Phase 7 may split llm_cleanup into model_load + inference once we know where time goes.
-STAGES = ("preprocess", "ocr", "llm_cleanup", "matching", "total")
+# The pipeline stages we time. "total" wraps the whole photo pipeline.
+# "preprocess" (image decoding and resizing) is separate from "ocr", to tell whether time goes
+# to image handling or to Tesseract itself.
+# "llm_cleanup" is the whole call to the cleanup model, as the API waits for it. Inside it,
+# Ollama reports how long it spent loading the model ("llm_load", near zero once it is in
+# memory) and running it ("llm_inference": reading the prompt plus writing the answer). Those
+# two are recorded with record_stage(), from Ollama's own measurements (D-038).
+STAGES = (
+    "preprocess",
+    "ocr",
+    "llm_cleanup",
+    "llm_load",
+    "llm_inference",
+    "matching",
+    "total",
+)
 
 # 5 ms to 60 s. Matching should land at the low end; CPU LLM inference may land at the high end.
 LATENCY_BUCKETS = (0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1.0, 2.5, 5.0, 10.0, 30.0, 60.0)
@@ -65,6 +76,14 @@ HTTP_DURATION = Histogram(
     "HTTP request duration by method, route template, and status code.",
     labelnames=["method", "route", "status"],
     buckets=LATENCY_BUCKETS,
+    registry=REGISTRY,
+)
+
+# prometheus_client appends "_total": exposed as dewbetter_cleanup_fallbacks_total.
+CLEANUP_FALLBACKS = Counter(
+    "dewbetter_cleanup_fallbacks",
+    "Photo scans where the cleanup model failed and the rule-based splitter was used instead.",
+    labelnames=["reason"],
     registry=REGISTRY,
 )
 
@@ -155,6 +174,14 @@ def time_stage(stage: str) -> Iterator[None]:
 
     STAGE_DURATION.labels(stage=stage).observe(elapsed)
     latency_window.add(stage, elapsed)
+
+
+def record_stage(stage: str, seconds: float) -> None:
+    """Record a duration measured somewhere else, such as the timings Ollama reports."""
+    if stage not in STAGES:
+        raise ValueError(f"Unknown stage {stage!r}; expected one of {STAGES}")
+    STAGE_DURATION.labels(stage=stage).observe(seconds)
+    latency_window.add(stage, seconds)
 
 
 def _route_label(request: Request) -> str:

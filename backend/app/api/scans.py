@@ -36,6 +36,7 @@ def _to_out(scan: Scan) -> ScanOut:
         input_method=scan.input_method,
         raw_text=scan.raw_text,
         cleaned_ingredients=scan.cleaned_ingredients,
+        cleanup_method=scan.cleanup_method,
         product_id=scan.product_id,
         created_at=scan.created_at,
     )
@@ -86,7 +87,13 @@ def scan_photo(
         # Nothing worth saving. Usually a blurry, dark or distant photo.
         raise _error(422, "No text found; try a closer, sharper photo of the ingredient list")
 
-    scan = Scan(user_id=user.id, input_method=ScanInputMethod.PHOTO_OCR, raw_text=result.raw_text)
+    scan = Scan(
+        user_id=user.id,
+        input_method=ScanInputMethod.PHOTO_OCR,
+        raw_text=result.raw_text,
+        cleaned_ingredients=result.cleanup.ingredients,
+        cleanup_method=result.cleanup.method,
+    )
     db.add(scan)
     db.commit()
     db.refresh(scan)
@@ -98,7 +105,13 @@ def scan_typed_text(body: TypedScanIn, user: CurrentUser, db: DbSession) -> Scan
     """Save an ingredient list the user typed or pasted, and return it with its analysis.
     No OCR runs."""
     result = run_text_pipeline(db, user, body.text)
-    scan = Scan(user_id=user.id, input_method=ScanInputMethod.TYPED, raw_text=body.text)
+    scan = Scan(
+        user_id=user.id,
+        input_method=ScanInputMethod.TYPED,
+        raw_text=body.text,
+        cleaned_ingredients=result.cleanup.ingredients,
+        cleanup_method=result.cleanup.method,
+    )
     db.add(scan)
     db.commit()
     db.refresh(scan)
@@ -127,4 +140,4 @@ def get_scan(scan_id: uuid.UUID, user: CurrentUser, db: DbSession) -> ScanWithAn
     scan = db.scalar(select(Scan).where(Scan.id == scan_id, Scan.user_id == user.id))
     if scan is None:
         raise not_found("Scan")
-    return _with_analysis(scan, reanalyze(db, user, scan.raw_text))
+    return _with_analysis(scan, reanalyze(db, user, scan))

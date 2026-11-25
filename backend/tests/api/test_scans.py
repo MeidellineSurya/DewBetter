@@ -1,6 +1,7 @@
 import uuid
 from datetime import UTC, datetime, timedelta
 
+import httpx2 as httpx
 import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
@@ -19,6 +20,7 @@ from tests.images import (
     requires_tesseract,
     sideways_phone_jpeg,
 )
+from tests.ollama import FakeOllama
 
 
 def upload(api: TestClient, headers: dict, data: bytes, content_type: str = "image/png"):
@@ -39,7 +41,9 @@ def test_a_photo_scan_saves_the_ocr_text(api: TestClient, alice: dict, db: Sessi
     assert response.status_code == 201
     scan = response.json()
     assert scan["input_method"] == "photo_ocr"
-    assert scan["cleaned_ingredients"] is None
+    # The autouse rule_based_cleanup fixture keeps tests off a real model.
+    assert scan["cleanup_method"] == "splitter"
+    assert scan["cleaned_ingredients"] == [e["name"] for e in scan["analysis"]["ingredients"]]
     assert scan["product_id"] is None
     for word in EXPECTED_WORDS:
         assert word in scan["raw_text"].lower()
@@ -203,3 +207,60 @@ def test_another_users_scan_is_404(api: TestClient, alice: dict, bob: dict) -> N
     bobs_scan = api.post("/scans/text", json={"text": "Water"}, headers=bob).json()
 
     assert api.get(f"/scans/{bobs_scan['id']}", headers=alice).status_code == 404
+
+
+# --- the cleanup model (Phase 7) -------------------------------------------------------------
+
+
+@requires_tesseract
+def test_a_photo_scan_uses_the_model_and_stores_its_list(
+    api: TestClient, alice: dict, fake_ollama: FakeOllama
+) -> None:
+    # The test label lists Water, Glycerin, Niacinamide, Sodium Hyaluronate and Retinol.
+    # "AQUA" isn't on it, so the readability safeguard must drop it.
+    fake_ollama.reply = '{"ingredients": ["Water", "Glycerin", "Niacinamide", "AQUA"]}'
+
+    scan = upload(api, alice, label_png()).json()
+
+    assert scan["cleanup_method"] == "model"
+    assert scan["cleaned_ingredients"] == ["Water", "Glycerin", "Niacinamide"]
+    assert [e["name"] for e in scan["analysis"]["ingredients"]] == scan["cleaned_ingredients"]
+    assert fake_ollama.requests[0]["messages"][1]["content"] == scan["raw_text"]
+    summary = latency_window.summary()
+    for stage in ("preprocess", "ocr", "llm_cleanup", "llm_load", "llm_inference", "matching"):
+        assert summary[stage]["count"] == 1, stage
+
+
+@requires_tesseract
+def test_reading_a_scan_reuses_the_stored_list(
+    api: TestClient, alice: dict, fake_ollama: FakeOllama
+) -> None:
+    scan = upload(api, alice, label_png()).json()
+
+    again = api.get(f"/scans/{scan['id']}", headers=alice).json()
+
+    assert len(fake_ollama.requests) == 1  # not asked a second time
+    assert again["analysis"]["ingredients"] == scan["analysis"]["ingredients"]
+
+
+@requires_tesseract
+def test_a_scan_still_works_when_the_model_is_down(
+    api: TestClient, alice: dict, fake_ollama: FakeOllama
+) -> None:
+    fake_ollama.error = httpx.ConnectError("Ollama is not running")
+
+    response = upload(api, alice, label_png())
+
+    assert response.status_code == 201
+    assert response.json()["cleanup_method"] == "splitter_fallback"
+    assert response.json()["cleaned_ingredients"]
+
+
+def test_a_typed_list_never_goes_to_the_model(
+    api: TestClient, alice: dict, fake_ollama: FakeOllama
+) -> None:
+    scan = api.post("/scans/text", json={"text": "Water, Glycerin"}, headers=alice).json()
+
+    assert scan["cleanup_method"] == "splitter"
+    assert scan["cleaned_ingredients"] == ["Water", "Glycerin"]
+    assert fake_ollama.requests == []

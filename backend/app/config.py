@@ -5,6 +5,7 @@ Pydantic validates types at startup, so a malformed value fails fast instead of 
 """
 
 from functools import lru_cache
+from typing import Literal
 
 from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -47,6 +48,23 @@ class Settings(BaseSettings):
     # Lowest cosine similarity accepted for a fuzzy match. Chosen from the measurements in
     # docs/matching-evaluation.md; below it, an entry is reported as unmatched.
     fuzzy_match_threshold: float = Field(default=0.75, gt=0, le=1)
+
+    # --- OCR cleanup model (DECISION_LOG.md D-036, D-037) ---
+    # "model": the fine-tuned model, served by Ollama, turns a photo's OCR text into the
+    # ingredient list, with the rule-based splitter as the fallback if it fails.
+    # "splitter": the rule-based splitter only (Phase 5); no Ollama needed.
+    ocr_cleanup: Literal["model", "splitter"] = "model"
+    ollama_url: str = "http://127.0.0.1:11434"
+    cleanup_model: str = "dewbetter-cleanup:q8_0"
+    # A slow or stuck model falls back to the splitter after this long.
+    cleanup_timeout_seconds: float = Field(default=20, gt=0)
+    # Longest answer allowed, in tokens. A long real label's list is about 400; a model stuck
+    # in a repetition loop is cut off here and its reply falls back to the splitter.
+    cleanup_max_tokens: int = Field(default=768, ge=64)
+    # Ollama's repetition penalty; 1.0 turns it off. Measured in D-038.
+    cleanup_repeat_penalty: float = Field(default=1.0, ge=1.0, le=2.0)
+    # How long Ollama keeps the model in memory after a request (Ollama duration syntax).
+    cleanup_keep_alive: str = "30m"
 
     @model_validator(mode="after")
     def _real_secret_outside_dev(self) -> "Settings":

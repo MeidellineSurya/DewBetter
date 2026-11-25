@@ -4,7 +4,7 @@ from typing import Annotated
 
 from pydantic import BaseModel, StringConstraints
 
-from app.models.choices import ScanInputMethod
+from app.models.choices import CleanupMethod, ScanInputMethod
 from app.schemas.analysis import AnalysisOut
 from app.schemas.common import StrictInput
 
@@ -25,9 +25,11 @@ class ScanOut(BaseModel):
     input_method: ScanInputMethod
     # Tesseract's output for a photo, or the typed text, exactly as received.
     raw_text: str
-    # Always null until the Phase 7 cleanup model is wired in. The Phase 5 analysis splits
-    # raw_text with simple rules instead (app/ingredients/splitter.py).
+    # The ingredient list taken from raw_text, by the cleanup model or the rule-based
+    # splitter; null only for scans saved before Phase 7.
     cleaned_ingredients: list[str] | None
+    # model, splitter (typed lists), or splitter_fallback (the model failed).
+    cleanup_method: CleanupMethod | None
     product_id: uuid.UUID | None
     created_at: datetime
 

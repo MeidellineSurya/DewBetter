@@ -37,12 +37,44 @@ def test_cleaned_ingredients_round_trip_as_a_json_list(db: Session) -> None:
         input_method="photo_ocr",
         raw_text="WATER, GLYCER1N",
         cleaned_ingredients=["Water", "Glycerin"],
+        cleanup_method="model",
     )
     db.add(scan)
     db.flush()
     db.expire_all()
 
     assert db.get(Scan, scan.id).cleaned_ingredients == ["Water", "Glycerin"]
+
+
+def test_a_cleaned_list_must_say_how_it_was_made(db: Session) -> None:
+    user = make_user(db)
+
+    assert_rejected(
+        db,
+        "ck_scans_cleanup_recorded",
+        Scan(
+            user_id=user.id, input_method="typed", raw_text="Water", cleaned_ingredients=["Water"]
+        ),
+    )
+    assert_rejected(
+        db,
+        "ck_scans_cleanup_recorded",
+        Scan(user_id=user.id, input_method="typed", raw_text="Water", cleanup_method="splitter"),
+    )
+
+
+def test_cleanup_method_must_be_known(db: Session) -> None:
+    assert_rejected(
+        db,
+        "ck_scans_cleanup_method_valid",
+        Scan(
+            user_id=make_user(db).id,
+            input_method="typed",
+            raw_text="Water",
+            cleaned_ingredients=["Water"],
+            cleanup_method="guessed",
+        ),
+    )
 
 
 def test_deleting_a_product_keeps_its_scans(db: Session) -> None:

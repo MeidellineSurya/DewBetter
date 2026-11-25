@@ -10,6 +10,7 @@ Postgres. Requires Postgres running with the dewbetter_test database (make db-se
 from collections.abc import Iterator
 from pathlib import Path
 
+import httpx2 as httpx
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -18,12 +19,15 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
+from app.config import get_settings
+from app.ingredients import cleanup
 from app.ingredients.importer import LoadReport, load
 from app.ingredients.rules import get_rules
 from app.main import create_app
 from app.observability.timing import REGISTRY, latency_window
 from tests.database import TEST_DATABASE_URL, run_alembic
 from tests.ingredients import write_sample_snapshot
+from tests.ollama import FakeOllama
 
 
 @pytest.fixture
@@ -115,3 +119,19 @@ def ingredient_db(db: Session, cosing_sample: tuple[Path, Path]) -> LoadReport:
     report = load(db, get_rules(), inventory_path=inventory, annex_path=annex)
     db.flush()
     return report
+
+
+@pytest.fixture(autouse=True)
+def rule_based_cleanup(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Tests never reach a real Ollama: scans use the rule-based splitter unless a test asks
+    for the fake_ollama fixture."""
+    monkeypatch.setattr(get_settings(), "ocr_cleanup", "splitter")
+
+
+@pytest.fixture
+def fake_ollama(monkeypatch: pytest.MonkeyPatch) -> FakeOllama:
+    """Model mode, with Ollama replaced by a fake that records requests (tests/ollama.py)."""
+    fake = FakeOllama()
+    monkeypatch.setattr(cleanup, "transport", httpx.MockTransport(fake.handle))
+    monkeypatch.setattr(get_settings(), "ocr_cleanup", "model")
+    return fake

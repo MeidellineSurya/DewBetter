@@ -14,3 +14,4 @@ python-multipart==0.0.33  # multipart/form-data parsing for file uploads
 scikit-learn==1.9.1  # character n-gram vectors for fuzzy ingredient-name matching (D-027)
 numpy==2.5.4  # used directly by the matcher; also a scikit-learn dependency
 scipy==1.18.1  # sparse matrices for the matcher; also a scikit-learn dependency
+httpx2==2.16.0  # calls the local Ollama server for OCR cleanup (D-037)

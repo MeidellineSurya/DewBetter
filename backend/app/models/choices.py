@@ -75,6 +75,14 @@ class FlagSeverity(StrEnum):
     INFO = "info"  # cited advice that applies to everyone using the ingredient
 
 
+class CleanupMethod(StrEnum):
+    """How a scan's text became its ingredient list (DECISION_LOG.md D-037)."""
+
+    MODEL = "model"  # the fine-tuned cleanup model
+    SPLITTER = "splitter"  # the rule-based splitter, by choice (typed lists, or model turned off)
+    SPLITTER_FALLBACK = "splitter_fallback"  # the splitter, because the model failed
+
+
 class ScanInputMethod(StrEnum):
     PHOTO_OCR = "photo_ocr"
     TYPED = "typed"
