@@ -17,7 +17,7 @@ Built in phases. Each phase is reviewed before the next starts.
 | 5 | Ingredient database + deterministic matching | Done |
 | 6 | OCR-cleanup model fine-tuning (QLoRA) | Done |
 | 7 | Full scan pipeline + latency benchmarks | Done |
-| 8 | Mobile UI | Not started |
+| 8 | Mobile UI | Done. The live-viewfinder stretch goal isn't built yet |
 | 9 | Google Calendar OAuth + read/write tools | Not started |
 | 10 | Agentic routine scheduler | Not started |
 | 11 | Security pass | Not started |
@@ -105,6 +105,8 @@ cd backend && .venv/bin/alembic revision --autogenerate -m "describe the change"
 ```bash
 cd mobile && npm install
 make mobile-start      # press i for the iOS simulator
+make mobile-check      # typecheck, lint and unit tests
+make e2e               # tap through the app in the simulator (mobile/e2e/README.md)
 ```
 
 On a physical phone, `localhost` means the phone itself. Point the app at your Mac instead:
@@ -114,6 +116,18 @@ EXPO_PUBLIC_API_URL=http://<your-mac-LAN-IP>:8000 npx expo start
 ```
 
 and run the API with `--host 0.0.0.0`.
+
+## Mobile app
+
+Expo (React Native, TypeScript), run in Expo Go during development.
+
+- **Onboarding:** create an account, then a skin profile: skin type, sensitivity, concerns, and ingredients to avoid.
+- **Scan:** take a photo, choose one from the library, or type the list. Results show the flags for your profile with their sources, any clashes with your products, and each ingredient as matched. Guesses read "Read as GLYCERIN?", and unrecognised lines say so.
+- **Products and routines:** save a scan as a product, see never-together marks between products, and group products into routines with a time of day and frequency.
+- **Offline:** every screen keeps its last copy in SQLite and shows it, with its age, when the API can't be reached. Changes need the API (`DECISION_LOG.md` D-041).
+- **Calendar:** a placeholder until Phases 9 and 10.
+
+The sign-in refresh token is kept in the iOS Keychain (D-040). Four Maestro flows in `mobile/e2e/` cover onboarding, a real photo scan, products and routines, and offline mode.
 
 ## API so far
 

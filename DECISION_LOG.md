@@ -510,3 +510,106 @@ Every non-trivial architecture decision, the alternatives rejected, and why. Ent
   - **Stop loops early:** stream the answer and abandon it the moment an entry repeats. That's the biggest p95 win.
   - **Prompt caching:** reuse the system prompt's cached prefix between calls.
   - **Better OCR:** page segmentation and cropping, which would help speed and recall.
+
+## D-039 — The app's API types are written by hand
+
+- **Date / phase:** 2026-11-26 · Phase 8 · **Accepted**
+- **Decision:** `mobile/src/api/types.ts` mirrors the API's Pydantic schemas by hand. `mobile/src/api/endpoints.ts` has one typed function per endpoint, and screens call only those.
+- **Why:** the generator we'd use, openapi-typescript, declares a peer dependency on TypeScript 5. Expo SDK 58 ships TypeScript 6, so npm refuses the install. The app uses 31 types, few enough to keep in step by reading `/docs`.
+- **Rejected:**
+  - **Forcing the install with `--legacy-peer-deps`:** it hides real incompatibilities, for every later install too.
+  - **orval or openapi-generator:** they generate whole clients, more code to explain than the types themselves.
+- **Risk:** the types can drift from the API. The E2E flows (D-044) catch drift in what the screens use.
+- **Revisit:** when openapi-typescript supports TypeScript 6. Generate the types then, and diff them against these.
+
+## D-040 — Sign-in tokens: access token in memory, refresh token in the Keychain
+
+- **Date / phase:** 2026-11-26 · Phase 8 · **Accepted**
+- **Decision:**
+  - **Access token** (15 minutes): kept in memory only.
+  - **Refresh token** (30 days, single use, D-017): kept in the iOS Keychain or Android Keystore through expo-secure-store.
+  - **Renewal:** on a 401 the client swaps the refresh token once and retries. Concurrent requests share one renewal, because each refresh token works only once.
+  - **Offline launch:** if the API can't be reached at launch, the user stays signed in, so the offline cache (D-041) can show their data.
+  - **Clean slate:** the offline cache is emptied whenever a session starts or ends. The E2E flows found that without this, a new sign-in briefly showed the previous account's cached data.
+- **Rejected:**
+  - **AsyncStorage for the refresh token:** it isn't encrypted.
+  - **Persisting the access token:** it lasts 15 minutes, so a fresh one costs one refresh call at launch.
+- **Revisit:** Phase 11's security pass.
+
+## D-041 — Offline: a read cache in SQLite, no offline writes
+
+- **Date / phase:** 2026-11-26 · Phase 8 · **Accepted**
+- **Decision:**
+  - **Storage:** `mobile/src/storage/cache.ts` keeps the last API answer for each screen in one expo-sqlite table (`key`, `json`, `saved_at`).
+  - **Reads:** `useCachedResource` shows the cached copy at once, then asks the API. If the API can't be reached, the screen keeps the copy and says how old it is.
+  - **Writes:** scans, saves and deletes need the API. Offline they fail with "Can't reach DewBetter. Check your connection."
+  - **Refreshing after a change:** `invalidate(...)` refetches only the screens that are open.
+- **Why no offline writes:**
+  - Scans need the server's OCR and model anyway.
+  - Never-together marks and flags are computed on the server from the whole product list, so a queued edit would show stale analysis.
+  - A write queue needs conflict handling between devices.
+  - Reads are what people need in a shop or at the sink: "what's in this product, and is it in my evening routine?"
+- **Rejected:**
+  - **A full local-first database with sync (WatermelonDB, TinyBase):** more concepts, and the server would still own the analysis.
+  - **AsyncStorage:** unencrypted, like SQLite, but with no queries and a size limit on Android.
+- **Revisit:** if people ask to edit routines offline. Routine edits are the safest to queue, because they don't change any analysis.
+
+## D-042 — Label photos come from the system camera and photo picker
+
+- **Date / phase:** 2026-11-26 · Phase 8 · **Accepted**
+- **Decision:** the Scan tab uses expo-image-picker. "Take a photo" opens the system camera and "Choose a photo" opens the system photo picker. A typed list is the third option.
+- **Why:**
+  - The system camera already handles focus, exposure and retakes.
+  - The system picker needs no photo-library permission: the app only receives the photo chosen.
+  - Both work in Expo Go, so development needs no native build.
+- **Rejected:** expo-camera with our own viewfinder. That's only needed for the live-viewfinder stretch goal, which isn't built: its trade-offs are in the Phase 8 report and need a decision first.
+- **Camera permission:** asked only when the user taps "Take a photo". If it was refused for good, the app points to Settings.
+
+## D-043 — Navigation: the signed-in state and the profile decide the first screen
+
+- **Date / phase:** 2026-11-26 · Phase 8 · **Accepted**
+- **Decision:**
+  - **Signed out:** the Welcome screen (create an account, or sign in).
+  - **Signed in without a skin profile:** profile setup. `GET /profile` returning 404 means the profile hasn't been set up yet.
+  - **Otherwise:** five tabs (Scan, Products, Routines, Calendar, Profile). Results, product, routine and schedule screens open above the tabs.
+- **Why:** onboarding state lives on the server, so a second device or a reinstall starts in the right place.
+- **Rejected:** a local "onboarding done" flag, which goes wrong on a second device and after a reinstall.
+- **Calendar tab:** a placeholder until Phases 9 and 10.
+
+## D-044 — End-to-end tests with Maestro, driving Expo Go in the iOS simulator
+
+- **Date / phase:** 2026-11-26 · Phase 8 · **Accepted**
+- **Decision:** `mobile/e2e/` holds four Maestro flows (Apache 2.0) that tap through the real app against the real API:
+  1. onboarding and a typed scan
+  2. a real label photo through the system picker
+  3. products, never-together marks and a routine
+  4. offline mode
+- **How the flows work:**
+  - **Fresh user:** each flow starts from its own new account, so the flows don't depend on each other.
+  - **Selectors:** elements are found by `testID` or by what VoiceOver reads, which also checks the accessibility labels.
+  - **The photo:** the photo flow uses one Open Beauty Facts photo from the Phase 6 evaluation set, added to the simulator by `e2e/add-test-photo.sh`.
+- **Rejected:**
+  - **Detox:** it needs a native development build, not Expo Go, and more setup.
+  - **Appium:** heavier, and needs a WebDriver server.
+  - **Component tests alone:** they mock fetch, files, storage and the keyboard. Three of the five bugs below were in exactly those parts.
+- **Found by the flows and fixed:**
+  - photo uploads failed (D-045)
+  - the offline cache leaked between accounts (D-040)
+  - the keyboard covered error messages
+  - the pull-to-refresh spinner showed on background refreshes
+  - VoiceOver read a decorative chevron
+- **Limits:**
+  - iOS only so far.
+  - Flow 4 needs the API stopped by hand.
+  - Each run leaves test accounts in the development database.
+- **Revisit:** Phase 12. Decide whether CI runs these on a macOS runner, and use a throwaway database.
+
+## D-045 — Photo uploads send an expo-file-system File
+
+- **Date / phase:** 2026-11-26 · Phase 8 · **Accepted**
+- **Decision:** `scanPhoto()` appends `new File(uri)` from expo-file-system to the FormData.
+- **Why:** in Expo SDK 58, `expo/fetch` is installed as the global `fetch` on iOS and Android (Expo docs). It rejects React Native's older `{uri, name, type}` form parts with "Unsupported FormDataPart implementation"; Expo's own test suite checks for that rejection. The expo-file-system docs show appending a `File` to FormData. The E2E photo flow caught the failure: every upload failed before reaching the API.
+- **Rejected:**
+  - **`EXPO_PUBLIC_USE_RN_FETCH=1`:** it switches the whole app back to React Native's fetch, to keep one old pattern.
+  - **Base64 in JSON:** about a third larger, and the API would need a second upload format.
+  - **`File.createUploadTask`:** a separate upload API for a single call.
