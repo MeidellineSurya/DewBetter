@@ -20,6 +20,20 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "DewBetter uses the camera to photograph ingredient labels.",
+          "photosPermission": "DewBetter reads ingredient labels from photos you choose.",
+          "microphonePermission": false
+        }
+      ],
+      "expo-secure-store",
+      "expo-sqlite",
+      "expo-font",
+      "expo-status-bar"
+    ]
   }
 }
