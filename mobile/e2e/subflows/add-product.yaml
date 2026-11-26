@@ -1,0 +1,22 @@
+# From the Products tab, add a product by hand and stop on its page.
+# Takes NAME and INGREDIENTS (a comma-separated list).
+appId: host.exp.Exponent
+---
+- tapOn: "Add a product"
+- tapOn:
+    id: "product-name"
+- inputText: ${NAME}
+- pressKey: Enter
+- tapOn:
+    id: "product-ingredients"
+- inputText: ${INGREDIENTS}
+- swipe: # scrolling the page puts the keyboard away
+    direction: UP
+- scrollUntilVisible:
+    element:
+      id: "product-save"
+- tapOn:
+    id: "product-save"
+- extendedWaitUntil:
+    visible: "Never together"
+    timeout: 15000

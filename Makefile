@@ -1,6 +1,6 @@
 # Common commands. Each target is a plain shell line or two, so you can also run them by hand.
 
-.PHONY: db-setup backend-install backend-dev backend-test backend-coverage backend-lint migrate load-ingredients evaluate-matching ml-install ml-test ml-data ml-bundle ml-label ml-export benchmark mobile-start
+.PHONY: db-setup backend-install backend-dev backend-test backend-coverage backend-lint migrate load-ingredients evaluate-matching ml-install ml-test ml-data ml-bundle ml-label ml-export benchmark mobile-start mobile-check e2e e2e-offline
 
 # Create the dewbetter role and databases in local Postgres 17.
 db-setup:
@@ -68,3 +68,18 @@ benchmark:
 # Start the Expo dev server. Press i for the iOS simulator, or scan the QR code with Expo Go.
 mobile-start:
 	cd mobile && npx expo start
+
+# Typecheck, lint and unit-test the app.
+mobile-check:
+	cd mobile && npx tsc --noEmit && npx expo lint && npx jest
+
+# End-to-end flows in the iOS simulator (mobile/e2e/README.md). Need the API, Ollama, the
+# Expo dev server and Maestro. Run e2e-offline straight after e2e, with the API stopped.
+MAESTRO ?= $(HOME)/.maestro/bin/maestro
+EXPO_URL ?= exp://127.0.0.1:8081?__expo_disable_fab=1
+
+e2e:
+	cd mobile && MAESTRO_CLI_NO_ANALYTICS=1 $(MAESTRO) test -e EXPO_URL='$(EXPO_URL)' e2e/01-onboarding-and-typed-scan.yaml e2e/02-photo-scan.yaml e2e/03-products-and-routine.yaml
+
+e2e-offline:
+	cd mobile && MAESTRO_CLI_NO_ANALYTICS=1 $(MAESTRO) test -e EXPO_URL='$(EXPO_URL)' e2e/04-offline.yaml

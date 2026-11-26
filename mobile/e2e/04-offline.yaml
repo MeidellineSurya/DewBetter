@@ -1,0 +1,54 @@
+# Offline: with the API stopped, the app still opens signed in, shows what it cached, and says
+# so. Changes need the API and fail with a clear message (there's no offline write queue,
+# DECISION_LOG.md D-041).
+#
+# Run it right after flow 03, as the same user, with the API stopped (see e2e/README.md).
+appId: host.exp.Exponent
+---
+- stopApp
+- openLink: ${EXPO_URL}
+
+# Signed in from the stored session, even though the API can't renew it.
+- extendedWaitUntil:
+    visible: "Scan a label"
+    timeout: 60000
+
+- tapOn: "Products, tab.*"
+- extendedWaitUntil:
+    visible: "Offline: showing what was saved.*"
+    timeout: 20000
+- assertVisible: "AHA toner, 2 ingredients, 1 clash"
+- takeScreenshot: 01-products-offline
+
+# A product page opened before going offline, with its flags and never-together mark.
+- tapOn: "AHA toner, .*"
+- extendedWaitUntil:
+    visible: "With Night serum"
+    timeout: 10000
+- assertVisible: "Offline: showing what was saved.*"
+- takeScreenshot: 02-product-offline
+- tapOn: "Back"
+
+- tapOn: "Routines, tab.*"
+- extendedWaitUntil:
+    visible: "Wind down, Night serum"
+    timeout: 10000
+- takeScreenshot: 03-routines-offline
+
+# A change can't be saved offline, and the app says why.
+- tapOn: "Scan, tab.*"
+- tapOn: "Type the ingredients instead"
+- tapOn:
+    id: "scan-text"
+- inputText: "Aqua, Glycerin"
+- swipe:
+    direction: UP
+- scrollUntilVisible:
+    element:
+      id: "scan-analyse"
+- tapOn:
+    id: "scan-analyse"
+- extendedWaitUntil:
+    visible: "Can't reach DewBetter. Check your connection."
+    timeout: 20000
+- takeScreenshot: 04-scan-offline

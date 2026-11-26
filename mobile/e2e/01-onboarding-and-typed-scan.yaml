@@ -1,0 +1,90 @@
+# New user: create an account, set up a skin profile, scan a typed ingredient list, read the
+# results, and save the list as a product. See e2e/README.md for how to run it.
+appId: host.exp.Exponent
+---
+- stopApp # so Expo Go loads the latest bundle
+- clearKeychain # signs out: the refresh token lives in the Keychain
+- openLink: ${EXPO_URL}
+- extendedWaitUntil:
+    visible: "Scan a skincare label.*"
+    timeout: 60000
+
+# Onboarding, step 1: create an account
+- tapOn:
+    id: "email"
+- inputRandomEmail
+- tapOn:
+    id: "password"
+- inputText: "correct horse battery staple"
+- pressKey: Enter
+- takeScreenshot: 01-welcome
+- tapOn:
+    id: "auth-submit"
+
+# Onboarding, step 2: the skin profile
+- runFlow: subflows/dismiss-save-password.yaml
+- extendedWaitUntil:
+    visible: "About your skin"
+    timeout: 15000
+- tapOn: "Dry"
+- tapOn:
+    id: "sensitive-switch"
+- tapOn: "Acne"
+- tapOn:
+    id: "avoided-name"
+- inputText: "Fragrance"
+- pressKey: Enter
+- tapOn: "Add to the list"
+- takeScreenshot: 02-profile
+- scrollUntilVisible:
+    element:
+      id: "profile-submit"
+- tapOn:
+    id: "profile-submit"
+
+# Scan a typed list: an OCR-style misspelling, fragrance, an exfoliating acid, and a junk line
+- extendedWaitUntil:
+    visible: "Scan a label"
+    timeout: 15000
+- takeScreenshot: 03-scan
+- tapOn: "Type the ingredients instead"
+- tapOn:
+    id: "scan-text"
+- inputText: "Aqua, Glycolic Acid, Glycerln, Parfum, Linalool, Made in France"
+- swipe: # scrolling the page puts the keyboard away
+    direction: UP
+- scrollUntilVisible:
+    element:
+      id: "scan-analyse"
+- tapOn:
+    id: "scan-analyse"
+
+# Results: flags for this profile, then the ingredient list
+- extendedWaitUntil:
+    visible: "For your skin"
+    timeout: 30000
+- assertVisible: "Contains Fragrance, which you avoid"
+- assertVisible: "Contains fragrance or a listed fragrance allergen"
+- takeScreenshot: 04-results-flags
+- scrollUntilVisible:
+    element:
+      text: "Read as GLYCERIN\\?"
+- assertVisible: "Not recognized"
+- takeScreenshot: 05-results-ingredients
+
+# Save the list as a product
+- scrollUntilVisible:
+    element:
+      text: "Save as a product"
+    direction: UP
+- tapOn: "Save as a product"
+- tapOn:
+    id: "product-name"
+- inputText: "Glow toner"
+- pressKey: Enter
+- tapOn:
+    id: "product-save"
+- extendedWaitUntil:
+    visible: "Glow toner"
+    timeout: 15000
+- takeScreenshot: 06-product

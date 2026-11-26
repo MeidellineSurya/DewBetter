@@ -1,0 +1,33 @@
+# Scan a real label photo from the library: upload, OCR, model cleanup, matching, results.
+# Needs the test photo in the simulator first (e2e/add-test-photo.sh) and Ollama running for
+# the cleanup step (without it the API falls back to the splitter, and this flow still passes).
+appId: host.exp.Exponent
+---
+- runFlow: subflows/sign-up.yaml
+- tapOn: "Choose a photo"
+
+# The iOS photo picker. Its tiles are labelled "Photo, <date>, <time>", newest first. The regex
+# matches one tile, not the grid around them, whose label lists every photo.
+- extendedWaitUntil:
+    visible: "Private Access to Photos.*"
+    timeout: 10000
+- takeScreenshot: 01-picker
+- tapOn:
+    text: "Photo, [^,]+, [^,]+"
+    index: 0
+
+# The photo is uploaded and read. On the M5 this takes one to five seconds (Phase 7 benchmark).
+- extendedWaitUntil:
+    visible: "Ingredients \\(\\d+\\)"
+    timeout: 60000
+- assertVisible: "GLYCERIN"
+- takeScreenshot: 02-results-top
+- scroll
+- takeScreenshot: 03-results-more-ingredients
+
+# The scan is listed on the Scan tab, and opens again from there.
+- tapOn: "Back"
+- extendedWaitUntil:
+    visible: "Recent scans"
+    timeout: 10000
+- takeScreenshot: 04-recent-scans

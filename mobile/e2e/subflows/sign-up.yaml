@@ -1,0 +1,32 @@
+# Start the app signed out, create a fresh account with a default profile, and stop on the
+# Scan tab. Each flow starts from a new user, so flows don't depend on each other's data.
+appId: host.exp.Exponent
+---
+- stopApp # so Expo Go loads the latest bundle
+- clearKeychain # signs out: the refresh token lives in the Keychain
+- openLink: ${EXPO_URL}
+- extendedWaitUntil:
+    visible: "Scan a skincare label.*"
+    timeout: 60000
+- tapOn:
+    id: "email"
+- inputRandomEmail
+- tapOn:
+    id: "password"
+- inputText: "correct horse battery staple"
+- pressKey: Enter
+- tapOn:
+    id: "auth-submit"
+- runFlow: dismiss-save-password.yaml
+- extendedWaitUntil:
+    visible: "About your skin"
+    timeout: 15000
+- tapOn: "Normal"
+- scrollUntilVisible:
+    element:
+      id: "profile-submit"
+- tapOn:
+    id: "profile-submit"
+- extendedWaitUntil:
+    visible: "Scan a label"
+    timeout: 15000

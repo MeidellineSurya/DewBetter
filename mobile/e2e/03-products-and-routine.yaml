@@ -1,0 +1,60 @@
+# Products and routines: add two products by hand, see the never-together mark between a
+# retinoid and an exfoliating acid, then build a routine with a schedule rule.
+appId: host.exp.Exponent
+---
+- runFlow: subflows/sign-up.yaml
+
+# A new account starts empty, even on a device another account used before: the offline
+# cache is cleared whenever a session starts. Flow 01 saved "Glow toner" for another user.
+- tapOn: "Products, tab.*" # tab buttons read "Products, tab, 2 of 5", as VoiceOver says
+- extendedWaitUntil:
+    visible: "No products yet.*"
+    timeout: 10000
+- assertNotVisible: "Glow toner"
+
+# Two products whose ingredients shouldn't be used on the same day (rules.toml).
+- runFlow:
+    file: subflows/add-product.yaml
+    env:
+      NAME: "Night serum"
+      INGREDIENTS: "Aqua, Retinol, Glycerin"
+- assertVisible: "No clashes with your other products."
+- tapOn: "Back"
+- runFlow:
+    file: subflows/add-product.yaml
+    env:
+      NAME: "AHA toner"
+      INGREDIENTS: "Aqua, Glycolic Acid"
+- assertVisible: "Not on the same day"
+- assertVisible: "With Night serum"
+- takeScreenshot: 01-never-together
+- tapOn: "Back"
+# A list row reads as one element: "AHA toner, 2 ingredients, 1 clash".
+- assertVisible: "AHA toner, 2 ingredients, 1 clash"
+- assertVisible: "Night serum, 3 ingredients, 1 clash"
+- takeScreenshot: 02-products
+
+# A routine with one product, every other evening.
+- tapOn: "Routines, tab.*"
+- tapOn:
+    id: "routine-name"
+- inputText: "Wind down"
+- pressKey: Enter
+- tapOn:
+    id: "routine-create"
+- extendedWaitUntil:
+    visible: "No products in this routine yet."
+    timeout: 10000
+- tapOn: "Add a product"
+- tapOn: "Night serum"
+- tapOn: "Every few days" # every 2 days unless changed
+- takeScreenshot: 03-schedule-rule
+- tapOn:
+    id: "rule-save"
+- extendedWaitUntil:
+    visible: "Night serum, Evening · Every other day"
+    timeout: 10000
+- takeScreenshot: 04-routine
+- tapOn: "Back"
+- assertVisible: "Wind down, Night serum"
+- takeScreenshot: 05-routines
