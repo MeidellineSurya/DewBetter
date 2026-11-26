@@ -5,7 +5,7 @@ export default function CalendarScreen() {
     <StubScreen
       title="Calendar"
       builtIn="Phases 9 and 10"
-      description="Connect Google Calendar here, then let the scheduling agent place your routine around your existing events. It asks you when it can't satisfy every rule."
+      description="Connecting Google Calendar comes in Phase 9. In Phase 10 an agent plans your active routines into it, keeping never-together products apart, and asks you when it can't fit something."
     />
   );
 }
