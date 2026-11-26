@@ -1,0 +1,157 @@
+// Shapes of the API's requests and responses. Each type mirrors the backend Pydantic schema of
+// the same name (backend/app/schemas/); the API's /docs page shows them all. Written by hand
+// rather than generated, see DECISION_LOG.md D-039. Dates are ISO 8601 strings; IDs are UUIDs.
+
+// --- auth --------------------------------------------------------------------------------------
+
+export type TokenPair = {
+  access_token: string;
+  refresh_token: string;
+  token_type: 'bearer';
+  expires_in: number; // seconds until the access token expires
+};
+
+// --- profile -----------------------------------------------------------------------------------
+
+export type SkinType = 'normal' | 'dry' | 'oily' | 'combination';
+export type SkinConcern = 'acne' | 'aging' | 'hyperpigmentation' | 'redness';
+
+export type MatchMethod = 'exact' | 'alias' | 'fuzzy';
+
+export type MatchOut = {
+  ingredient_id: string;
+  inci_name: string;
+  method: MatchMethod; // fuzzy: chosen by spelling similarity, worth confirming
+  score: number;
+};
+
+export type AvoidedIngredientIn = { name: string; reason?: string | null };
+export type AvoidedIngredientOut = { name: string; reason: string | null; match: MatchOut | null };
+
+export type ProfileIn = {
+  skin_type: SkinType | null;
+  is_sensitive: boolean;
+  concerns: SkinConcern[];
+  avoided_ingredients: AvoidedIngredientIn[];
+};
+
+export type ProfileOut = {
+  skin_type: SkinType | null;
+  is_sensitive: boolean;
+  concerns: SkinConcern[];
+  avoided_ingredients: AvoidedIngredientOut[];
+  updated_at: string;
+};
+
+// --- analysis (scans and products) ---------------------------------------------------------
+
+export type FlagSeverity = 'warning' | 'caution' | 'info';
+export type InteractionKind = 'avoid_same_day' | 'avoid_same_session' | 'use_with_caution';
+
+export type EntryOut = { position: number; name: string; match: MatchOut | null };
+export type SourceOut = { title: string; url: string };
+
+export type FlagOut = {
+  code: string;
+  severity: FlagSeverity;
+  title: string;
+  message: string;
+  ingredients: string[]; // the entries that triggered it, as written
+  sources: SourceOut[]; // empty for avoided ingredients: the source is the user
+};
+
+export type ProductRefOut = { id: string; name: string };
+
+export type InteractionOut = {
+  kind: InteractionKind;
+  reason: string;
+  source: string; // citation
+  ingredients: string[]; // [the entry in this list, the other ingredient]
+  other_product: ProductRefOut | null; // null: both are in this list
+};
+
+export type AnalysisOut = { ingredients: EntryOut[]; flags: FlagOut[]; interactions: InteractionOut[] };
+
+// --- scans ---------------------------------------------------------------------------------
+
+export type CleanupMethod = 'model' | 'splitter' | 'splitter_fallback';
+
+export type ScanOut = {
+  id: string;
+  input_method: 'photo_ocr' | 'typed';
+  raw_text: string;
+  cleaned_ingredients: string[] | null;
+  cleanup_method: CleanupMethod | null;
+  product_id: string | null;
+  created_at: string;
+};
+
+export type ScanWithAnalysisOut = ScanOut & { analysis: AnalysisOut };
+
+// --- products ------------------------------------------------------------------------------
+
+export type ProductIngredientOut = { position: number; name: string; match: MatchOut | null };
+
+export type ProductIn = {
+  name: string;
+  brand?: string | null;
+  notes?: string | null;
+  ingredients?: string[];
+};
+
+export type ProductUpdate = Partial<ProductIn>;
+
+export type ProductOut = {
+  id: string;
+  name: string;
+  brand: string | null;
+  notes: string | null;
+  ingredients: ProductIngredientOut[];
+  created_at: string;
+  updated_at: string;
+};
+
+// --- routines ------------------------------------------------------------------------------
+
+export type TimeOfDay = 'am' | 'pm' | 'both' | 'either';
+
+// A tagged union, like the backend's: `kind` says which other field is present.
+export type Frequency =
+  | { kind: 'daily' }
+  | { kind: 'every_n_days'; every_n_days: number }
+  | { kind: 'times_per_week'; times_per_week: number }
+  | { kind: 'weekdays'; weekdays: number[] }; // 0 = Monday ... 6 = Sunday
+
+export type ScheduleRuleIn = { time_of_day: TimeOfDay; frequency: Frequency };
+
+export type ScheduleRuleOut = {
+  product_id: string;
+  product_name: string;
+  time_of_day: TimeOfDay;
+  frequency: Frequency;
+};
+
+export type RoutineIn = { name: string; is_active?: boolean };
+
+export type RoutineOut = {
+  id: string;
+  name: string;
+  is_active: boolean;
+  rules: ScheduleRuleOut[];
+  created_at: string;
+  updated_at: string;
+};
+
+// --- never-together marks ------------------------------------------------------------------
+
+export type ConflictOut = {
+  id: string;
+  source: 'ingredient_rule' | 'user';
+  products: ProductRefOut[];
+  kind: InteractionKind;
+  reason: string | null;
+  source_citation: string | null;
+  ingredients: string[] | null;
+  note: string | null;
+  created_at: string;
+};

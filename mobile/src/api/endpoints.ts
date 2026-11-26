@@ -1,0 +1,103 @@
+// One typed function per API endpoint the app uses. Screens call these, never fetch directly.
+
+import { File } from 'expo-file-system';
+
+import { request } from './client';
+import type {
+  AnalysisOut,
+  ConflictOut,
+  ProductIn,
+  ProductOut,
+  ProductUpdate,
+  ProfileIn,
+  ProfileOut,
+  RoutineIn,
+  RoutineOut,
+  ScanOut,
+  ScanWithAnalysisOut,
+  ScheduleRuleIn,
+  ScheduleRuleOut,
+  TokenPair,
+} from './types';
+
+// A scan waits for OCR and the cleanup model: usually 1 to 4 seconds on the M5 (README),
+// longer on the first scan after the model unloads. Allow for a slow network on top.
+const SCAN_TIMEOUT_MS = 60_000;
+
+// --- auth --------------------------------------------------------------------------------------
+
+export const register = (email: string, password: string) =>
+  request<TokenPair>('/auth/register', { method: 'POST', json: { email, password }, auth: false });
+
+export const login = (email: string, password: string) =>
+  request<TokenPair>('/auth/login', { method: 'POST', json: { email, password }, auth: false });
+
+export const logout = (refreshToken: string) =>
+  request<void>('/auth/logout', {
+    method: 'POST',
+    json: { refresh_token: refreshToken },
+    auth: false,
+  });
+
+// --- profile -----------------------------------------------------------------------------------
+
+export const getProfile = () => request<ProfileOut>('/profile');
+export const putProfile = (profile: ProfileIn) =>
+  request<ProfileOut>('/profile', { method: 'PUT', json: profile });
+
+// --- scans ---------------------------------------------------------------------------------
+
+/** Upload a label photo. `uri` is a local file from the camera or photo library. */
+export function scanPhoto(uri: string) {
+  // In Expo SDK 58 the global fetch is expo/fetch. It uploads a File from expo-file-system,
+  // and rejects React Native's older {uri, name, type} form parts (DECISION_LOG.md D-045).
+  // The File takes its name and type from the picker's file, e.g. "<uuid>.jpg".
+  const form = new FormData();
+  form.append('image', new File(uri));
+  return request<ScanWithAnalysisOut>('/scans', {
+    method: 'POST',
+    form,
+    timeoutMs: SCAN_TIMEOUT_MS,
+  });
+}
+
+export const scanText = (text: string) =>
+  request<ScanWithAnalysisOut>('/scans/text', { method: 'POST', json: { text } });
+
+export const listScans = () => request<ScanOut[]>('/scans?limit=20');
+export const getScan = (id: string) => request<ScanWithAnalysisOut>(`/scans/${id}`);
+
+// --- products ------------------------------------------------------------------------------
+
+export const listProducts = () => request<ProductOut[]>('/products');
+export const getProduct = (id: string) => request<ProductOut>(`/products/${id}`);
+export const getProductAnalysis = (id: string) =>
+  request<AnalysisOut>(`/products/${id}/analysis`);
+export const createProduct = (product: ProductIn) =>
+  request<ProductOut>('/products', { method: 'POST', json: product });
+export const updateProduct = (id: string, changes: ProductUpdate) =>
+  request<ProductOut>(`/products/${id}`, { method: 'PATCH', json: changes });
+export const deleteProduct = (id: string) =>
+  request<void>(`/products/${id}`, { method: 'DELETE' });
+
+// --- routines ------------------------------------------------------------------------------
+
+export const listRoutines = () => request<RoutineOut[]>('/routines');
+export const getRoutine = (id: string) => request<RoutineOut>(`/routines/${id}`);
+export const updateRoutine = (id: string, changes: Partial<RoutineIn>) =>
+  request<RoutineOut>(`/routines/${id}`, { method: 'PATCH', json: changes });
+export const createRoutine = (routine: RoutineIn) =>
+  request<RoutineOut>('/routines', { method: 'POST', json: routine });
+export const deleteRoutine = (id: string) =>
+  request<void>(`/routines/${id}`, { method: 'DELETE' });
+export const setScheduleRule = (routineId: string, productId: string, rule: ScheduleRuleIn) =>
+  request<ScheduleRuleOut>(`/routines/${routineId}/products/${productId}`, {
+    method: 'PUT',
+    json: rule,
+  });
+export const removeFromRoutine = (routineId: string, productId: string) =>
+  request<void>(`/routines/${routineId}/products/${productId}`, { method: 'DELETE' });
+
+// --- never-together marks ------------------------------------------------------------------
+
+export const listConflicts = () => request<ConflictOut[]>('/conflicts');
