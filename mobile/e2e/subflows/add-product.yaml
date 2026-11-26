@@ -1,22 +1,29 @@
-# From the Products tab, add a product by hand and stop on its page.
+# Add a product the way the app intends: Scan → Type the list → Save as a product. Stops on the
+# Shelf, where a toast says what the new product clashes with.
 # Takes NAME and INGREDIENTS (a comma-separated list).
 appId: host.exp.Exponent
 ---
-- tapOn: "Add a product"
+- tapOn:
+    id: "tab-scan"
+- tapOn:
+    id: "scan-type"
+- tapOn:
+    id: "scan-text"
+- inputText: ${INGREDIENTS}
+- tapOn:
+    id: "scan-analyse"
+- extendedWaitUntil:
+    visible:
+      id: "results-save"
+    timeout: 15000
+- tapOn:
+    id: "results-save"
 - tapOn:
     id: "product-name"
 - inputText: ${NAME}
 - pressKey: Enter
 - tapOn:
-    id: "product-ingredients"
-- inputText: ${INGREDIENTS}
-- swipe: # scrolling the page puts the keyboard away
-    direction: UP
-- scrollUntilVisible:
-    element:
-      id: "product-save"
-- tapOn:
     id: "product-save"
 - extendedWaitUntil:
-    visible: "Never together"
+    visible: "${NAME} is on your shelf"
     timeout: 15000

@@ -1,13 +1,16 @@
-# Start the app signed out, create a fresh account with a default profile, and stop on the
-# Scan tab. Each flow starts from a new user, so flows don't depend on each other's data.
+# Start the app signed out, create a fresh account, skip the profile questions, and stop on
+# Today. Each flow starts from a new user, so flows don't depend on each other's data.
 appId: host.exp.Exponent
 ---
 - stopApp # so Expo Go loads the latest bundle
 - clearKeychain # signs out: the refresh token lives in the Keychain
 - openLink: ${EXPO_URL}
 - extendedWaitUntil:
-    visible: "Scan a skincare label.*"
+    visible:
+      id: "welcome-create"
     timeout: 60000
+- tapOn:
+    id: "welcome-create"
 - tapOn:
     id: "email"
 - inputRandomEmail
@@ -21,12 +24,11 @@ appId: host.exp.Exponent
 - extendedWaitUntil:
     visible: "About your skin"
     timeout: 15000
-- tapOn: "Normal"
-- scrollUntilVisible:
-    element:
-      id: "profile-submit"
 - tapOn:
-    id: "profile-submit"
+    id: "profile-skip" # past the skin questions
+- tapOn:
+    id: "profile-skip" # past the avoid list: saves an empty profile
 - extendedWaitUntil:
-    visible: "Scan a label"
+    visible:
+      id: "tab-today"
     timeout: 15000

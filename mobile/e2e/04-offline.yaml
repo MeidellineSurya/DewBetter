@@ -10,45 +10,45 @@ appId: host.exp.Exponent
 
 # Signed in from the stored session, even though the API can't renew it.
 - extendedWaitUntil:
-    visible: "Scan a label"
+    visible:
+      id: "tab-shelf"
     timeout: 60000
-
-- tapOn: "Products, tab.*"
+- tapOn:
+    id: "tab-shelf"
 - extendedWaitUntil:
     visible: "Offline: showing what was saved.*"
     timeout: 20000
-- assertVisible: "AHA toner, 2 ingredients, 1 clash"
-- takeScreenshot: 01-products-offline
+- assertVisible: "AHA toner, 2 ingredients.*1 clash" # its card also names its routine now
+- takeScreenshot: 01-shelf-offline
 
-# A product page opened before going offline, with its flags and never-together mark.
-- tapOn: "AHA toner, .*"
+# A product page opened before going offline, with its never-together mark.
+- tapOn: "AHA toner, 2 ingredients.*1 clash"
 - extendedWaitUntil:
     visible: "With Night serum"
     timeout: 10000
 - assertVisible: "Offline: showing what was saved.*"
 - takeScreenshot: 02-product-offline
-- tapOn: "Back"
+- tapOn:
+    id: "product-back"
 
-- tapOn: "Routines, tab.*"
+- tapOn:
+    id: "tab-routines"
 - extendedWaitUntil:
-    visible: "Wind down, Night serum"
+    visible: "Wind down, active, 2 products"
     timeout: 10000
 - takeScreenshot: 03-routines-offline
 
 # A change can't be saved offline, and the app says why.
-- tapOn: "Scan, tab.*"
-- tapOn: "Type the ingredients instead"
+- tapOn:
+    id: "tab-scan"
+- tapOn:
+    id: "scan-type"
 - tapOn:
     id: "scan-text"
 - inputText: "Aqua, Glycerin"
-- swipe:
-    direction: UP
-- scrollUntilVisible:
-    element:
-      id: "scan-analyse"
 - tapOn:
     id: "scan-analyse"
 - extendedWaitUntil:
-    visible: "Can't reach DewBetter. Check your connection."
+    visible: "You’re offline"
     timeout: 20000
 - takeScreenshot: 04-scan-offline

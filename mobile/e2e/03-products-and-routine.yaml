@@ -1,16 +1,17 @@
-# Products and routines: add two products by hand, see the never-together mark between a
-# retinoid and an exfoliating acid, then build a routine with a schedule rule.
+# Products and routines: add two products, see the never-together mark between a retinoid and
+# an exfoliating acid, then build a routine where the week strip shows them alternating.
 appId: host.exp.Exponent
 ---
 - runFlow: subflows/sign-up.yaml
 
 # A new account starts empty, even on a device another account used before: the offline
-# cache is cleared whenever a session starts. Flow 01 saved "Glow toner" for another user.
-- tapOn: "Products, tab.*" # tab buttons read "Products, tab, 2 of 5", as VoiceOver says
+# cache is cleared whenever a session starts. Flow 01 saved "AHA toner" for another user.
+- tapOn:
+    id: "tab-shelf"
 - extendedWaitUntil:
-    visible: "No products yet.*"
+    visible: "Your shelf is empty"
     timeout: 10000
-- assertNotVisible: "Glow toner"
+- takeScreenshot: 01-empty-shelf
 
 # Two products whose ingredients shouldn't be used on the same day (rules.toml).
 - runFlow:
@@ -19,42 +20,62 @@ appId: host.exp.Exponent
       NAME: "Night serum"
       INGREDIENTS: "Aqua, Retinol, Glycerin"
 - assertVisible: "No clashes with your other products."
-- tapOn: "Back"
 - runFlow:
     file: subflows/add-product.yaml
     env:
       NAME: "AHA toner"
       INGREDIENTS: "Aqua, Glycolic Acid"
+- assertVisible: "New clash: not on the same day as Night serum"
+- takeScreenshot: 02-new-clash
+- tapOn: "View"
+- extendedWaitUntil:
+    visible: "With Night serum"
+    timeout: 10000
 - assertVisible: "Not on the same day"
-- assertVisible: "With Night serum"
-- takeScreenshot: 01-never-together
-- tapOn: "Back"
-# A list row reads as one element: "AHA toner, 2 ingredients, 1 clash".
-- assertVisible: "AHA toner, 2 ingredients, 1 clash"
+- takeScreenshot: 03-product
+- tapOn:
+    id: "product-back"
+- assertVisible: "AHA toner, 2 ingredients, 1 clash.*" # ", new": it was just saved
 - assertVisible: "Night serum, 3 ingredients, 1 clash"
-- takeScreenshot: 02-products
+- takeScreenshot: 04-shelf
 
-# A routine with one product, every other evening.
-- tapOn: "Routines, tab.*"
+# A routine with both products every other evening: the week strip shows them alternating.
+- tapOn:
+    id: "tab-routines"
+- tapOn:
+    id: "routine-new"
 - tapOn:
     id: "routine-name"
 - inputText: "Wind down"
-- pressKey: Enter
 - tapOn:
     id: "routine-create"
 - extendedWaitUntil:
     visible: "No products in this routine yet."
     timeout: 10000
-- tapOn: "Add a product"
+- tapOn:
+    id: "routine-add-product"
 - tapOn: "Night serum"
-- tapOn: "Every few days" # every 2 days unless changed
-- takeScreenshot: 03-schedule-rule
+- tapOn:
+    id: "freq-every-n-days"
 - tapOn:
     id: "rule-save"
 - extendedWaitUntil:
-    visible: "Night serum, Evening · Every other day"
+    visible:
+      id: "routine-add-product"
     timeout: 10000
-- takeScreenshot: 04-routine
-- tapOn: "Back"
-- assertVisible: "Wind down, Night serum"
-- takeScreenshot: 05-routines
+- tapOn:
+    id: "routine-add-product"
+- tapOn: "AHA toner"
+- tapOn:
+    id: "freq-every-n-days"
+- takeScreenshot: 05-schedule
+- tapOn:
+    id: "rule-save"
+- extendedWaitUntil:
+    visible: "Fits: both are every other evening, so they can alternate."
+    timeout: 10000
+- takeScreenshot: 06-routine
+- tapOn:
+    id: "top-bar-back"
+- assertVisible: "Wind down, active, 2 products"
+- takeScreenshot: 07-routines

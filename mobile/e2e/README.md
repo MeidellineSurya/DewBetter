@@ -4,12 +4,12 @@
 
 | Flow | What it checks |
 |---|---|
-| `01-onboarding-and-typed-scan.yaml` | Create an account, set up a skin profile, scan a typed list (with a misspelling and a junk line), read the flags, save it as a product |
-| `02-photo-scan.yaml` | Pick a real label photo; upload, OCR, cleanup model and matching; the scan appears under Recent scans |
-| `03-products-and-routine.yaml` | A new account starts empty; two products get a never-together mark; a routine gets an every-other-evening rule |
-| `04-offline.yaml` | With the API stopped: still signed in, cached products, product page and routines shown with an offline notice; a scan fails with a clear message |
+| `01-onboarding-and-typed-scan.yaml` | Welcome → account (live password counter) → skin questions → avoid list with a reason → the scan sheet opens → a typed list (a misspelling, fragrance, an acid, a junk line) → the summary strip and flags, one flag expanded with its source → confirm "Read as GLYCERIN?" with one tap → save to the shelf without the junk line |
+| `02-photo-scan.yaml` | Pick a real label photo; the dew reader, then the results (upload, OCR, cleanup model, matching); the scan appears under Recent scans on Today |
+| `03-products-and-routine.yaml` | A new account starts empty; two products added through Scan → Type → Save; the toast names the new clash; the product page shows it with its source; a routine with both every other evening, where the week strip says they fit |
+| `04-offline.yaml` | With the API stopped: still signed in; the shelf, a product page and routines from the cache, with the offline banner; typing a list says you're offline |
 
-`subflows/` holds the steps the flows share: sign up a fresh user, add a product, dismiss iOS's "Save Password?" sheet.
+`subflows/` holds the steps the flows share: sign up a fresh user (skipping the profile questions), add a product through the scan sheet, dismiss iOS's "Save Password?" sheet.
 
 ## One-time setup
 
@@ -43,5 +43,6 @@ Screenshots of every checked screen, and the screen at any failure, are saved un
 
 - **The app URL.** The flows open `${EXPO_URL}`, by default `exp://127.0.0.1:8081?__expo_disable_fab=1`. The query flag is the one the Expo CLI adds when it opens the simulator. It hides Expo Go's floating tools button, which otherwise covers the top-right corner of the app.
 - **Test accounts.** Each flow registers a new random account in the development database. They're ordinary users and can be deleted.
-- **Selectors.** Elements are found by `testID`, or by the text VoiceOver reads. A list row reads as one element, for example "AHA toner, 2 ingredients, 1 clash"; a tab reads "Products, tab, 2 of 5". When a flow can't find something, `maestro hierarchy` prints what it can see.
-- **The keyboard.** Single-line fields close the keyboard on Return (`pressKey: Enter`). Multiline fields need a swipe; tapping any button also closes it.
+- **Selectors.** Elements are found by `testID`, or by the text VoiceOver reads. Tabs have `tab-today`, `tab-shelf`, `tab-scan`, `tab-routines` and `tab-you`. A card or row that is one button reads as one element: a shelf card reads "AHA toner, 2 ingredients, 1 clash" (plus ", new" just after saving), a flag card "Caution: Exfoliating acid: …", an unrecognised ingredient "Made in France: not recognized". When a flow can't find something, `maestro hierarchy` prints what it can see.
+- **The keyboard.** Single-line fields close the keyboard on Return (`pressKey: Enter`). Tapping any button also closes it.
+- **The first screenshot.** Expo Go fades its own loading overlay out over the app's first screen, so flow 01 waits for animations to end before its welcome screenshot.

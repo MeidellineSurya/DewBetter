@@ -4,7 +4,10 @@
 appId: host.exp.Exponent
 ---
 - runFlow: subflows/sign-up.yaml
-- tapOn: "Choose a photo"
+- tapOn:
+    id: "tab-scan"
+- tapOn:
+    id: "scan-choose-photo"
 
 # The iOS photo picker. Its tiles are labelled "Photo, <date>, <time>", newest first. The regex
 # matches one tile, not the grid around them, whose label lists every photo.
@@ -16,18 +19,27 @@ appId: host.exp.Exponent
     text: "Photo, [^,]+, [^,]+"
     index: 0
 
-# The photo is uploaded and read. On the M5 this takes one to five seconds (Phase 7 benchmark).
+# The dew reader, then the results. On the M5 reading takes one to five seconds (Phase 7).
 - extendedWaitUntil:
-    visible: "Ingredients \\(\\d+\\)"
+    visible:
+      id: "results"
     timeout: 60000
-- assertVisible: "GLYCERIN"
-- takeScreenshot: 02-results-top
-- scroll
-- takeScreenshot: 03-results-more-ingredients
+- takeScreenshot: 02-results
+- tapOn:
+    id: "results-all"
+- scrollUntilVisible:
+    element:
+      text: ".*GLYCERIN.*"
+- takeScreenshot: 03-ingredients
 
-# The scan is listed on the Scan tab, and opens again from there.
-- tapOn: "Back"
+# The scan is listed on Today, and opens again from there.
+- scrollUntilVisible: # the close button scrolls with the label header
+    element:
+      id: "results-close"
+    direction: UP
+- tapOn:
+    id: "results-close"
 - extendedWaitUntil:
     visible: "Recent scans"
     timeout: 10000
-- takeScreenshot: 04-recent-scans
+- takeScreenshot: 04-today
