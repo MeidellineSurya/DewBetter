@@ -2,6 +2,7 @@
 
 import type {
   CleanupMethod,
+  ProfileOut,
   FlagSeverity,
   Frequency,
   InteractionKind,
@@ -25,11 +26,11 @@ export const SKIN_CONCERNS: { value: SkinConcern; label: string }[] = [
   { value: 'redness', label: 'Redness' },
 ];
 
-export const TIMES_OF_DAY: { value: TimeOfDay; label: string }[] = [
-  { value: 'am', label: 'Morning' },
-  { value: 'pm', label: 'Evening' },
-  { value: 'both', label: 'Morning and evening' },
-  { value: 'either', label: 'Either' },
+export const TIMES_OF_DAY: { value: TimeOfDay; label: string; short: string }[] = [
+  { value: 'am', label: 'Morning', short: 'Morning' },
+  { value: 'pm', label: 'Evening', short: 'Evening' },
+  { value: 'both', label: 'Morning and evening', short: 'Both' },
+  { value: 'either', label: 'Either', short: 'Either' },
 ];
 
 export const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']; // 0 = Monday
@@ -54,7 +55,39 @@ export function frequencyLabel(frequency: Frequency): string {
   }
 }
 
+/**
+ * When and how often, as one phrase: "Every other evening", "Every morning", "3 times a week,
+ * evening". Used on routine rows and on Today.
+ */
+export function scheduleLabel(time: TimeOfDay, frequency: Frequency): string {
+  const when = { am: 'morning', pm: 'evening', both: 'morning and evening', either: 'day' }[time];
+  const suffix = time === 'either' ? '' : `, ${when}`;
+  switch (frequency.kind) {
+    case 'daily':
+      return `Every ${when}`;
+    case 'every_n_days':
+      return frequency.every_n_days === 2
+        ? `Every other ${when}`
+        : `Every ${frequency.every_n_days} days${suffix}`;
+    case 'times_per_week':
+    case 'weekdays':
+      return `${frequencyLabel(frequency)}${suffix}`;
+  }
+}
+
 export const SEVERITY_ORDER: FlagSeverity[] = ['warning', 'caution', 'info'];
+
+/** The summary strip's words for a count of flags: "1 to avoid", "2 cautions", "1 good to know". */
+export function flagCountLabel(severity: FlagSeverity, count: number): string {
+  switch (severity) {
+    case 'warning':
+      return `${count} to avoid`;
+    case 'caution':
+      return count === 1 ? '1 caution' : `${count} cautions`;
+    case 'info':
+      return `${count} good to know`;
+  }
+}
 
 export function severityLabel(severity: FlagSeverity): string {
   return { warning: 'Avoid', caution: 'Caution', info: 'Good to know' }[severity];
@@ -77,15 +110,25 @@ export function matchLabel(match: MatchOut | null): { text: string; tone: MatchT
   return { text: match.inci_name, tone: 'ok' };
 }
 
-/** A note on how the ingredient list was read from the photo; null when there's nothing to say. */
-export function cleanupNote(method: CleanupMethod | null): string | null {
+/**
+ * How the ingredient list was read. A fallback reading is a warning to check the list before
+ * saving; the other two are a quiet note under the list.
+ */
+export function readingNote(method: CleanupMethod | null): { warn: boolean; title?: string; text: string } {
   switch (method) {
     case 'model':
-      return 'Read from the photo by the label-reading model.';
+      return {
+        warn: false,
+        text: 'Read from the photo by the label-reading model, then matched to the EU’s CosIng database.',
+      };
     case 'splitter_fallback':
-      return 'Basic reading: the label-reading model was unavailable, so the list may include extra text. Check it before saving.';
+      return {
+        warn: true,
+        title: 'Read without the label-reading model',
+        text: 'It was unavailable, so this list may include extra text from the photo. Please check it before saving.',
+      };
     default:
-      return null;
+      return { warn: false, text: 'Matched to the EU’s CosIng database.' };
   }
 }
 
@@ -97,6 +140,59 @@ export function ageLabel(savedAt: number, now: number = Date.now()): string {
   const hours = Math.floor(minutes / 60);
   if (hours < 24) return `${hours} h ago`;
   return new Date(savedAt).toLocaleDateString();
+}
+
+/**
+ * The profile "lens" every scan is read through: skin type, sensitivity, concerns, then the
+ * avoided ingredients. Shown as pills on You, on Today and at the end of onboarding.
+ */
+export function lensItems(
+  profile: Pick<ProfileOut, 'skin_type' | 'is_sensitive' | 'concerns'> & { avoided_ingredients: { name: string }[] },
+): { label: string; avoid: boolean }[] {
+  const items: { label: string; avoid: boolean }[] = [];
+  const skinType = SKIN_TYPES.find((option) => option.value === profile.skin_type);
+  if (skinType) items.push({ label: skinType.label, avoid: false });
+  if (profile.is_sensitive) items.push({ label: 'Sensitive', avoid: false });
+  for (const concern of SKIN_CONCERNS) {
+    if (profile.concerns.includes(concern.value)) items.push({ label: concern.label, avoid: false });
+  }
+  for (const avoided of profile.avoided_ingredients) items.push({ label: avoided.name, avoid: true });
+  return items;
+}
+
+/** "Dry · Sensitive · Acne": the skin part of the lens, for section labels. */
+export function skinSummary(profile: Pick<ProfileOut, 'skin_type' | 'is_sensitive' | 'concerns'>): string {
+  return lensItems({ ...profile, avoided_ingredients: [] })
+    .map((item) => item.label)
+    .join(' · ');
+}
+
+const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MONTH_NAMES = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+
+/** "Thursday 26 November", for the top of Today. */
+export function dateLine(date: Date): string {
+  return `${DAY_NAMES[date.getDay()]} ${date.getDate()} ${MONTH_NAMES[date.getMonth()]}`;
+}
+
+/** "26 Nov", for a scan in a list. */
+export function shortDate(date: Date): string {
+  return `${date.getDate()} ${MONTH_NAMES[date.getMonth()].slice(0, 3)}`;
+}
+
+export function greeting(date: Date): string {
+  const hour = date.getHours();
+  if (hour < 12) return 'Good morning';
+  if (hour < 18) return 'Good afternoon';
+  return 'Good evening';
+}
+
+/** CosIng's capitals as a person would write them: "CAPRYLIC/CAPRIC TRIGLYCERIDE" → "Caprylic/Capric Triglyceride". */
+export function titleCase(inci: string): string {
+  return inci.toLowerCase().replace(/(^|[\s/(-])([a-z])/g, (_, before: string, letter: string) => before + letter.toUpperCase());
 }
 
 /**

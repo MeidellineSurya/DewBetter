@@ -1,9 +1,16 @@
 import {
   ageLabel,
-  cleanupNote,
+  dateLine,
+  flagCountLabel,
   frequencyLabel,
+  greeting,
+  lensItems,
+  skinSummary,
   matchLabel,
   parseTypedIngredients,
+  readingNote,
+  scheduleLabel,
+  titleCase,
 } from '../src/lib/labels';
 import { keyMatches } from '../src/lib/cacheKeys';
 
@@ -25,9 +32,39 @@ test('match labels say how sure the match is', () => {
   expect(matchLabel(null)).toEqual({ text: 'Not recognized', tone: 'unknown' });
 });
 
-test('a fallback reading is explained; a typed list needs no note', () => {
-  expect(cleanupNote('splitter_fallback')).toMatch(/Basic reading/);
-  expect(cleanupNote('splitter')).toBeNull();
+test('a fallback reading is a warning to check the list', () => {
+  expect(readingNote('splitter_fallback')).toMatchObject({ warn: true, title: 'Read without the label-reading model' });
+  expect(readingNote('model')).toMatchObject({ warn: false });
+  expect(readingNote('model').text).toMatch(/label-reading model, then matched to the EU’s CosIng database/);
+});
+
+test('schedules read as one phrase', () => {
+  expect(scheduleLabel('pm', { kind: 'every_n_days', every_n_days: 2 })).toBe('Every other evening');
+  expect(scheduleLabel('pm', { kind: 'daily' })).toBe('Every evening');
+  expect(scheduleLabel('am', { kind: 'daily' })).toBe('Every morning');
+  expect(scheduleLabel('either', { kind: 'daily' })).toBe('Every day');
+  expect(scheduleLabel('pm', { kind: 'every_n_days', every_n_days: 3 })).toBe('Every 3 days, evening');
+  expect(scheduleLabel('am', { kind: 'times_per_week', times_per_week: 3 })).toBe('3 times a week, morning');
+  expect(scheduleLabel('pm', { kind: 'weekdays', weekdays: [0, 3] })).toBe('Mon, Thu, evening');
+});
+
+test('summary counts', () => {
+  expect(flagCountLabel('warning', 1)).toBe('1 to avoid');
+  expect(flagCountLabel('caution', 1)).toBe('1 caution');
+  expect(flagCountLabel('caution', 2)).toBe('2 cautions');
+  expect(flagCountLabel('info', 1)).toBe('1 good to know');
+});
+
+test('dates and greetings for Today', () => {
+  const evening = new Date(2026, 10, 26, 20, 0);
+  expect(dateLine(evening)).toBe('Thursday 26 November');
+  expect(greeting(evening)).toBe('Good evening');
+  expect(greeting(new Date(2026, 10, 26, 8, 0))).toBe('Good morning');
+});
+
+test('INCI capitals as a person writes them', () => {
+  expect(titleCase('GLYCERIN')).toBe('Glycerin');
+  expect(titleCase('CAPRYLIC/CAPRIC TRIGLYCERIDE')).toBe('Caprylic/Capric Triglyceride');
 });
 
 test('typed ingredients split like the API splits them', () => {
@@ -51,4 +88,20 @@ test('age labels', () => {
   expect(ageLabel(now - 10_000, now)).toBe('just now');
   expect(ageLabel(now - 5 * 60_000, now)).toBe('5 min ago');
   expect(ageLabel(now - 3 * 3_600_000, now)).toBe('3 h ago');
+});
+
+test('the profile lens lists skin answers, then avoided ingredients', () => {
+  const profile = {
+    skin_type: 'dry' as const,
+    is_sensitive: true,
+    concerns: ['acne' as const],
+    avoided_ingredients: [{ name: 'Fragrance' }],
+  };
+  expect(lensItems(profile)).toEqual([
+    { label: 'Dry', avoid: false },
+    { label: 'Sensitive', avoid: false },
+    { label: 'Acne', avoid: false },
+    { label: 'Fragrance', avoid: true },
+  ]);
+  expect(skinSummary(profile)).toBe('Dry · Sensitive · Acne');
 });
