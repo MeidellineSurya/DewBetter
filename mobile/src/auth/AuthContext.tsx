@@ -16,6 +16,9 @@ export type AuthStatus = 'loading' | 'signedOut' | 'signedIn';
 
 type AuthValue = {
   status: AuthStatus;
+  // True when the API ended the session (a refresh token expired or was revoked), so the
+  // sign-in screen can say why instead of looking like a fresh start.
+  sessionEnded: boolean;
   signIn: (email: string, password: string) => Promise<void>;
   register: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
@@ -25,12 +28,14 @@ const AuthContext = createContext<AuthValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<AuthStatus>('loading');
+  const [sessionEnded, setSessionEnded] = useState(false);
 
   // The cache holds one user's data, so it is emptied whenever a session starts or ends. Without
   // that, someone signing in could briefly see the previous account's cached products.
   const startSession = useCallback(async (tokens: TokenPair) => {
     await clearCache();
     await saveTokens(tokens);
+    setSessionEnded(false);
     setStatus('signedIn');
   }, []);
 
@@ -42,6 +47,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     setSessionExpiredHandler(() => {
+      setSessionEnded(true);
       endSession();
     });
     (async () => {
@@ -81,7 +87,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [endSession]);
 
   return (
-    <AuthContext.Provider value={{ status, signIn, register, signOut }}>
+    <AuthContext.Provider value={{ status, sessionEnded, signIn, register, signOut }}>
       {children}
     </AuthContext.Provider>
   );
