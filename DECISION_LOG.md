@@ -613,3 +613,68 @@ Every non-trivial architecture decision, the alternatives rejected, and why. Ent
   - **`EXPO_PUBLIC_USE_RN_FETCH=1`:** it switches the whole app back to React Native's fetch, to keep one old pattern.
   - **Base64 in JSON:** about a third larger, and the API would need a second upload format.
   - **`File.createUploadTask`:** a separate upload API for a single call.
+
+## D-046 — The app's look comes from the design canvas, as tokens in one file
+
+- **Date / phase:** 2026-11-27 · Phase 8 follow-up (design) · **Accepted**
+- **Decision:** the "DewBetter App Design" canvas's handoff board gave colour roles, a type scale, spacing, corner radii, elevation and motion values. They live in `mobile/src/theme.ts`; every component reads them from there.
+  - **Colour:** an ivory ground, fern primary, and one colour pair per meaning: Avoid, Caution, Good to know, a never-together clash, a reading guess, morning, evening. The board checked every text and background pair against WCAG AA.
+  - **Type:** Instrument Serif for headings at 24pt and up, Figtree for text, DM Mono for INCI names and small labels. All three are SIL Open Font License, loaded with `@expo-google-fonts` packages. Each style has a Dynamic Type limit from the board.
+  - **Icons:** the board's own 24-point line icons, drawn with `react-native-svg` (`components/Icon.tsx`). It replaces `@expo/vector-icons`, which is removed.
+  - **No pictures of products:** cards and headers use a "label swatch", the ingredient text in small mono capitals on a warm gradient. DewBetter has no packshots, and label photos aren't kept.
+- **Colour is never the only signal:** each flag level also has an icon and a word, and a selected chip has a check.
+- **Rejected:**
+  - **A component library** (Tamagui, React Native Paper): another system to learn, and its look would fight the board.
+  - **Keeping the system font:** the serif is half the brand.
+  - **Dark mode now:** the board gives the values but plans it for later.
+
+## D-047 — Navigation: Today, Shelf, a raised Scan button, Routines, You
+
+- **Date / phase:** 2026-11-27 · Phase 8 follow-up (design) · **Accepted**
+- **Decision:**
+  - **The tabs:** Today, Shelf, Routines and You. The raised centre button opens the scan sheet (Take a photo, Choose a photo, Type the list) from anywhere. The tab bar is drawn by `navigation/TabBar.tsx`. The Scan "tab" is a placeholder that never shows.
+  - **Today** answers "what now": a scan card, one next step, this morning's or tonight's routines, clashes worth a look, and recent scans.
+  - **Scanning:** a photo goes to a full-screen Reading screen with the dew loader. Typed lists go straight to the results.
+  - **Sheets:** the scan sheet and the source sheet are native form sheets sized to their content. Saving a product, a schedule rule and a new routine use the native page sheet.
+  - **Every screen draws its own top bar.** A swatch header with a back or close button can't be a native header.
+- **Why:** the design's strategy board. Scanning is an action, not a place. Calendar is a setting plus a review step, not a tab. "Shelf" is the community's word, and "Products" sounds like a store.
+- **Two one-shot notes** (`lib/pendingIntent.ts`):
+  - **Onboarding's "Scan my first label":** saving the profile swaps the whole navigator, so the button can't open the sheet itself. Today opens it instead.
+  - **Saving a product:** it closes two screens on the way back to the Shelf. React Navigation 7's `popTo` goes back to the tabs, but the nested Shelf params didn't arrive, so the Shelf reads the note instead.
+- **Rejected:**
+  - **Keeping the five old tabs:** Scan was a tab you sat on, and Calendar a tab for something not built.
+  - **A start-day picker for routines:** the planner picks days (Phase 10). Today lists frequencies without claiming which days.
+
+## D-048 — Results lead with a summary strip, not a score
+
+- **Date / phase:** 2026-11-27 · Phase 8 follow-up (design) · **Accepted**
+- **Decision:** a results screen goes from the summary strip, to the flags for this profile, to clashes with the shelf, to the full ingredient list.
+  - **The strip:** "1 to avoid · 2 cautions · 1 good to know", the clash by product name, and "4 of 6 recognised · 1 to confirm · 1 not recognised".
+  - **Flags** start collapsed to their level and title. Expanding one shows the explanation, the ingredients that triggered it, and its sources.
+  - **The full list** opens on demand.
+- **Reading confidence:**
+  - Each ingredient is recognised, a guess ("Read as GLYCERIN?"), or not recognised.
+  - A guess has its own **Yes** (one tap) and **Change** (type the name). A confirmed guess is saved under its standard name, written as a person would ("Glycerin").
+  - The save sheet lists unrecognised lines with one-tap **Remove**. They stay unless removed, because we can't be sure they aren't real ingredients.
+- **Zero flags** reads "Nothing to flag for your profile", what was checked, and "That's about our rules, not a verdict on the product". It never says "safe".
+- **Sources:** a chip's label (AAD, FDA, EU, Study, PubChem, CosIng) comes from the source link's site (`lib/sources.ts`). The chip opens a source sheet with the full title, the link, and the one "isn't medical advice" line.
+- **All wording comes from the API** (`rules.toml`): flag titles, messages, clash reasons and sources. The app adds none.
+- **Rejected:** a suitability score or rating. It implies a judgement the sources don't make (design brief, D-026).
+
+## D-049 — What the design shows that the app doesn't do yet
+
+- **Date / phase:** 2026-11-27 · Phase 8 follow-up (design) · **Open**
+- **Built:** the canvas's "Launch · v1.0" scope, except for the gaps below.
+- **Needs API work first:**
+  - **The "Why we're saying 'separate days'" note as its own box.** The loader joins a rule's reason and interpretation into one string (`importer.py`), so the app shows them as one paragraph. Fix: store `interpretation` in its own column and return it.
+  - **"Shown because: dry · sensitive · acne"** on each flag. The API doesn't say which profile answer matched.
+  - **The zero-flag ledger's counts** ("4 skin checks · 3 pairing rules"). The app says "Skin checks for your profile" without a number, rather than hard-coding counts that would go stale when `rules.toml` changes.
+  - **Ingredient detail** (CosIng functions, groups, other names). The database has them; the API doesn't return them yet. The canvas plans this for v1.1.
+  - **Reordering a routine's products.** Schedule rules have no order, so rows are numbered in the order they come back.
+- **Later on the canvas, not built:**
+  - the planner, Plan my week and Google Calendar (Phases 9–10; shown as "Coming next")
+  - the clash map
+  - steady shot
+  - the label photo as the card picture (photos aren't kept)
+  - dark mode
+- **Revisit:** before Phase 10. The interpretation column and "shown because" are small API changes worth making together.

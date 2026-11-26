@@ -119,15 +119,21 @@ and run the API with `--host 0.0.0.0`.
 
 ## Mobile app
 
-Expo (React Native, TypeScript), run in Expo Go during development.
+Expo (React Native, TypeScript), run in Expo Go during development. Its look comes from the "DewBetter App Design" canvas: an ivory ground, a fern accent, Instrument Serif headings, Figtree text and DM Mono for ingredient names, with every value in `mobile/src/theme.ts` (`DECISION_LOG.md` D-046).
 
-- **Onboarding:** create an account, then a skin profile: skin type, sensitivity, concerns, and ingredients to avoid.
-- **Scan:** take a photo, choose one from the library, or type the list. Results show the flags for your profile with their sources, any clashes with your products, and each ingredient as matched. Guesses read "Read as GLYCERIN?", and unrecognised lines say so.
-- **Products and routines:** save a scan as a product, see never-together marks between products, and group products into routines with a time of day and frequency.
-- **Offline:** every screen keeps its last copy in SQLite and shows it, with its age, when the API can't be reached. Changes need the API (`DECISION_LOG.md` D-041).
-- **Calendar:** a placeholder until Phases 9 and 10.
+- **Tabs:** Today, Shelf, Routines and You. The raised button in the middle opens the scan sheet from anywhere (D-047).
+- **Onboarding:** create an account (a live counter for the 12-character password), answer three skin questions, list anything you avoid with a reason, and see the "lens" every scan is read through.
+- **Scan:** take a photo, choose one, or type the list. A photo shows a breathing dew drop while it's read (1 to 4 seconds; there is no fake progress bar).
+- **Results:** no score (D-048).
+  - A summary strip comes first: "1 to avoid · 2 cautions", the clash by product name, and how much was recognised.
+  - Then the flags for your profile, each expanding to its explanation, what triggered it, and its sources (AAD, FDA, EU…).
+  - Then clashes with your shelf, and the full list. A misread ingredient ("Read as GLYCERIN?") is confirmed with one tap.
+- **Shelf:** products as cards with clash counts and filters. A new product gets a toast that names what it clashes with.
+- **Routines:** each product has a time of day and a frequency. A week strip shows whether clashing products can alternate.
+- **Today:** this morning's or tonight's routine products, clashes worth a look, and recent scans. Choosing which days is the planner's job (Phase 10).
+- **Offline:** every screen keeps its last copy in SQLite and shows it, with its age, when the API can't be reached. Changes need the API (D-041).
 
-The sign-in refresh token is kept in the iOS Keychain (D-040). Four Maestro flows in `mobile/e2e/` cover onboarding, a real photo scan, products and routines, and offline mode.
+The sign-in refresh token is kept in the iOS Keychain (D-040). What the design shows that isn't built yet, and why, is in D-049. Four Maestro flows in `mobile/e2e/` cover onboarding, a real photo scan, products and routines, and offline mode.
 
 ## API so far
 
