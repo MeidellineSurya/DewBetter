@@ -11,12 +11,13 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
-from app.api.errors import conflict, not_found, violated_constraint
+from app.api.errors import conflict, not_found, unprocessable, violated_constraint
 from app.api.products import get_owned_product
 from app.auth.dependencies import CurrentUser, DbSession
 from app.models import Product, ProductScheduleRule, Routine, User
 from app.schemas.routine import (
     RoutineIn,
+    RoutineOrderIn,
     RoutineOut,
     RoutineUpdate,
     ScheduleRuleIn,
@@ -54,8 +55,15 @@ def _rule_to_out(rule: ProductScheduleRule) -> ScheduleRuleOut:
     )
 
 
+def _in_order(routine: Routine) -> list[ProductScheduleRule]:
+    """The routine's rules in application order."""
+    return sorted(
+        routine.schedule_rules, key=lambda rule: (rule.position, rule.product.name.casefold())
+    )
+
+
 def _to_out(routine: Routine) -> RoutineOut:
-    rules = sorted(routine.schedule_rules, key=lambda rule: rule.product.name.casefold())
+    rules = _in_order(routine)
     return RoutineOut(
         id=routine.id,
         name=routine.name,
@@ -130,7 +138,11 @@ def set_schedule_rule(
     rule = next((r for r in routine.schedule_rules if r.product_id == product.id), None)
     created = rule is None
     if created:
-        rule = ProductScheduleRule(user_id=user.id, routine_id=routine.id, product_id=product.id)
+        # A new product goes last in the routine's order.
+        last = max((r.position for r in routine.schedule_rules), default=-1)
+        rule = ProductScheduleRule(
+            user_id=user.id, routine_id=routine.id, product_id=product.id, position=last + 1
+        )
         db.add(rule)
 
     rule.time_of_day = body.time_of_day.value
@@ -153,3 +165,19 @@ def remove_from_routine(
         raise not_found("Product in this routine")
     db.delete(rule)
     db.commit()
+
+
+@router.put("/{routine_id}/order")
+def set_routine_order(
+    routine_id: uuid.UUID, body: RoutineOrderIn, user: CurrentUser, db: DbSession
+) -> RoutineOut:
+    """Set the order products are applied in. The list must name every product in the routine
+    exactly once; anything else is a 422, so a stale screen can't drop or duplicate one."""
+    routine = _get_owned_routine(db, user, routine_id)
+    rules = {rule.product_id: rule for rule in routine.schedule_rules}
+    if len(body.product_ids) != len(rules) or set(body.product_ids) != set(rules):
+        raise unprocessable("List every product in this routine exactly once")
+    for position, product_id in enumerate(body.product_ids):
+        rules[product_id].position = position
+    db.commit()
+    return _to_out(_get_owned_routine(db, user, routine_id))

@@ -116,6 +116,9 @@ class ProductScheduleRule(TimestampMixin, Base):
     every_n_days: Mapped[int | None]
     times_per_week: Mapped[int | None]
     weekdays: Mapped[list[int] | None] = mapped_column(ARRAY(Integer))
+    # Where the product comes in the routine's application order, 0 first. Rules added later
+    # go last; ties (rows from before this column) fall back to the product's name.
+    position: Mapped[int] = mapped_column(server_default="0")
 
     routine: Mapped[Routine] = relationship(back_populates="schedule_rules")
     # user_id is shared by both composite foreign keys, and only the routine relationship

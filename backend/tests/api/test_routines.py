@@ -235,11 +235,62 @@ def test_remove_a_product_from_a_routine(api: TestClient, alice: dict) -> None:
     assert api.get(f"/products/{product['id']}", headers=alice).status_code == 200
 
 
-def test_rules_are_listed_by_product_name(api: TestClient, alice: dict) -> None:
+def test_rules_are_listed_in_the_order_they_were_added(api: TestClient, alice: dict) -> None:
     routine = create_routine(api, alice)
     for name in ["toner", "Cleanser", "Moisturizer"]:
         set_rule(api, alice, routine, create_product(api, alice, name=name))
 
     rules = api.get(f"/routines/{routine['id']}", headers=alice).json()["rules"]
 
-    assert [r["product_name"] for r in rules] == ["Cleanser", "Moisturizer", "toner"]
+    assert [r["product_name"] for r in rules] == ["toner", "Cleanser", "Moisturizer"]
+
+
+def test_reorder_a_routine(api: TestClient, alice: dict) -> None:
+    routine = create_routine(api, alice)
+    products = [create_product(api, alice, name=n) for n in ["Toner", "Serum", "Cream"]]
+    for product in products:
+        set_rule(api, alice, routine, product)
+    toner, serum, cream = (p["id"] for p in products)
+
+    response = api.put(
+        f"/routines/{routine['id']}/order",
+        json={"product_ids": [cream, toner, serum]},
+        headers=alice,
+    )
+
+    assert response.status_code == 200, response.text
+    assert [r["product_name"] for r in response.json()["rules"]] == ["Cream", "Toner", "Serum"]
+    # Replacing a rule keeps its place; a new product goes last.
+    set_rule(api, alice, routine, products[0], time_of_day="am")
+    set_rule(api, alice, routine, create_product(api, alice, name="Oil"))
+    rules = api.get(f"/routines/{routine['id']}", headers=alice).json()["rules"]
+    assert [r["product_name"] for r in rules] == ["Cream", "Toner", "Serum", "Oil"]
+
+
+@pytest.mark.parametrize("which", ["missing", "duplicate", "stranger"])
+def test_a_reorder_must_name_each_product_once(api: TestClient, alice: dict, which: str) -> None:
+    routine = create_routine(api, alice)
+    products = [create_product(api, alice, name=n) for n in ["Toner", "Serum"]]
+    for product in products:
+        set_rule(api, alice, routine, product)
+    ids = [p["id"] for p in products]
+    stranger = create_product(api, alice, name="Not in it")["id"]
+    body = {
+        "missing": [ids[0]],
+        "duplicate": [ids[0], ids[0]],
+        "stranger": [ids[0], stranger],
+    }[which]
+
+    response = api.put(
+        f"/routines/{routine['id']}/order", json={"product_ids": body}, headers=alice
+    )
+
+    assert response.status_code == 422
+    rules = api.get(f"/routines/{routine['id']}", headers=alice).json()["rules"]
+    assert [r["product_name"] for r in rules] == ["Toner", "Serum"]
+
+
+def test_another_users_routine_cannot_be_reordered(api: TestClient, alice: dict, bob: dict) -> None:
+    routine = create_routine(api, alice)
+    response = api.put(f"/routines/{routine['id']}/order", json={"product_ids": []}, headers=bob)
+    assert response.status_code == 404

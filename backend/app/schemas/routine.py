@@ -94,6 +94,12 @@ class ScheduleRuleIn(StrictInput):
     frequency: Frequency
 
 
+class RoutineOrderIn(StrictInput):
+    """The routine's products in application order: each product in it exactly once."""
+
+    product_ids: list[uuid.UUID]
+
+
 class ScheduleRuleOut(BaseModel):
     product_id: uuid.UUID
     product_name: str

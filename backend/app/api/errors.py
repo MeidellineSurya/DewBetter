@@ -18,3 +18,8 @@ def not_found(what: str) -> HTTPException:
 
 def conflict(detail: str) -> HTTPException:
     return HTTPException(status_code=status.HTTP_409_CONFLICT, detail=detail)
+
+
+def unprocessable(detail: str) -> HTTPException:
+    """A request that is well formed but can't be applied, e.g. a reorder missing a product."""
+    return HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=detail)
