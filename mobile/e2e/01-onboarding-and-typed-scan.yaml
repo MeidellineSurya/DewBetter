@@ -85,6 +85,7 @@ appId: host.exp.Exponent
 - tapOn:
     id: "flag-exfoliant_choose_mild"
 - assertVisible: "The American Academy of Dermatology says people with dry, sensitive or acne-prone skin may prefer a mild chemical exfoliator.*"
+- assertVisible: "Shown because: dry · sensitive · acne" # the profile answers that made it apply
 - takeScreenshot: 07-flag-open
 
 # The ingredient list: confirm the misread one with one tap
@@ -101,6 +102,22 @@ appId: host.exp.Exponent
       text: "Made in France: not recognized" # the row reads as one element
 - takeScreenshot: 08-ingredients
 
+# One ingredient's detail: DewBetter's group first, then CosIng's functions in its own words
+- scrollUntilVisible:
+    element:
+      id: "ingredient-Glycolic Acid"
+    direction: UP
+- tapOn:
+    id: "ingredient-Glycolic Acid"
+- extendedWaitUntil:
+    visible: "Exfoliating acid \\(AHA or BHA\\)"
+    timeout: 10000
+- assertVisible: "BUFFERING"
+- assertVisible: "This scan · ingredient 2 of 6"
+- takeScreenshot: 09-ingredient
+- tapOn:
+    id: "top-bar-back"
+
 # Save to the shelf: name it, and drop the junk line
 - tapOn:
     id: "results-save"
@@ -110,10 +127,10 @@ appId: host.exp.Exponent
 - pressKey: Enter
 - tapOn:
     id: "remove-Made in France"
-- takeScreenshot: 09-save
+- takeScreenshot: 10-save
 - tapOn:
     id: "product-save"
 - extendedWaitUntil:
     visible: "AHA toner is on your shelf"
     timeout: 15000
-- takeScreenshot: 10-shelf
+- takeScreenshot: 11-shelf

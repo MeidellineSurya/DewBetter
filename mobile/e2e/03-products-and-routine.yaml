@@ -32,6 +32,7 @@ appId: host.exp.Exponent
     visible: "With Night serum"
     timeout: 10000
 - assertVisible: "Not on the same day"
+- assertVisible: "Why we’re saying “separate days”" # DewBetter's reading, apart from the AAD's
 - takeScreenshot: 03-product
 - tapOn:
     id: "product-back"
@@ -75,7 +76,19 @@ appId: host.exp.Exponent
     visible: "Fits: both are every other evening, so they can alternate."
     timeout: 10000
 - takeScreenshot: 06-routine
+
+# Application order: Night serum was added first; move AHA toner above it.
+- tapOn:
+    id: "routine-edit-order"
+- tapOn:
+    id: "move-up-AHA toner"
+- extendedWaitUntil:
+    visible: "1\\. AHA toner.*"
+    timeout: 10000
+- tapOn:
+    id: "routine-edit-order" # Done
+- takeScreenshot: 07-reordered
 - tapOn:
     id: "top-bar-back"
 - assertVisible: "Wind down, active, 2 products"
-- takeScreenshot: 07-routines
+- takeScreenshot: 08-routines

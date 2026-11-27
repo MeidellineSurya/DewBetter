@@ -24,6 +24,8 @@ appId: host.exp.Exponent
     visible:
       id: "results"
     timeout: 60000
+- assertVisible: "1 skin check" # an empty profile: only the flag shown to everyone applies
+- assertVisible: "3 pairing rules · your shelf"
 - takeScreenshot: 02-results
 - tapOn:
     id: "results-all"
