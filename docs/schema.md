@@ -35,9 +35,9 @@ erDiagram
 | `routines` | user, any number | Named set of products. Active routines are scheduled together. |
 | `products` | user | Private, editable product. Needn't be a known brand. |
 | `product_ingredients` | product | Ingredient list in label order. Keeps the raw name even when unmatched; a matched line records the method (exact, alias, fuzzy) and score. |
-| `product_schedule_rules` | user | A product's place in a routine: time of day and frequency. |
+| `product_schedule_rules` | user | A product's place in a routine: time of day, frequency, and `position` in the routine's application order. |
 | `ingredients` | shared | 30,382 ingredients from the EU CosIng inventory, plus a few curated rows that cite their source. Holds aliases, CosIng functions, CAS number, and group tags from `rules.toml`. Loaded by `scripts/load_ingredients.py`. |
-| `ingredient_interactions` | shared | Never-together rules between two ingredients, each with a citation. Generated from the group rules in `rules.toml`: 31 pairs. |
+| `ingredient_interactions` | shared | Never-together rules between two ingredients, each with a citation. The source's `reason` and DewBetter's `interpretation` (where the rule goes further than the source) are stored apart. Generated from the group rules in `rules.toml`: 31 pairs. |
 | `product_conflicts` | user | Never-together marks between two products, derived or user-declared. |
 | `scans` | user | Submitted ingredient text, from OCR or typed, with the ingredient list taken from it and how: by the cleanup model, by the splitter, or by the splitter as a fallback. Photos are never stored. |
 | `calendar_sync_log` | user | Append-only record of every Google Calendar write. |

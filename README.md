@@ -126,10 +126,11 @@ Expo (React Native, TypeScript), run in Expo Go during development. Its look com
 - **Scan:** take a photo, choose one, or type the list. A photo shows a breathing dew drop while it's read (1 to 4 seconds; there is no fake progress bar).
 - **Results:** no score (D-048).
   - A summary strip comes first: "1 to avoid · 2 cautions", the clash by product name, and how much was recognised.
-  - Then the flags for your profile, each expanding to its explanation, what triggered it, and its sources (AAD, FDA, EU…).
+  - Then the flags for your profile, each expanding to its explanation, what triggered it, its sources (AAD, FDA, EU…), and which of your answers it was shown because of.
   - Then clashes with your shelf, and the full list. A misread ingredient ("Read as GLYCERIN?") is confirmed with one tap.
-- **Shelf:** products as cards with clash counts and filters. A new product gets a toast that names what it clashes with.
-- **Routines:** each product has a time of day and a frequency. A week strip shows whether clashing products can alternate.
+- **Ingredient detail:** tap a recognised ingredient for its DewBetter group and sources, CosIng's functions in CosIng's own words, where it sits on the label, and the flags and never-together rules it's part of.
+- **Shelf:** products as cards with clash counts and filters. A new product gets a toast that names what it clashes with. Never-together marks show DewBetter's own reading in a separate dashed note.
+- **Routines:** each product has a time of day and a frequency, in an order you can change. A week strip shows whether clashing products can alternate.
 - **Today:** this morning's or tonight's routine products, clashes worth a look, and recent scans. Choosing which days is the planner's job (Phase 10).
 - **Offline:** every screen keeps its last copy in SQLite and shows it, with its age, when the API can't be reached. Changes need the API (D-041).
 
@@ -156,11 +157,13 @@ Interactive docs with request and response schemas are at `/docs` while the API 
 | `GET /products/{id}/analysis` | Personalized flags for the product, and never-together findings within it and against your other products. |
 | `GET`, `POST /routines` | List or add routines. |
 | `GET`, `PATCH`, `DELETE /routines/{id}` | Read, rename or deactivate, or delete one routine. |
-| `PUT`, `DELETE /routines/{id}/products/{product_id}` | Add a product to a routine with its schedule rule, change the rule, or remove it. |
+| `PUT`, `DELETE /routines/{id}/products/{product_id}` | Add a product to a routine with its schedule rule, change the rule, or remove it. A new product goes last. |
+| `PUT /routines/{id}/order` | Set the order products are applied in. Must list every product in the routine once. |
 | `POST /scans` | Upload a label photo, as multipart field `image`. Runs OCR, saves the raw text, and returns it with its analysis: matches, personalized flags, never-together findings. |
 | `POST /scans/text` | The same for a typed or pasted ingredient list. |
 | `GET /scans`, `GET /scans/{id}` | Your recent scans, newest first; or one scan, analysed again against your current profile and products. |
 | `GET`, `POST /conflicts` | Never-together marks between your products: derived from ingredient rules, or declared by you. |
+| `GET /ingredients/{id}` | One ingredient: other names with their sources, CosIng functions, DewBetter groups with sources, and the flags (for your profile) and never-together rules it's part of. |
 | `DELETE /conflicts/{id}` | Remove a mark you declared. Derived marks change with the products' ingredients. |
 
 Every endpoint except health, metrics and the first four auth routes needs `Authorization: Bearer <access_token>`.

@@ -663,7 +663,7 @@ Every non-trivial architecture decision, the alternatives rejected, and why. Ent
 
 ## D-049 — What the design shows that the app doesn't do yet
 
-- **Date / phase:** 2026-11-27 · Phase 8 follow-up (design) · **Open**
+- **Date / phase:** 2026-11-27 · Phase 8 follow-up (design) · **Partly resolved by D-050**
 - **Built:** the canvas's "Launch · v1.0" scope, except for the gaps below.
 - **Needs API work first:**
   - **The "Why we're saying 'separate days'" note as its own box.** The loader joins a rule's reason and interpretation into one string (`importer.py`), so the app shows them as one paragraph. Fix: store `interpretation` in its own column and return it.
@@ -678,3 +678,26 @@ Every non-trivial architecture decision, the alternatives rejected, and why. Ent
   - the label photo as the card picture (photos aren't kept)
   - dark mode
 - **Revisit:** before Phase 10. The interpretation column and "shown because" are small API changes worth making together.
+
+## D-050 — API support for the design: interpretations, "shown because", counts, ingredient detail, order
+
+- **Date / phase:** 2026-11-27 · Phase 8 follow-up (design) · **Accepted**
+- **Decision:** five small API changes close the gaps D-049 listed as needing API work.
+  1. **Interpretation apart from reason.** `ingredient_interactions.interpretation` is a new column. The loader stops joining it onto the reason, and analyses and `/conflicts` return both. The app shows the interpretation in its own dashed note ("Why we're saying 'separate days'"), so DewBetter's reading is never mistaken for the source's words. Rerun `make load-ingredients` after migrating.
+  2. **`shown_because` on every flag.** The answers that matched the flag's audience (skin type, sensitive, concerns), or `everyone`, or `avoid_list`. `Audience.matching()` computes it, and `includes()` is now built on it. The app shows "Shown because: dry · sensitive · acne", which opens the profile editor.
+  3. **`rules_checked` on every analysis.** The number of flag rules whose audience includes this profile, and the number of never-together rules. "Nothing to flag" shows real counts that follow `rules.toml`, not hard-coded numbers.
+  4. **`GET /ingredients/{id}`.** It returns:
+     - other names, each with its source (curated aliases cite theirs; the rest come from CosIng)
+     - CosIng functions, with "NOT REPORTED" sent as none
+     - DewBetter groups with their sources and interpretations
+     - our own entry, for ingredients CosIng lacks
+     - the flags that apply to this person, and the never-together rules seen from this ingredient's side
+
+     It needs sign-in like everything else, because the flags are personal.
+  5. **Routine order.** `product_schedule_rules.position` is a new column. New products go last. `PUT /routines/{id}/order` takes every product once, and anything else is a 422, so a stale screen can't drop one. The app's "Edit order" moves a product up or down. Buttons rather than dragging: they work with VoiceOver and need no gesture library.
+- **Functions in CosIng's own words.** The app shows "Skin conditioning – humectant", not a rewrite like "Holds water in". Rewriting each term would put claims in DewBetter's mouth that no source checked. Revisit with CosIng's official function definitions as the source.
+- **Rejected:**
+  - **Working out "shown because" in the app:** it would copy the audience rules out of `rules.toml`.
+  - **Splitting reason from interpretation in the app by matching the text:** brittle.
+  - **Drag to reorder:** a gesture library, and harder with VoiceOver.
+- **Still open from D-049:** the planner, Plan my week and Google Calendar (Phases 9–10), the clash map, steady shot, label photos as card pictures, and dark mode.
