@@ -41,6 +41,7 @@ def _to_out(row: ProductConflict, a: Product, b: Product) -> ConflictOut:
         products=[ProductRefOut(id=a.id, name=a.name), ProductRefOut(id=b.id, name=b.name)],
         kind=interaction.kind if interaction else USER_DECLARED_KIND,
         reason=interaction.reason if interaction else None,
+        interpretation=interaction.interpretation if interaction else None,
         source_citation=interaction.source if interaction else None,
         ingredients=(
             [interaction.ingredient_a.inci_name, interaction.ingredient_b.inci_name]

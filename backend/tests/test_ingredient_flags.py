@@ -4,8 +4,8 @@ import uuid
 
 from app.ingredients.flags import AvoidedIngredient, Entry, personalized_flags
 from app.ingredients.matcher import Match
-from app.ingredients.rules import ProfileFacts, get_rules
-from app.models.choices import FlagSeverity, MatchMethod, SkinType
+from app.ingredients.rules import ProfileFacts, ShownBecause, get_rules
+from app.models.choices import FlagSeverity, MatchMethod, SkinConcern, SkinType
 
 SENSITIVE = ProfileFacts(is_sensitive=True)
 OILY = ProfileFacts(skin_type=SkinType.OILY)
@@ -90,3 +90,25 @@ def test_a_plain_list_raises_no_flags() -> None:
     plain = [entry(1, "Aqua", "AQUA"), entry(2, "Glycerin", "GLYCERIN")]
 
     assert personalized_flags(plain, SENSITIVE, [], get_rules()) == []
+
+
+def test_each_flag_says_which_profile_answers_it_was_shown_for() -> None:
+    profile = ProfileFacts(
+        is_sensitive=True, skin_type=SkinType.DRY, concerns=frozenset({SkinConcern.ACNE})
+    )
+    avoided = [AvoidedIngredient("Fragrance", TONER[2].match.ingredient_id)]
+    flags = {f.code: f for f in personalized_flags(TONER, profile, avoided, get_rules())}
+
+    assert flags["avoided_ingredient"].shown_because == ShownBecause(avoid_list=True)
+    assert flags["sun_sensitivity"].shown_because == ShownBecause(everyone=True)
+    # This flag's audience is sensitive, dry or acne-prone skin: all three matched.
+    assert flags["exfoliant_choose_mild"].shown_because == ShownBecause(
+        sensitive=True, skin_type=SkinType.DRY, concerns=(SkinConcern.ACNE,)
+    )
+    assert flags["fragrance_sensitive_skin"].shown_because == ShownBecause(sensitive=True)
+
+
+def test_shown_because_names_only_the_answers_that_matched() -> None:
+    flags = personalized_flags(TONER, ProfileFacts(skin_type=SkinType.DRY), [], get_rules())
+    exfoliant = next(f for f in flags if f.code == "exfoliant_choose_mild")
+    assert exfoliant.shown_because == ShownBecause(skin_type=SkinType.DRY)

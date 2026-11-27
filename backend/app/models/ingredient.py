@@ -81,8 +81,12 @@ class IngredientInteraction(TimestampMixin, Base):
         ForeignKey("ingredients.id", ondelete="CASCADE"), index=True
     )
     kind: Mapped[str] = mapped_column(String(30))
-    # Plain-language explanation shown to the user.
+    # Plain-language explanation shown to the user, in the source's own terms.
     reason: Mapped[str] = mapped_column(Text)
+    # Where DewBetter's rule goes further than its source says, how and why, e.g. "The AAD
+    # doesn't give a schedule. Keeping the two on separate days is DewBetter's conservative
+    # reading of its warning." Shown apart from the reason, so the two are never confused.
+    interpretation: Mapped[str | None] = mapped_column(Text)
     # Citation for the rule. Required, so no rule can exist without a real source.
     source: Mapped[str] = mapped_column(Text)
 

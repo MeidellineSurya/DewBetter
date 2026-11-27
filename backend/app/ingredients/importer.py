@@ -312,7 +312,6 @@ def _write_interactions(
 
     wanted: dict[tuple, dict] = {}
     for rule in rules.interactions:
-        reason = " ".join(filter(None, [rule.reason, rule.interpretation]))
         for first, second in cartesian(
             sorted(members[rule.groups[0]]), sorted(members[rule.groups[1]])
         ):
@@ -325,7 +324,8 @@ def _write_interactions(
                 "ingredient_a_id": pair[0],
                 "ingredient_b_id": pair[1],
                 "kind": rule.kind,
-                "reason": reason,
+                "reason": rule.reason,
+                "interpretation": rule.interpretation,
                 "source": rules.citation(rule.sources),
             }
 
@@ -336,6 +336,7 @@ def _write_interactions(
             set_={
                 "kind": statement.excluded.kind,
                 "reason": statement.excluded.reason,
+                "interpretation": statement.excluded.interpretation,
                 "source": statement.excluded.source,
                 "updated_at": func.now(),
             },

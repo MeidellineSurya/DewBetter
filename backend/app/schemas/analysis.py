@@ -7,7 +7,7 @@ from pydantic import BaseModel
 from app.ingredients.analysis import Analysis
 from app.ingredients.matcher import Match
 from app.models import AvoidedIngredient, ProductIngredient
-from app.models.choices import FlagSeverity, InteractionKind, MatchMethod
+from app.models.choices import FlagSeverity, InteractionKind, MatchMethod, SkinConcern, SkinType
 
 
 class MatchOut(BaseModel):
@@ -54,6 +54,16 @@ class SourceOut(BaseModel):
     url: str
 
 
+class ShownBecauseOut(BaseModel):
+    """The profile answers that made a flag apply, e.g. dry skin, sensitive, acne."""
+
+    everyone: bool  # the flag applies to everyone
+    avoid_list: bool  # the person listed the ingredient to avoid
+    sensitive: bool
+    skin_type: SkinType | None
+    concerns: list[SkinConcern]
+
+
 class FlagOut(BaseModel):
     code: str  # e.g. "avoided_ingredient", "fragrance_sensitive_skin"
     severity: FlagSeverity
@@ -61,6 +71,7 @@ class FlagOut(BaseModel):
     message: str
     ingredients: list[str]  # the entries that triggered it, as written
     sources: list[SourceOut]  # empty for avoided ingredients: the source is the user
+    shown_because: ShownBecauseOut
 
 
 class ProductRefOut(BaseModel):
@@ -70,7 +81,9 @@ class ProductRefOut(BaseModel):
 
 class InteractionOut(BaseModel):
     kind: InteractionKind
-    reason: str
+    reason: str  # in the source's own terms
+    # Where DewBetter's rule goes further than its source, and how. Null when it doesn't.
+    interpretation: str | None
     source: str  # citation
     # [the entry in this list, the other ingredient], as written on their labels.
     ingredients: list[str]
@@ -78,10 +91,16 @@ class InteractionOut(BaseModel):
     other_product: ProductRefOut | None
 
 
+class RulesCheckedOut(BaseModel):
+    skin_checks: int  # flag rules that apply to this profile
+    pairing_rules: int  # never-together rules
+
+
 class AnalysisOut(BaseModel):
     ingredients: list[EntryOut]
     flags: list[FlagOut]
     interactions: list[InteractionOut]
+    rules_checked: RulesCheckedOut
 
     @classmethod
     def of(cls, analysis: Analysis) -> "AnalysisOut":
@@ -98,6 +117,13 @@ class AnalysisOut(BaseModel):
                     message=f.message,
                     ingredients=list(f.ingredients),
                     sources=[SourceOut(title=s.title, url=s.url) for s in f.sources],
+                    shown_because=ShownBecauseOut(
+                        everyone=f.shown_because.everyone,
+                        avoid_list=f.shown_because.avoid_list,
+                        sensitive=f.shown_because.sensitive,
+                        skin_type=f.shown_because.skin_type,
+                        concerns=list(f.shown_because.concerns),
+                    ),
                 )
                 for f in analysis.flags
             ],
@@ -105,6 +131,7 @@ class AnalysisOut(BaseModel):
                 InteractionOut(
                     kind=i.kind,
                     reason=i.reason,
+                    interpretation=i.interpretation,
                     source=i.source,
                     ingredients=list(i.ingredients),
                     other_product=(
@@ -115,4 +142,8 @@ class AnalysisOut(BaseModel):
                 )
                 for i in analysis.interactions
             ],
+            rules_checked=RulesCheckedOut(
+                skin_checks=analysis.rules_checked.skin_checks,
+                pairing_rules=analysis.rules_checked.pairing_rules,
+            ),
         )

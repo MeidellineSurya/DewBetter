@@ -14,7 +14,7 @@ from dataclasses import dataclass
 
 from app.ingredients.matcher import Match
 from app.ingredients.names import normalize_name
-from app.ingredients.rules import ProfileFacts, Rules
+from app.ingredients.rules import ProfileFacts, Rules, ShownBecause
 from app.models.choices import FlagSeverity
 
 AVOIDED_CODE = "avoided_ingredient"
@@ -53,6 +53,7 @@ class Flag:
     # The entries that triggered it, as written on the label, in label order.
     ingredients: tuple[str, ...]
     sources: tuple[SourceRef, ...]
+    shown_because: ShownBecause
 
 
 def _contains_avoided(entry: Entry, avoided: AvoidedIngredient) -> bool:
@@ -82,11 +83,13 @@ def personalized_flags(
                     message=item.reason or "You listed this ingredient as one to avoid.",
                     ingredients=hits,
                     sources=(),
+                    shown_because=ShownBecause(avoid_list=True),
                 )
             )
 
     for rule in rules.flags:
-        if not rule.audience.includes(profile):
+        because = rule.audience.matching(profile)
+        if because is None:
             continue
         groups = set(rule.groups)
         hits = tuple(entry.name for entry in entries if entry.tags & groups)
@@ -102,6 +105,7 @@ def personalized_flags(
                         SourceRef(rules.sources[s].title, rules.sources[s].url)
                         for s in rule.sources
                     ),
+                    shown_because=because,
                 )
             )
 

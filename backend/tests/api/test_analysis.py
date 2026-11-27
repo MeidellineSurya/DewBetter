@@ -194,3 +194,47 @@ def test_another_users_product_analysis_is_404(api: TestClient, alice: dict, bob
     bobs = api.post("/products", json={"name": "Bob's"}, headers=bob).json()
 
     assert api.get(f"/products/{bobs['id']}/analysis", headers=alice).status_code == 404
+
+
+# --- why each flag is shown, and what was checked ---------------------------------------------
+
+
+def test_each_flag_says_why_it_is_shown(api: TestClient, alice: dict) -> None:
+    set_profile(
+        api,
+        alice,
+        skin_type="dry",
+        is_sensitive=True,
+        concerns=["acne"],
+        avoided_ingredients=[{"name": "Fragrance", "reason": "Makes my skin itch"}],
+    )
+    flags = {f["code"]: f for f in typed_scan(api, alice, TONER)["analysis"]["flags"]}
+
+    assert flags["avoided_ingredient"]["shown_because"]["avoid_list"] is True
+    assert flags["sun_sensitivity"]["shown_because"]["everyone"] is True
+    assert flags["exfoliant_choose_mild"]["shown_because"] == {
+        "everyone": False,
+        "avoid_list": False,
+        "sensitive": True,
+        "skin_type": "dry",
+        "concerns": ["acne"],
+    }
+
+
+def test_an_analysis_says_how_many_checks_applied(api: TestClient, alice: dict) -> None:
+    # No profile yet: only the flag shown to everyone applies. Every pairing rule always does.
+    before = typed_scan(api, alice, "Aqua, Glycerin")["analysis"]["rules_checked"]
+    set_profile(api, alice, skin_type="dry", is_sensitive=True, concerns=["acne"])
+    after = typed_scan(api, alice, "Aqua, Glycerin")["analysis"]["rules_checked"]
+
+    assert before == {"skin_checks": 1, "pairing_rules": 3}
+    assert after == {"skin_checks": 4, "pairing_rules": 3}
+
+
+def test_a_clash_keeps_dewbetters_reading_apart_from_the_source(
+    api: TestClient, alice: dict
+) -> None:
+    [finding] = typed_scan(api, alice, "Retinol, Glycolic Acid")["analysis"]["interactions"]
+
+    assert finding["reason"].startswith("Retinoids can make skin more sensitive or peel")
+    assert finding["interpretation"].startswith("The AAD doesn't give a schedule.")

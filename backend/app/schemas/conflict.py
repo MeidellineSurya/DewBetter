@@ -31,6 +31,9 @@ class ConflictOut(BaseModel):
     # For ingredient_rule marks: the rule's reason and citation, and which ingredients clash
     # (INCI names). Null for user-declared marks.
     reason: str | None
+    # Where DewBetter's rule goes further than its source. Null when it doesn't, and for
+    # user-declared marks.
+    interpretation: str | None
     source_citation: str | None
     ingredients: list[str] | None
     note: str | None

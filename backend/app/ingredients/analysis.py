@@ -38,6 +38,8 @@ class ProductRef:
 class InteractionFinding:
     kind: InteractionKind
     reason: str
+    # Where DewBetter's rule goes further than its source, said separately (rules.toml).
+    interpretation: str | None
     source: str
     # (the entry in this list, the other ingredient) as written on their labels.
     ingredients: tuple[str, str]
@@ -46,10 +48,19 @@ class InteractionFinding:
 
 
 @dataclass(frozen=True)
+class RulesChecked:
+    """What a list was checked against, so "nothing to flag" can say how much was checked."""
+
+    skin_checks: int  # flag rules whose audience includes this profile
+    pairing_rules: int  # never-together rules, checked against this list and the shelf
+
+
+@dataclass(frozen=True)
 class Analysis:
     entries: list[Entry]
     flags: list[Flag]
     interactions: list[InteractionFinding]
+    rules_checked: RulesChecked
 
 
 # --- matching ------------------------------------------------------------------------------
@@ -85,7 +96,7 @@ def record_matches(db: Session, rows: list[ProductIngredient] | list[AvoidedRow]
 # --- the user's side -------------------------------------------------------------------------
 
 
-def _profile(db: Session, user: User) -> tuple[ProfileFacts | None, list[AvoidedIngredient]]:
+def load_profile(db: Session, user: User) -> tuple[ProfileFacts | None, list[AvoidedIngredient]]:
     profile = db.scalar(
         select(SkinProfile)
         .where(SkinProfile.user_id == user.id)
@@ -123,6 +134,7 @@ def _interaction_findings(
         return InteractionFinding(
             kind=InteractionKind(interaction.kind),
             reason=interaction.reason,
+            interpretation=interaction.interpretation,
             source=interaction.source,
             ingredients=(name_here, name_there),
             other_product=other,
@@ -171,11 +183,16 @@ def analyze(
     """Analyse an ingredient list for this user. exclude_product_id leaves that saved
     product out of the comparison, so a product isn't compared with itself."""
     entries = match_entries(db, names)
-    profile, avoided = _profile(db, user)
+    profile, avoided = load_profile(db, user)
+    rules = get_rules()
     return Analysis(
         entries=entries,
-        flags=personalized_flags(entries, profile, avoided, get_rules()),
+        flags=personalized_flags(entries, profile, avoided, rules),
         interactions=_interaction_findings(db, user, entries, exclude_product_id),
+        rules_checked=RulesChecked(
+            skin_checks=sum(1 for rule in rules.flags if rule.audience.includes(profile)),
+            pairing_rules=len(rules.interactions),
+        ),
     )
 
 

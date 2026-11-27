@@ -117,6 +117,9 @@ def test_a_derived_mark_explains_itself(api: TestClient, alice: dict) -> None:
     assert mark["source"] == "ingredient_rule"
     assert {p["id"] for p in mark["products"]} == {serum, toner}
     assert "American Academy of Dermatology" in mark["reason"]
+    # DewBetter's reading comes separately, so the app can show it as its own note.
+    assert "conservative reading" not in mark["reason"]
+    assert "conservative reading" in mark["interpretation"]
     assert "aad.org" in mark["source_citation"]
     assert mark["note"] is None
 

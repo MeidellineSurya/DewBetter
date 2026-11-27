@@ -110,7 +110,9 @@ def test_an_interaction_row_explains_itself_and_cites_its_source(
     )
 
     assert "American Academy of Dermatology" in row.reason
-    assert "conservative reading" in row.reason  # the interpretation is part of the reason
+    # DewBetter's own reading is kept apart from what the source says.
+    assert "conservative reading" not in row.reason
+    assert "conservative reading" in row.interpretation
     assert "aad.org" in row.source
 
 

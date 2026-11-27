@@ -75,6 +75,19 @@ class ProfileFacts:
 
 
 @dataclass(frozen=True)
+class ShownBecause:
+    """Why a flag applies to this person: the profile answers that matched its audience, so
+    the app can say "Shown because: dry · sensitive · acne". `everyone` means it applies to all;
+    `avoid_list` means the person listed the ingredient themselves."""
+
+    everyone: bool = False
+    avoid_list: bool = False
+    sensitive: bool = False
+    skin_type: SkinType | None = None
+    concerns: tuple[SkinConcern, ...] = ()
+
+
+@dataclass(frozen=True)
 class Audience:
     """Who a flag is shown to. Matches if any condition holds."""
 
@@ -83,16 +96,23 @@ class Audience:
     skin_types: frozenset[SkinType] = frozenset()
     concerns: frozenset[SkinConcern] = frozenset()
 
-    def includes(self, profile: ProfileFacts | None) -> bool:
+    def matching(self, profile: ProfileFacts | None) -> ShownBecause | None:
+        """Which of this audience's conditions the profile meets; None if none do."""
         if self.everyone:
-            return True
+            return ShownBecause(everyone=True)
         if profile is None:
-            return False
-        return (
-            (self.sensitive and profile.is_sensitive)
-            or profile.skin_type in self.skin_types
-            or bool(self.concerns & profile.concerns)
+            return None
+        because = ShownBecause(
+            sensitive=self.sensitive and profile.is_sensitive,
+            skin_type=profile.skin_type if profile.skin_type in self.skin_types else None,
+            # Sorted, so the words come out the same every time.
+            concerns=tuple(sorted(self.concerns & profile.concerns)),
         )
+        matched = because.sensitive or because.skin_type is not None or bool(because.concerns)
+        return because if matched else None
+
+    def includes(self, profile: ProfileFacts | None) -> bool:
+        return self.matching(profile) is not None
 
 
 @dataclass(frozen=True)
