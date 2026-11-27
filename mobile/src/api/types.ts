@@ -51,6 +51,15 @@ export type InteractionKind = 'avoid_same_day' | 'avoid_same_session' | 'use_wit
 export type EntryOut = { position: number; name: string; match: MatchOut | null };
 export type SourceOut = { title: string; url: string };
 
+/** The profile answers that made a flag apply ("Shown because: dry · sensitive · acne"). */
+export type ShownBecauseOut = {
+  everyone: boolean; // the flag applies to everyone
+  avoid_list: boolean; // the person listed the ingredient to avoid
+  sensitive: boolean;
+  skin_type: SkinType | null;
+  concerns: SkinConcern[];
+};
+
 export type FlagOut = {
   code: string;
   severity: FlagSeverity;
@@ -58,19 +67,29 @@ export type FlagOut = {
   message: string;
   ingredients: string[]; // the entries that triggered it, as written
   sources: SourceOut[]; // empty for avoided ingredients: the source is the user
+  shown_because: ShownBecauseOut;
 };
 
 export type ProductRefOut = { id: string; name: string };
 
 export type InteractionOut = {
   kind: InteractionKind;
-  reason: string;
+  reason: string; // in the source's own terms
+  interpretation: string | null; // where DewBetter's rule goes further than its source
   source: string; // citation
   ingredients: string[]; // [the entry in this list, the other ingredient]
   other_product: ProductRefOut | null; // null: both are in this list
 };
 
-export type AnalysisOut = { ingredients: EntryOut[]; flags: FlagOut[]; interactions: InteractionOut[] };
+/** What a list was checked against, for "Nothing to flag". */
+export type RulesCheckedOut = { skin_checks: number; pairing_rules: number };
+
+export type AnalysisOut = {
+  ingredients: EntryOut[];
+  flags: FlagOut[];
+  interactions: InteractionOut[];
+  rules_checked: RulesCheckedOut;
+};
 
 // --- scans ---------------------------------------------------------------------------------
 
@@ -150,8 +169,35 @@ export type ConflictOut = {
   products: ProductRefOut[];
   kind: InteractionKind;
   reason: string | null;
+  interpretation: string | null;
   source_citation: string | null;
   ingredients: string[] | null;
   note: string | null;
   created_at: string;
+};
+
+// --- one ingredient ----------------------------------------------------------------------------
+
+export type IngredientOut = {
+  id: string;
+  inci_name: string;
+  in_cosing: boolean; // false: added by DewBetter, see added_by_dewbetter
+  other_names: { name: string; source: SourceOut }[];
+  functions: string[]; // CosIng's terms, e.g. "BUFFERING": its role in the formula
+  added_by_dewbetter: { description: string; sources: SourceOut[] } | null;
+  groups: { key: string; label: string; interpretation: string | null; sources: SourceOut[] }[];
+  flags_for_you: {
+    code: string;
+    severity: FlagSeverity;
+    title: string;
+    sources: SourceOut[];
+    shown_because: ShownBecauseOut;
+  }[];
+  pairing_rules: {
+    kind: InteractionKind;
+    with_group: string;
+    reason: string;
+    interpretation: string | null;
+    sources: SourceOut[];
+  }[];
 };

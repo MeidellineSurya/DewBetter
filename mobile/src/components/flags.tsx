@@ -7,10 +7,10 @@ import { useState } from 'react';
 import { LayoutAnimation, Pressable, StyleSheet, View } from 'react-native';
 
 import type { FlagOut, FlagSeverity, InteractionKind } from '../api/types';
-import { interactionLabel, severityLabel } from '../lib/labels';
+import { interactionLabel, severityLabel, shownBecauseLabel } from '../lib/labels';
 import { parseCitation, shortTitle, type Source, sourceChipLabel } from '../lib/sources';
 import type { RootStackParamList } from '../navigation/types';
-import { colors, radius, space } from '../theme';
+import { colors, fonts, radius, space } from '../theme';
 import Icon, { type IconName } from './Icon';
 import { Muted, Pill, type Tone, toneColors, Txt } from './ui';
 
@@ -75,7 +75,17 @@ function toggle(setOpen: (open: boolean) => void, open: boolean) {
  * A personalized flag. Collapsed to its level and title so several fit on screen; expanding it
  * shows the explanation, what triggered it, and its sources. One button for screen readers.
  */
-export function FlagCard({ flag, initiallyOpen = false }: { flag: FlagOut; initiallyOpen?: boolean }) {
+export function FlagCard({
+  flag,
+  initiallyOpen = false,
+  onIngredient,
+}: {
+  flag: FlagOut;
+  initiallyOpen?: boolean;
+  // Opens an ingredient's detail from "Found on the label", when it was recognised.
+  onIngredient?: (name: string) => (() => void) | undefined;
+}) {
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [open, setOpen] = useState(initiallyOpen);
   const level = LEVELS[flag.severity];
   const palette = toneColors[level.tone];
@@ -106,12 +116,38 @@ export function FlagCard({ flag, initiallyOpen = false }: { flag: FlagOut; initi
           {flag.ingredients.length ? (
             <View style={styles.found}>
               <Muted>Found on the label:</Muted>
-              {flag.ingredients.map((name) => (
-                <Pill key={name} tone="neutral">
-                  {name}
-                </Pill>
-              ))}
+              {flag.ingredients.map((name) => {
+                const openDetail = onIngredient?.(name);
+                return (
+                  <Pill
+                    key={name}
+                    tone="neutral"
+                    onPress={openDetail}
+                    accessibilityLabel={openDetail ? `${name}: open its details` : name}
+                  >
+                    {openDetail ? `${name} ›` : name}
+                  </Pill>
+                );
+              })}
             </View>
+          ) : null}
+          {!flag.shown_because.avoid_list ? (
+            flag.shown_because.everyone ? (
+              <Muted>Shown to everyone with this on the label.</Muted>
+            ) : (
+              // Lands on the profile, where the answers behind it can change.
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => navigation.navigate('EditProfile')}
+                style={({ pressed }) => [styles.because, pressed && styles.pressed]}
+              >
+                <Icon name="me" size={15} color={colors.primary} />
+                <Txt variant="footnote" color={colors.primary} style={styles.becauseText}>
+                  {`Shown because: ${shownBecauseLabel(flag.shown_because)}`}
+                </Txt>
+                <Icon name="chevron" size={15} color={colors.primary} />
+              </Pressable>
+            )
           ) : null}
           {flag.sources.length ? (
             <View style={styles.sources}>
@@ -133,11 +169,31 @@ export function FlagCard({ flag, initiallyOpen = false }: { flag: FlagOut; initi
   );
 }
 
+/**
+ * Where DewBetter's rule goes further than its source, in a dashed box of its own so it's never
+ * mistaken for what the source says.
+ */
+export function InterpretationNote({ kind, text }: { kind: InteractionKind; text: string }) {
+  return (
+    <View style={styles.note}>
+      {kind === 'avoid_same_day' ? (
+        <Txt variant="label" color={colors.primary}>
+          Why we’re saying “separate days”
+        </Txt>
+      ) : null}
+      <Txt variant="footnote" color={colors.textOnTint}>
+        {text}
+      </Txt>
+    </View>
+  );
+}
+
 type ClashCardProps = {
   kind: InteractionKind;
   otherProduct: string | null; // null: both ingredients are in this same list
   ingredients: string[];
   reason: string | null;
+  interpretation: string | null;
   citation: string | null;
   initiallyOpen?: boolean;
 };
@@ -146,7 +202,15 @@ type ClashCardProps = {
  * A never-together finding: which product, which two ingredients, why, and the source. Ink on
  * blush, calm rather than alarming: it changes how you use a product, not whether it's bad.
  */
-export function ClashCard({ kind, otherProduct, ingredients, reason, citation, initiallyOpen = false }: ClashCardProps) {
+export function ClashCard({
+  kind,
+  otherProduct,
+  ingredients,
+  reason,
+  interpretation,
+  citation,
+  initiallyOpen = false,
+}: ClashCardProps) {
   const [open, setOpen] = useState(initiallyOpen);
   const source = parseCitation(citation);
   const what = interactionLabel(kind);
@@ -182,6 +246,7 @@ export function ClashCard({ kind, otherProduct, ingredients, reason, citation, i
           ) : (
             <Muted>You marked these yourself.</Muted>
           )}
+          {interpretation ? <InterpretationNote kind={kind} text={interpretation} /> : null}
           {source ? <SourceLine source={source} /> : null}
         </View>
       ) : null}
@@ -198,6 +263,7 @@ export function ProductClashCard({
   otherProduct,
   ingredients,
   reason,
+  interpretation,
   citation,
 }: Omit<ClashCardProps, 'initiallyOpen'> & { otherProduct: string }) {
   const source = parseCitation(citation);
@@ -222,6 +288,7 @@ export function ProductClashCard({
       ) : (
         <Muted>You marked these yourself.</Muted>
       )}
+      {interpretation ? <InterpretationNote kind={kind} text={interpretation} /> : null}
     </View>
   );
 }
@@ -258,6 +325,18 @@ const styles = StyleSheet.create({
   sourceChipOnTint: { backgroundColor: colors.surface },
   sourceChipText: { fontSize: 11.5 },
   pressed: { opacity: 0.7 },
+  because: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 32, alignSelf: 'flex-start' },
+  becauseText: { fontFamily: fonts.semibold },
+  note: {
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderColor: '#CFC6B8',
+    borderRadius: 14,
+    paddingVertical: 10,
+    paddingHorizontal: space.sm,
+    gap: 4,
+    backgroundColor: 'rgba(255,255,255,0.6)',
+  },
   productClash: { padding: space.card, gap: space.xs },
   productClashTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   productClashReason: { fontSize: 13.5, lineHeight: 20 },

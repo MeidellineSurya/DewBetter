@@ -6,7 +6,7 @@ import { type ComponentRef, useRef, useState } from 'react';
 import { type ScrollView, StyleSheet, View } from 'react-native';
 
 import * as api from '../api/endpoints';
-import type { FlagSeverity, InteractionOut } from '../api/types';
+import type { EntryOut, FlagSeverity, InteractionOut, RulesCheckedOut } from '../api/types';
 import { ClashCard, FlagCard, levelOf } from '../components/flags';
 import Icon from '../components/Icon';
 import IngredientRow from '../components/IngredientRow';
@@ -113,7 +113,7 @@ function Summary({
 }
 
 /** Zero flags: reassuring but bounded. It never says "safe". */
-function NothingToFlag({ stats }: { stats: ReturnType<typeof readingStats> }) {
+function NothingToFlag({ stats, checked }: { stats: ReturnType<typeof readingStats>; checked: RulesCheckedOut }) {
   return (
     <Card style={[styles.summary, styles.nothing]}>
       <View style={styles.orb}>
@@ -130,10 +130,10 @@ function NothingToFlag({ stats }: { stats: ReturnType<typeof readingStats> }) {
           Your avoid list
         </Pill>
         <Pill tone="ok" icon="check">
-          Skin checks for your profile
+          {checked.skin_checks === 1 ? '1 skin check' : `${checked.skin_checks} skin checks`}
         </Pill>
         <Pill tone="ok" icon="check">
-          Pairing rules · your shelf
+          {`${checked.pairing_rules} pairing rules · your shelf`}
         </Pill>
       </View>
       <Muted>
@@ -188,6 +188,21 @@ export default function ResultsScreen({ route, navigation }: RootStackScreenProp
   const skin = profile.data ? skinSummary(profile.data) : '';
   const otherProducts = (products.data ?? []).map((product) => product.name);
 
+  // A recognised ingredient (or a guess the person confirmed) opens its detail.
+  function openerFor(entry: EntryOut | undefined) {
+    const state = entry ? entryState(entry, decisions) : 'none';
+    if (!entry?.match || (state !== 'ok' && state !== 'confirmed')) return undefined;
+    const match = entry.match;
+    return () =>
+      navigation.navigate('Ingredient', {
+        ingredientId: match.ingredient_id,
+        name: entry.name,
+        position: entry.position,
+        total: entries.length,
+        context: 'This scan',
+      });
+  }
+
   function showIngredients() {
     setShowList(true);
     // Wait for the list to lay out, then bring it into view.
@@ -236,7 +251,7 @@ export default function ResultsScreen({ route, navigation }: RootStackScreenProp
           onShowList={showIngredients}
         />
       ) : (
-        <NothingToFlag stats={stats} />
+        <NothingToFlag stats={stats} checked={analysis.rules_checked} />
       )}
 
       {entries.length === 0 ? (
@@ -254,7 +269,11 @@ export default function ResultsScreen({ route, navigation }: RootStackScreenProp
         <>
           <SectionTitle>{skin ? `For your skin · ${skin}` : 'For your skin'}</SectionTitle>
           {analysis.flags.map((flag) => (
-            <FlagCard key={`${flag.code}-${flag.title}`} flag={flag} />
+            <FlagCard
+              key={`${flag.code}-${flag.title}`}
+              flag={flag}
+              onIngredient={(name) => openerFor(entries.find((entry) => entry.name === name))}
+            />
           ))}
         </>
       ) : null}
@@ -268,6 +287,7 @@ export default function ResultsScreen({ route, navigation }: RootStackScreenProp
             otherProduct={interaction.other_product!.name}
             ingredients={interaction.ingredients}
             reason={interaction.reason}
+            interpretation={interaction.interpretation}
             citation={interaction.source}
           />
         ))
@@ -294,6 +314,7 @@ export default function ResultsScreen({ route, navigation }: RootStackScreenProp
               otherProduct={null}
               ingredients={interaction.ingredients}
               reason={interaction.reason}
+              interpretation={interaction.interpretation}
               citation={interaction.source}
             />
           ))}
@@ -321,6 +342,7 @@ export default function ResultsScreen({ route, navigation }: RootStackScreenProp
               changedTo={decisions.changed[entry.position]}
               onConfirm={() => setDecisions({ ...decisions, confirmed: [...decisions.confirmed, entry.position] })}
               onChange={(name) => setDecisions({ ...decisions, changed: { ...decisions.changed, [entry.position]: name } })}
+              onOpen={openerFor(entry)}
             />
           ))}
           {!note.warn ? (

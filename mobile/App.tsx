@@ -30,6 +30,7 @@ import type { MainTabParamList, RootStackParamList } from './src/navigation/type
 import AllScansScreen from './src/screens/AllScansScreen';
 import CreateAccountScreen from './src/screens/CreateAccountScreen';
 import EditProfileScreen from './src/screens/EditProfileScreen';
+import IngredientScreen from './src/screens/IngredientScreen';
 import NewRoutineScreen from './src/screens/NewRoutineScreen';
 import ProductEditScreen from './src/screens/ProductEditScreen';
 import ProductScreen from './src/screens/ProductScreen';
@@ -117,6 +118,7 @@ function SignedIn() {
           <Stack.Screen name="ProductEdit" component={ProductEditScreen} />
           <Stack.Screen name="Routine" component={RoutineScreen} />
           <Stack.Screen name="EditProfile" component={EditProfileScreen} />
+          <Stack.Screen name="Ingredient" component={IngredientScreen} />
           <Stack.Screen name="ScanSheet" component={ScanSheetScreen} options={shortSheet} />
           <Stack.Screen name="Source" component={SourceScreen} options={shortSheet} />
           <Stack.Screen name="TypeList" component={TypeListScreen} options={tallSheet} />

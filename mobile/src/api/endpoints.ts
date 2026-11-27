@@ -6,6 +6,7 @@ import { request } from './client';
 import type {
   AnalysisOut,
   ConflictOut,
+  IngredientOut,
   ProductIn,
   ProductOut,
   ProductUpdate,
@@ -97,6 +98,13 @@ export const setScheduleRule = (routineId: string, productId: string, rule: Sche
   });
 export const removeFromRoutine = (routineId: string, productId: string) =>
   request<void>(`/routines/${routineId}/products/${productId}`, { method: 'DELETE' });
+/** Set the application order: every product in the routine, once each. */
+export const setRoutineOrder = (routineId: string, productIds: string[]) =>
+  request<RoutineOut>(`/routines/${routineId}/order`, { method: 'PUT', json: { product_ids: productIds } });
+
+// --- ingredients ---------------------------------------------------------------------------
+
+export const getIngredient = (id: string) => request<IngredientOut>(`/ingredients/${id}`);
 
 // --- never-together marks ------------------------------------------------------------------
 

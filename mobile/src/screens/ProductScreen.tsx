@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 
 import * as api from '../api/endpoints';
+import type { ProductOut } from '../api/types';
 import { FlagCard, ProductClashCard } from '../components/flags';
 import IngredientRow from '../components/IngredientRow';
 import { SwatchHeader, swatchText } from '../components/LabelSwatch';
@@ -104,6 +105,20 @@ export default function ProductScreen({ route, navigation }: RootStackScreenProp
     .join(' · ');
   const flags = analysis.data?.flags ?? [];
 
+  // A recognised ingredient opens its detail. (A spelling guess is fixed by editing the list.)
+  function openerFor(line: ProductOut['ingredients'][number]) {
+    if (!line.match || line.match.method === 'fuzzy') return undefined;
+    const match = line.match;
+    return () =>
+      navigation.navigate('Ingredient', {
+        ingredientId: match.ingredient_id,
+        name: line.name,
+        position: line.position,
+        total: data!.ingredients.length,
+        context: data!.name,
+      });
+  }
+
   return (
     <Screen
       edges={[]}
@@ -163,6 +178,7 @@ export default function ProductScreen({ route, navigation }: RootStackScreenProp
           otherProduct={otherProduct(mark, productId)?.name ?? 'another product'}
           ingredients={mark.ingredients ?? []}
           reason={mark.reason}
+          interpretation={mark.interpretation}
           citation={mark.source_citation}
         />
       ))}
@@ -170,7 +186,14 @@ export default function ProductScreen({ route, navigation }: RootStackScreenProp
       <SectionTitle>For your profile</SectionTitle>
       {analysis.data && flags.length === 0 ? <Muted>Nothing to flag for your profile.</Muted> : null}
       {flags.map((flag) => (
-        <FlagCard key={`${flag.code}-${flag.title}`} flag={flag} />
+        <FlagCard
+          key={`${flag.code}-${flag.title}`}
+          flag={flag}
+          onIngredient={(name) => {
+            const line = data.ingredients.find((l) => l.name === name);
+            return line ? openerFor(line) : undefined;
+          }}
+        />
       ))}
 
       <LinkButton
@@ -188,6 +211,7 @@ export default function ProductScreen({ route, navigation }: RootStackScreenProp
                 entry={entry}
                 state={entryState(entry, NO_DECISIONS)}
                 flags={flagsFor(line.name, flags)}
+                onOpen={openerFor(line)}
               />
             );
           })}

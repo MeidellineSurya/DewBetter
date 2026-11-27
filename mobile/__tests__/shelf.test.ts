@@ -15,6 +15,7 @@ const clash: ConflictOut = {
   ],
   kind: 'avoid_same_day',
   reason: 'Retinoids can make skin more sensitive or peel…',
+  interpretation: 'The AAD doesn’t give a schedule…',
   source_citation: null,
   ingredients: ['GLYCOLIC ACID', 'RETINOL'],
   note: null,

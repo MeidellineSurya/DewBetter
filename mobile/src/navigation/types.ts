@@ -53,6 +53,9 @@ export type RootStackParamList = {
   NewRoutine: { productId?: string };
   EditProfile: undefined;
   Source: { title: string; url: string };
+  // One ingredient. name: as written on the label. position and total: where it sits on that
+  // label; context: what the label is, e.g. "AHA toner" or "This scan".
+  Ingredient: { ingredientId: string; name: string; position?: number; total?: number; context?: string };
 };
 
 // Props for a screen in the root stack.

@@ -3,7 +3,10 @@ import {
   dateLine,
   flagCountLabel,
   frequencyLabel,
+  functionLabel,
   greeting,
+  positionLabel,
+  shownBecauseLabel,
   lensItems,
   skinSummary,
   matchLabel,
@@ -104,4 +107,23 @@ test('the profile lens lists skin answers, then avoided ingredients', () => {
     { label: 'Fragrance', avoid: true },
   ]);
   expect(skinSummary(profile)).toBe('Dry · Sensitive · Acne');
+});
+
+test('why a flag is shown, in words', () => {
+  const none = { everyone: false, avoid_list: false, sensitive: false, skin_type: null, concerns: [] };
+  expect(shownBecauseLabel({ ...none, sensitive: true, skin_type: 'dry', concerns: ['acne'] })).toBe('dry · sensitive · acne');
+  expect(shownBecauseLabel({ ...none, everyone: true })).toBe('everyone');
+  expect(shownBecauseLabel({ ...none, avoid_list: true })).toBe('your avoid list');
+});
+
+test('CosIng function terms keep their words, readably', () => {
+  expect(functionLabel('BUFFERING')).toBe('Buffering');
+  expect(functionLabel('SKIN CONDITIONING - HUMECTANT')).toBe('Skin conditioning – humectant');
+});
+
+test('where an ingredient sits on its label', () => {
+  expect(positionLabel(2, 5)).toBe('2nd of 5 ingredients, near the top');
+  expect(positionLabel(3, 6)).toBe('3rd of 6 ingredients, in the middle');
+  expect(positionLabel(6, 6)).toBe('6th of 6 ingredients, near the end');
+  expect(positionLabel(11, 19)).toBe('11th of 19 ingredients, in the middle');
 });

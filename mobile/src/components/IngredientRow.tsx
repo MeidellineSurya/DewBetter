@@ -23,9 +23,10 @@ type Props = {
   changedTo?: string;
   onConfirm?: () => void;
   onChange?: (name: string) => void;
+  onOpen?: () => void; // a recognised ingredient opens its detail
 };
 
-export default function IngredientRow({ entry, state, flags, changedTo, onConfirm, onChange }: Props) {
+export default function IngredientRow({ entry, state, flags, changedTo, onConfirm, onChange, onOpen }: Props) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(entry.name);
   const number = (
@@ -129,10 +130,13 @@ export default function IngredientRow({ entry, state, flags, changedTo, onConfir
   const counts = new Map<string, number>();
   for (const flag of flags) counts.set(flag.severity, (counts.get(flag.severity) ?? 0) + 1);
   return (
-    <View
-      style={styles.row}
-      accessible
+    <Pressable
+      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+      disabled={!onOpen}
+      onPress={onOpen}
+      accessibilityRole={onOpen ? 'button' : undefined}
       accessibilityLabel={`${entry.name}, recognised as ${entry.match?.inci_name}${flags.length ? `, ${flags.length} flag${flags.length === 1 ? '' : 's'}` : ''}`}
+      testID={`ingredient-${entry.name}`}
     >
       {number}
       <Icon name="check" size={16} color={colors.primary} />
@@ -152,7 +156,8 @@ export default function IngredientRow({ entry, state, flags, changedTo, onConfir
           {entry.match.inci_name}
         </Txt>
       ) : null}
-    </View>
+      {onOpen ? <Icon name="chevron" size={15} color={colors.textMuted} /> : null}
+    </Pressable>
   );
 }
 

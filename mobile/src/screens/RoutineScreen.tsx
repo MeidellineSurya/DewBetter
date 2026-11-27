@@ -91,6 +91,7 @@ export default function RoutineScreen({ route, navigation }: RootStackScreenProp
   const routine = useCachedResource(`routine:${routineId}`, () => api.getRoutine(routineId));
   const conflicts = useCachedResource('conflicts', api.listConflicts);
   const [error, setError] = useState('');
+  const [ordering, setOrdering] = useState(false); // "Edit order": rows get move up / down
 
   async function act(work: () => Promise<unknown>) {
     setError('');
@@ -129,9 +130,24 @@ export default function RoutineScreen({ route, navigation }: RootStackScreenProp
   const data = routine.data;
   const pairs = data ? clashesInRoutine(data, conflicts.data ?? []) : [];
 
+  /** Swap a product with its neighbour and save the whole order. */
+  function move(index: number, by: -1 | 1) {
+    if (!data) return;
+    const ids = data.rules.map((rule) => rule.product_id);
+    [ids[index], ids[index + by]] = [ids[index + by], ids[index]];
+    act(() => api.setRoutineOrder(routineId, ids));
+  }
+
   return (
     <Screen onRefresh={() => Promise.all([routine.refresh(), conflicts.refresh()])} testID="routine">
-      <TopBar onBack={() => navigation.goBack()} />
+      <TopBar
+        onBack={() => navigation.goBack()}
+        right={
+          data && data.rules.length > 1 ? (
+            <LinkButton title={ordering ? 'Done' : 'Edit order'} onPress={() => setOrdering(!ordering)} testID="routine-edit-order" />
+          ) : null
+        }
+      />
       <OfflineNotice offline={routine.offline} savedAt={routine.savedAt} />
       {data ? (
         <>
@@ -174,12 +190,33 @@ export default function RoutineScreen({ route, navigation }: RootStackScreenProp
                   </View>
                 </View>
               </Pressable>
-              <IconButton
-                icon="close"
-                label={`Remove ${rule.product_name}`}
-                color={colors.textMuted}
-                onPress={() => act(() => api.removeFromRoutine(routineId, rule.product_id))}
-              />
+              {ordering ? (
+                <>
+                  {index > 0 ? (
+                    <IconButton
+                      icon="up"
+                      label={`Move ${rule.product_name} up`}
+                      onPress={() => move(index, -1)}
+                      testID={`move-up-${rule.product_name}`}
+                    />
+                  ) : null}
+                  {index < data.rules.length - 1 ? (
+                    <IconButton
+                      icon="down"
+                      label={`Move ${rule.product_name} down`}
+                      onPress={() => move(index, 1)}
+                      testID={`move-down-${rule.product_name}`}
+                    />
+                  ) : null}
+                </>
+              ) : (
+                <IconButton
+                  icon="close"
+                  label={`Remove ${rule.product_name}`}
+                  color={colors.textMuted}
+                  onPress={() => act(() => api.removeFromRoutine(routineId, rule.product_id))}
+                />
+              )}
             </View>
           ))}
           <LinkButton

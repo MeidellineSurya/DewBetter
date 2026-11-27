@@ -43,21 +43,23 @@ test('saving uses the confirmed name, the corrected name, and leaves out removed
 });
 
 test('flags are linked to the ingredients that triggered them', () => {
-  const flags = [
-    { code: 'a', severity: 'caution', title: 'T', message: 'M', ingredients: ['Parfum', 'Linalool'], sources: [] },
-    { code: 'b', severity: 'info', title: 'T', message: 'M', ingredients: ['Glycolic Acid'], sources: [] },
-  ] as FlagOut[];
+  const shown_because = { everyone: true, avoid_list: false, sensitive: false, skin_type: null, concerns: [] };
+  const flags: FlagOut[] = [
+    { code: 'a', severity: 'caution', title: 'T', message: 'M', ingredients: ['Parfum', 'Linalool'], sources: [], shown_because },
+    { code: 'b', severity: 'info', title: 'T', message: 'M', ingredients: ['Glycolic Acid'], sources: [], shown_because },
+  ];
   expect(flagsFor('Linalool', flags).map((flag) => flag.code)).toEqual(['a']);
   expect(countBySeverity(flags)).toEqual({ warning: 0, caution: 1, info: 1 });
 });
 
 test('clashing products are named once each', () => {
   const night = { id: '1', name: 'Night serum' };
-  const interactions = [
-    { kind: 'avoid_same_day', reason: '', source: '', ingredients: [], other_product: night },
-    { kind: 'avoid_same_day', reason: '', source: '', ingredients: [], other_product: night },
-    { kind: 'avoid_same_day', reason: '', source: '', ingredients: [], other_product: null },
-  ] as InteractionOut[];
+  const clash = { kind: 'avoid_same_day', reason: '', interpretation: null, source: '', ingredients: [] } as const;
+  const interactions: InteractionOut[] = [
+    { ...clash, ingredients: [], other_product: night },
+    { ...clash, ingredients: [], other_product: night },
+    { ...clash, ingredients: [], other_product: null },
+  ];
   expect(clashingProducts(interactions)).toEqual(['Night serum']);
 });
 

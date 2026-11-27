@@ -3,6 +3,7 @@
 import type {
   CleanupMethod,
   ProfileOut,
+  ShownBecauseOut,
   FlagSeverity,
   Frequency,
   InteractionKind,
@@ -165,6 +166,54 @@ export function skinSummary(profile: Pick<ProfileOut, 'skin_type' | 'is_sensitiv
   return lensItems({ ...profile, avoided_ingredients: [] })
     .map((item) => item.label)
     .join(' · ');
+}
+
+/**
+ * Why a flag is shown, in words: "dry · sensitive · acne", "everyone", or "your avoid list".
+ * The same words as the profile lens, so a "Shown because" link lands on familiar ground.
+ */
+export function shownBecauseLabel(because: ShownBecauseOut): string {
+  if (because.avoid_list) return 'your avoid list';
+  if (because.everyone) return 'everyone';
+  const parts: string[] = [];
+  const skinType = SKIN_TYPES.find((option) => option.value === because.skin_type);
+  if (skinType) parts.push(skinType.label.toLowerCase());
+  if (because.sensitive) parts.push('sensitive');
+  for (const concern of SKIN_CONCERNS) {
+    if (because.concerns.includes(concern.value)) parts.push(concern.label.toLowerCase());
+  }
+  return parts.join(' · ');
+}
+
+/**
+ * A CosIng function term, readable: "SKIN CONDITIONING - HUMECTANT" → "Skin conditioning –
+ * humectant". The words are CosIng's own: we don't rephrase them into claims.
+ */
+export function functionLabel(term: string): string {
+  const lower = term.toLowerCase().replace(/ - /g, ' – ');
+  return lower.charAt(0).toUpperCase() + lower.slice(1);
+}
+
+function ordinal(n: number): string {
+  const tens = n % 100;
+  if (tens >= 11 && tens <= 13) return `${n}th`;
+  return `${n}${{ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] ?? 'th'}`;
+}
+
+/** Where an ingredient sits on its label: "2nd of 5 ingredients" and "near the top". */
+export function positionParts(position: number, total: number): { rank: string; where: string } {
+  // Thirds of the list. Only a rough guide: labels list larger amounts first, but below about
+  // 1% the order can vary.
+  let where = 'in the middle';
+  if (position <= Math.ceil(total / 3)) where = 'near the top';
+  else if (position > total - Math.floor(total / 3)) where = 'near the end';
+  return { rank: `${ordinal(position)} of ${total} ingredients`, where };
+}
+
+/** "2nd of 5 ingredients, near the top". */
+export function positionLabel(position: number, total: number): string {
+  const { rank, where } = positionParts(position, total);
+  return `${rank}, ${where}`;
 }
 
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
