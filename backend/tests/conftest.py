@@ -12,20 +12,25 @@ from pathlib import Path
 
 import httpx2 as httpx
 import pytest
+from cryptography.fernet import Fernet
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from pydantic import SecretStr
 from sqlalchemy import Engine, create_engine, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
+from app.calendar import google
 from app.config import get_settings
 from app.ingredients import cleanup
 from app.ingredients.importer import LoadReport, load
 from app.ingredients.rules import get_rules
 from app.main import create_app
 from app.observability.timing import REGISTRY, latency_window
+from tests import google as fake
 from tests.database import TEST_DATABASE_URL, run_alembic
+from tests.google import FakeGoogle
 from tests.ingredients import write_sample_snapshot
 from tests.ollama import FakeOllama
 
@@ -135,3 +140,34 @@ def fake_ollama(monkeypatch: pytest.MonkeyPatch) -> FakeOllama:
     monkeypatch.setattr(cleanup, "transport", httpx.MockTransport(fake.handle))
     monkeypatch.setattr(get_settings(), "ocr_cleanup", "model")
     return fake
+
+
+def _no_network(request: httpx.Request) -> httpx.Response:
+    raise AssertionError(f"a test tried to reach {request.url.host}")
+
+
+@pytest.fixture(autouse=True)
+def no_real_google(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Tests never reach the real Google or see the real client in backend/.env: calendar
+    features are off unless a test asks for the fake_google fixture."""
+    settings = get_settings()
+    monkeypatch.setattr(google, "transport", httpx.MockTransport(_no_network))
+    monkeypatch.setattr(settings, "google_client_id", None)
+    monkeypatch.setattr(settings, "google_client_secret", None)
+    monkeypatch.setattr(settings, "token_encryption_keys", None)
+
+
+@pytest.fixture
+def fake_google(monkeypatch: pytest.MonkeyPatch, no_real_google: None) -> FakeGoogle:
+    """Calendar features on, with Google replaced by a fake (tests/google.py)."""
+    google_stand_in = FakeGoogle()
+    settings = get_settings()
+    monkeypatch.setattr(google, "transport", httpx.MockTransport(google_stand_in.handle))
+    monkeypatch.setattr(google, "sleep", lambda seconds: None)
+    monkeypatch.setattr(settings, "google_client_id", fake.CLIENT_ID)
+    monkeypatch.setattr(settings, "google_client_secret", SecretStr(fake.CLIENT_SECRET))
+    monkeypatch.setattr(settings, "google_redirect_uri", fake.REDIRECT_URI)
+    monkeypatch.setattr(
+        settings, "token_encryption_keys", SecretStr(Fernet.generate_key().decode())
+    )
+    return google_stand_in

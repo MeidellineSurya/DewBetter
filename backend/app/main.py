@@ -7,6 +7,7 @@ from fastapi import FastAPI
 
 from app.api import (
     auth,
+    calendar,
     conflicts,
     health,
     ingredients,
@@ -32,6 +33,7 @@ def create_app() -> FastAPI:
     app.include_router(scans.router)
     app.include_router(conflicts.router)
     app.include_router(ingredients.router)
+    app.include_router(calendar.router)
     return app
 
 
