@@ -14,13 +14,15 @@ import Icon from '../components/Icon';
 import LabelSwatch from '../components/LabelSwatch';
 import { LensPills } from '../components/Lens';
 import OfflineNotice from '../components/OfflineNotice';
+import ReconnectCard from '../components/ReconnectCard';
 import { Button, Card, ErrorText, LinkButton, Muted, Pill, Screen, SectionTitle, Txt } from '../components/ui';
 import { useCachedResource } from '../hooks/useCachedResource';
 import { useScanActions } from '../hooks/useScanActions';
-import { ageLabel, dateLine, greeting, interactionLabel, scheduleLabel, shortDate } from '../lib/labels';
+import { ageLabel, dateLine, greeting, interactionLabel, lensItems, scheduleLabel, shortDate } from '../lib/labels';
 import { takeScanSheetRequest } from '../lib/pendingIntent';
 import { routinesByProduct } from '../lib/shelf';
 import type { MainTabScreenProps } from '../navigation/types';
+import { invalidate } from '../storage/cache';
 import { colors, radius, space } from '../theme';
 
 /** Before 3 pm, mornings; after, evenings. */
@@ -85,9 +87,10 @@ export default function TodayScreen({ navigation }: MainTabScreenProps<'Today'>)
 
   return (
     <Screen
-      onRefresh={() =>
-        Promise.all([profile.refresh(), products.refresh(), routines.refresh(), conflicts.refresh(), scans.refresh()])
-      }
+      onRefresh={() => {
+        invalidate('calendar'); // the reconnect card looks after itself
+        return Promise.all([profile.refresh(), products.refresh(), routines.refresh(), conflicts.refresh(), scans.refresh()]);
+      }}
       testID="today"
     >
       <View style={styles.header}>
@@ -97,7 +100,7 @@ export default function TodayScreen({ navigation }: MainTabScreenProps<'Today'>)
             {greeting(now)}
           </Txt>
         </View>
-        {profile.data ? (
+        {profile.data && lensItems(profile.data).length ? (
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Your profile lens"
@@ -109,6 +112,7 @@ export default function TodayScreen({ navigation }: MainTabScreenProps<'Today'>)
         ) : null}
       </View>
       <OfflineNotice offline={scans.offline} savedAt={scans.savedAt} />
+      <ReconnectCard />
 
       <Card tone="primary" style={styles.scanCard}>
         <Txt variant="title" color={colors.onPrimary}>

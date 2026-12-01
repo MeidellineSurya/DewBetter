@@ -201,3 +201,20 @@ export type IngredientOut = {
     sources: SourceOut[];
   }[];
 };
+
+// --- Google Calendar -----------------------------------------------------------------------
+
+export type GoogleState = 'unavailable' | 'not_connected' | 'connected' | 'needs_reconnect';
+
+/** Usual times, as "HH:MM:SS" in the person's own time zone. */
+export type CalendarPreferences = { morning_time: string; evening_time: string; time_zone: string | null };
+
+export type CalendarOut = {
+  google: GoogleState; // unavailable: this server has no Google client set up
+  connected_at: string | null;
+  has_calendar: boolean; // a DewBetter calendar exists in their Google account
+  last_copied_at: string | null;
+  preferences: CalendarPreferences;
+};
+
+export type DisconnectOut = { calendar_removed: boolean; access_ended: boolean };

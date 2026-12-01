@@ -1,5 +1,5 @@
 // The You tab: the profile lens every scan is read through, the answers behind it, the avoid
-// list, and the account. Google Calendar will connect here (Phase 9).
+// list, the Google Calendar connection, and the account.
 
 import { Alert, StyleSheet, View } from 'react-native';
 
@@ -11,12 +11,21 @@ import OfflineNotice from '../components/OfflineNotice';
 import { Card, Heading, ListRow, Muted, Pill, Screen, SectionTitle } from '../components/ui';
 import { useCachedResource } from '../hooks/useCachedResource';
 import { SKIN_CONCERNS, SKIN_TYPES } from '../lib/labels';
+import type { GoogleState } from '../api/types';
 import type { MainTabScreenProps } from '../navigation/types';
 import { colors } from '../theme';
+
+const GOOGLE_STATUS: Record<GoogleState, string> = {
+  unavailable: 'Not available',
+  not_connected: 'Not connected',
+  connected: 'Connected',
+  needs_reconnect: 'Needs reconnecting',
+};
 
 export default function YouScreen({ navigation }: MainTabScreenProps<'You'>) {
   const { signOut } = useAuth();
   const profile = useCachedResource('profile', api.getProfile);
+  const calendar = useCachedResource('calendar', api.getCalendar);
   const data = profile.data;
   const edit = () => navigation.navigate('EditProfile');
 
@@ -33,7 +42,7 @@ export default function YouScreen({ navigation }: MainTabScreenProps<'You'>) {
     .join(', ');
 
   return (
-    <Screen onRefresh={profile.refresh} testID="you">
+    <Screen onRefresh={() => Promise.all([profile.refresh(), calendar.refresh()])} testID="you">
       <Heading>You</Heading>
       <OfflineNotice offline={profile.offline} savedAt={profile.savedAt} />
       {data ? <LensCard profile={data} note="Change anything and your scans and shelf are re-checked." /> : null}
@@ -64,7 +73,9 @@ export default function YouScreen({ navigation }: MainTabScreenProps<'You'>) {
           grouped
           title="Google Calendar"
           leading={<Icon name="calendar" />}
-          trailing={<Muted>Coming next</Muted>}
+          trailing={<Muted>{calendar.data ? GOOGLE_STATUS[calendar.data.google] : ''}</Muted>}
+          onPress={() => navigation.navigate('GoogleCalendar')}
+          testID="you-google-calendar"
         />
         <ListRow grouped danger title="Sign out" leading={<Icon name="signOut" color={colors.avoid} />} onPress={confirmSignOut} chevron={false} testID="sign-out" />
       </Card>

@@ -5,7 +5,10 @@ import { File } from 'expo-file-system';
 import { request } from './client';
 import type {
   AnalysisOut,
+  CalendarOut,
+  CalendarPreferences,
   ConflictOut,
+  DisconnectOut,
   IngredientOut,
   ProductIn,
   ProductOut,
@@ -24,6 +27,8 @@ import type {
 // A scan waits for OCR and the cleanup model: usually 1 to 4 seconds on the M5 (README),
 // longer on the first scan after the model unloads. Allow for a slow network on top.
 const SCAN_TIMEOUT_MS = 60_000;
+// The API waits for Google, and tries again when Google is busy.
+const GOOGLE_TIMEOUT_MS = 45_000;
 
 // --- auth --------------------------------------------------------------------------------------
 
@@ -109,3 +114,22 @@ export const getIngredient = (id: string) => request<IngredientOut>(`/ingredient
 // --- never-together marks ------------------------------------------------------------------
 
 export const listConflicts = () => request<ConflictOut[]>('/conflicts');
+
+// --- Google Calendar -------------------------------------------------------------------------
+
+export const getCalendar = () => request<CalendarOut>('/calendar');
+export const setCalendarPreferences = (preferences: CalendarPreferences & { time_zone: string }) =>
+  request<CalendarOut>('/calendar/preferences', { method: 'PUT', json: preferences });
+export const startGoogle = (returnUrl: string) =>
+  request<{ authorization_url: string }>('/calendar/google/start', {
+    method: 'POST',
+    json: { return_url: returnUrl },
+  });
+export const completeGoogle = (answer: { state: string; code: string; time_zone: string }) =>
+  request<CalendarOut>('/calendar/google/complete', { method: 'POST', json: answer, timeoutMs: GOOGLE_TIMEOUT_MS });
+export const disconnectGoogle = (removeCalendar: boolean) =>
+  request<DisconnectOut>('/calendar/google/disconnect', {
+    method: 'POST',
+    json: { remove_calendar: removeCalendar },
+    timeoutMs: GOOGLE_TIMEOUT_MS,
+  });

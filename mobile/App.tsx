@@ -29,7 +29,9 @@ import TabBar from './src/navigation/TabBar';
 import type { MainTabParamList, RootStackParamList } from './src/navigation/types';
 import AllScansScreen from './src/screens/AllScansScreen';
 import CreateAccountScreen from './src/screens/CreateAccountScreen';
+import DisconnectGoogleScreen from './src/screens/DisconnectGoogleScreen';
 import EditProfileScreen from './src/screens/EditProfileScreen';
+import GoogleCalendarScreen from './src/screens/GoogleCalendarScreen';
 import IngredientScreen from './src/screens/IngredientScreen';
 import NewRoutineScreen from './src/screens/NewRoutineScreen';
 import ProductEditScreen from './src/screens/ProductEditScreen';
@@ -119,6 +121,8 @@ function SignedIn() {
           <Stack.Screen name="Routine" component={RoutineScreen} />
           <Stack.Screen name="EditProfile" component={EditProfileScreen} />
           <Stack.Screen name="Ingredient" component={IngredientScreen} />
+          <Stack.Screen name="GoogleCalendar" component={GoogleCalendarScreen} />
+          <Stack.Screen name="DisconnectGoogle" component={DisconnectGoogleScreen} options={tallSheet} />
           <Stack.Screen name="ScanSheet" component={ScanSheetScreen} options={shortSheet} />
           <Stack.Screen name="Source" component={SourceScreen} options={shortSheet} />
           <Stack.Screen name="TypeList" component={TypeListScreen} options={tallSheet} />

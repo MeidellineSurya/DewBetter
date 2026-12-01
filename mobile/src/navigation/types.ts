@@ -52,6 +52,8 @@ export type RootStackParamList = {
   // productId: after creating the routine, go straight on to add this product to it.
   NewRoutine: { productId?: string };
   EditProfile: undefined;
+  GoogleCalendar: undefined;
+  DisconnectGoogle: undefined;
   Source: { title: string; url: string };
   // One ingredient. name: as written on the label. position and total: where it sits on that
   // label; context: what the label is, e.g. "AHA toner" or "This scan".

@@ -80,6 +80,7 @@ function RoutineCard({
 export default function RoutinesScreen({ navigation }: MainTabScreenProps<'Routines'>) {
   const routines = useCachedResource('routines', api.listRoutines);
   const conflicts = useCachedResource('conflicts', api.listConflicts);
+  const calendar = useCachedResource('calendar', api.getCalendar);
   const all = routines.data ?? [];
   const active = all.filter((routine) => routine.is_active);
   const paused = all.filter((routine) => !routine.is_active);
@@ -99,6 +100,11 @@ export default function RoutinesScreen({ navigation }: MainTabScreenProps<'Routi
         <View style={styles.flex}>
           <Txt variant="headline">Plan my week</Txt>
           <Muted>Coming next: DewBetter picks the days and keeps clashes apart. A Google Calendar copy is optional.</Muted>
+          {calendar.data?.google === 'needs_reconnect' ? (
+            <Txt variant="footnote" color={colors.caution}>
+              Google Calendar needs reconnecting
+            </Txt>
+          ) : null}
         </View>
       </Card>
 
