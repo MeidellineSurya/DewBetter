@@ -34,12 +34,26 @@ export async function readCache<T>(key: string): Promise<Cached<T> | null> {
 }
 
 export async function writeCache(key: string, value: unknown): Promise<void> {
+  const savedAt = Date.now();
   await (await open()).runAsync(
     'INSERT OR REPLACE INTO cache (key, json, saved_at) VALUES (?, ?, ?)',
     key,
     JSON.stringify(value),
-    Date.now(),
+    savedAt,
   );
+  for (const listener of writeListeners) listener(key, value, savedAt);
+}
+
+type WriteListener = (key: string, value: unknown, savedAt: number) => void;
+const writeListeners = new Set<WriteListener>();
+
+/**
+ * Hear about every fresh copy. Tabs stay mounted, so without this a screen would keep showing
+ * older data than the screen the person just came back from. Returns the unsubscribe function.
+ */
+export function onCacheWrite(listener: WriteListener): () => void {
+  writeListeners.add(listener);
+  return () => writeListeners.delete(listener);
 }
 
 export async function clearCache(): Promise<void> {

@@ -9,7 +9,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { ApiError, NetworkError } from '../api/client';
-import { keyMatches, onInvalidate, readCache, writeCache } from '../storage/cache';
+import { keyMatches, onCacheWrite, onInvalidate, readCache, writeCache } from '../storage/cache';
 
 export type Resource<T> = {
   data: T | undefined;
@@ -74,9 +74,18 @@ export function useCachedResource<T>(key: string, fetcher: () => Promise<T>): Re
     const unsubscribe = onInvalidate((changed) => {
       if (keyMatches(changed, key)) refresh();
     });
+    // Another screen fetched the same thing: show its fresh copy too.
+    const unsubscribeWrites = onCacheWrite((written, value, at) => {
+      if (written !== key || !mounted.current) return;
+      setData(value as T);
+      setSavedAt(at);
+      setOffline(false);
+      setNotFound(false);
+    });
     return () => {
       mounted.current = false;
       unsubscribe();
+      unsubscribeWrites();
     };
   }, [key, refresh]);
 
