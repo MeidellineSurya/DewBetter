@@ -5,6 +5,8 @@
 .env
 .env.*
 !.env.example
+# Google OAuth client files, if downloaded into the repo by mistake (Phase 9)
+client_secret*.json
 
 # Python
 __pycache__/

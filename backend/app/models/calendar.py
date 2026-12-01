@@ -1,20 +1,98 @@
 import uuid
-from datetime import date, datetime
+from datetime import date, datetime, time
 
 from sqlalchemy import (
+    ARRAY,
     CheckConstraint,
     DateTime,
     ForeignKey,
     ForeignKeyConstraint,
     String,
     Text,
+    Time,
     func,
+    text,
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db import Base
-from app.models.choices import CalendarAction, SyncStatus, TimeOfDay
-from app.models.common import one_of, uuid_primary_key
+from app.models.choices import CalendarAction, GoogleConnectionStatus, SyncStatus, TimeOfDay
+from app.models.common import TimestampMixin, one_of, uuid_primary_key
+
+
+class GoogleConnection(TimestampMixin, Base):
+    """One person's connection to Google Calendar (DECISION_LOG.md D-051).
+
+    Both tokens are stored encrypted (app/calendar/crypto.py). There is a refresh token exactly
+    while the connection works: ending it, from either side, wipes both tokens.
+    """
+
+    __tablename__ = "google_connections"
+    __table_args__ = (
+        CheckConstraint(one_of("status", GoogleConnectionStatus), name="status_valid"),
+        CheckConstraint(
+            f"(status = '{GoogleConnectionStatus.CONNECTED}') = (refresh_token IS NOT NULL)",
+            name="token_only_while_connected",
+        ),
+        CheckConstraint(
+            "(access_token IS NULL) = (access_token_expires_at IS NULL)",
+            name="access_token_has_expiry",
+        ),
+        CheckConstraint(
+            "access_token IS NULL OR refresh_token IS NOT NULL",
+            name="access_needs_refresh",
+        ),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    status: Mapped[str] = mapped_column(String(20))
+    refresh_token: Mapped[str | None] = mapped_column(Text)  # encrypted
+    access_token: Mapped[str | None] = mapped_column(Text)  # encrypted
+    access_token_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # What Google said the person granted: they can untick a permission on its consent screen.
+    granted_scopes: Mapped[list[str]] = mapped_column(
+        ARRAY(Text), server_default=text("ARRAY[]::text[]")
+    )
+    # The DewBetter calendar in their Google account. NULL until the first event is written.
+    calendar_id: Mapped[str | None] = mapped_column(String(255))
+    connected_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class GoogleConnectAttempt(Base):
+    """A sign-in with Google that has been started and not finished. Deleted once used.
+
+    `state` is the random value that ties Google's answer to the person who asked. Only its
+    hash is stored, and the PKCE verifier is encrypted.
+    """
+
+    __tablename__ = "google_connect_attempts"
+
+    id: Mapped[uuid.UUID] = uuid_primary_key()
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    state_hash: Mapped[str] = mapped_column(String(64), unique=True)  # hex SHA-256
+    code_verifier: Mapped[str] = mapped_column(Text)  # encrypted
+    # Where in the app Google's answer goes, checked against APP_RETURN_PREFIXES.
+    return_url: Mapped[str] = mapped_column(String(500))
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class CalendarPreferences(TimestampMixin, Base):
+    """When a person's morning and evening routines usually happen. Kept apart from the Google
+    connection, because a plan exists with or without Google."""
+
+    __tablename__ = "calendar_preferences"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    morning_time: Mapped[time] = mapped_column(Time, server_default="07:30")
+    evening_time: Mapped[time] = mapped_column(Time, server_default="22:00")
+    time_zone: Mapped[str] = mapped_column(String(64))  # IANA name, e.g. "Europe/Paris"
 
 
 class CalendarSyncLog(Base):

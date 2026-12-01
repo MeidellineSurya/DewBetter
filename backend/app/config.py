@@ -13,6 +13,12 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 # Only usable when APP_ENV is dev or test; see the validator below.
 DEV_JWT_SECRET = "dev-only-insecure-jwt-secret-never-use-in-production"
 
+# Google's real endpoints. Only a dev or test run may point elsewhere (a fake Google).
+GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
+GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token"
+GOOGLE_REVOKE_URL = "https://oauth2.googleapis.com/revoke"
+GOOGLE_CALENDAR_API_URL = "https://www.googleapis.com/calendar/v3"
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
@@ -65,6 +71,56 @@ class Settings(BaseSettings):
     cleanup_repeat_penalty: float = Field(default=1.0, ge=1.0, le=2.0)
     # How long Ollama keeps the model in memory after a request (Ollama duration syntax).
     cleanup_keep_alive: str = "30m"
+
+    # --- Google Calendar (DECISION_LOG.md D-051, D-052) ---
+    # From the Google Cloud console. Calendar features answer 503 until both are set, along
+    # with token_encryption_keys.
+    google_client_id: str | None = None
+    google_client_secret: SecretStr | None = None
+    # Must match the console's "Authorized redirect URIs" exactly.
+    google_redirect_uri: str = "http://localhost:8000/calendar/google/callback"
+    # Fernet keys that encrypt Google tokens at rest, comma separated. The first encrypts; all
+    # of them decrypt, so a key is replaced by putting the new one in front. There is no
+    # built-in default: a key in the source code would not protect anything.
+    token_encryption_keys: SecretStr | None = None
+    # How long a person has to finish Google's consent screen.
+    google_connect_ttl_minutes: int = Field(default=10, ge=1)
+    google_timeout_seconds: float = Field(default=15, gt=0)
+    # The app's own addresses Google's answer may be handed to, by prefix.
+    app_return_prefixes: tuple[str, ...] = ("dewbetter://",)
+    google_auth_url: str = GOOGLE_AUTH_URL
+    google_token_url: str = GOOGLE_TOKEN_URL
+    google_revoke_url: str = GOOGLE_REVOKE_URL
+    google_calendar_api_url: str = GOOGLE_CALENDAR_API_URL
+
+    @property
+    def allowed_return_prefixes(self) -> tuple[str, ...]:
+        """Expo Go's exp:// addresses count only while developing."""
+        if self.app_env in ("dev", "test"):
+            return (*self.app_return_prefixes, "exp://")
+        return self.app_return_prefixes
+
+    @property
+    def google_configured(self) -> bool:
+        return bool(
+            self.google_client_id and self.google_client_secret and self.token_encryption_keys
+        )
+
+    @model_validator(mode="after")
+    def _real_google_outside_dev(self) -> "Settings":
+        """A deployment must not be able to send people's tokens to a stand-in for Google."""
+        if self.app_env in ("dev", "test"):
+            return self
+        real = (GOOGLE_AUTH_URL, GOOGLE_TOKEN_URL, GOOGLE_REVOKE_URL, GOOGLE_CALENDAR_API_URL)
+        used = (
+            self.google_auth_url,
+            self.google_token_url,
+            self.google_revoke_url,
+            self.google_calendar_api_url,
+        )
+        if used != real:
+            raise ValueError("Google's endpoints can only be replaced when APP_ENV is dev or test.")
+        return self
 
     @model_validator(mode="after")
     def _real_secret_outside_dev(self) -> "Settings":

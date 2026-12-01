@@ -1,10 +1,12 @@
 from datetime import date
 
+import pytest
 from sqlalchemy.orm import Session
 
 from app.models import (
     AvoidedIngredient,
     CalendarSyncLog,
+    GoogleConnection,
     Ingredient,
     Product,
     ProductConflict,
@@ -133,3 +135,26 @@ def test_deleting_a_user_deletes_everything_they_own(db: Session) -> None:
     assert count(db, User) == 1
     assert db.get(Product, bystander_product.id) is not None
     assert db.get(Ingredient, retinol.id) is not None
+
+
+# --- Google connection -------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("constraint", "fields"),
+    [
+        ("ck_google_connections_status_valid", {"status": "maybe"}),
+        ("ck_google_connections_token_only_while_connected", {"status": "connected"}),
+        (
+            "ck_google_connections_token_only_while_connected",
+            {"status": "disconnected", "refresh_token": "x"},
+        ),
+        (
+            "ck_google_connections_access_token_has_expiry",
+            {"status": "connected", "refresh_token": "x", "access_token": "y"},
+        ),
+    ],
+)
+def test_google_connection_shape(db: Session, constraint: str, fields: dict) -> None:
+    user = make_user(db)
+    assert_rejected(db, constraint, GoogleConnection(user_id=user.id, **fields))

@@ -97,3 +97,13 @@ class CalendarAction(StrEnum):
 class SyncStatus(StrEnum):
     SUCCEEDED = "succeeded"
     FAILED = "failed"
+
+
+class GoogleConnectionStatus(StrEnum):
+    """Whether DewBetter can currently reach a person's Google Calendar."""
+
+    CONNECTED = "connected"
+    # Google ended access (expired, revoked, or unused): only the person can renew it.
+    NEEDS_RECONNECT = "needs_reconnect"
+    # The person disconnected. The row stays, to remember a calendar they chose to keep.
+    DISCONNECTED = "disconnected"

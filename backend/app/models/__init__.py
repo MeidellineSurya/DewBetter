@@ -5,7 +5,12 @@ tables for autogenerate, and SQLAlchemy needs all classes loaded to resolve rela
 Schema overview and diagram: docs/schema.md.
 """
 
-from app.models.calendar import CalendarSyncLog
+from app.models.calendar import (
+    CalendarPreferences,
+    CalendarSyncLog,
+    GoogleConnectAttempt,
+    GoogleConnection,
+)
 from app.models.ingredient import Ingredient, IngredientInteraction
 from app.models.product import Product, ProductConflict, ProductIngredient
 from app.models.profile import AvoidedIngredient, SkinProfile
@@ -16,7 +21,10 @@ from app.models.user import User
 
 __all__ = [
     "AvoidedIngredient",
+    "CalendarPreferences",
     "CalendarSyncLog",
+    "GoogleConnectAttempt",
+    "GoogleConnection",
     "Ingredient",
     "IngredientInteraction",
     "Product",
