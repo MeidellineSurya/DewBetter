@@ -1,6 +1,6 @@
 # Common commands. Each target is a plain shell line or two, so you can also run them by hand.
 
-.PHONY: db-setup backend-install backend-dev backend-test backend-coverage backend-lint migrate load-ingredients evaluate-matching ml-install ml-test ml-data ml-bundle ml-label ml-export benchmark mobile-start mobile-check e2e e2e-offline
+.PHONY: db-setup backend-install backend-dev backend-test backend-coverage backend-lint migrate load-ingredients evaluate-matching ml-install ml-test ml-data ml-bundle ml-label ml-export benchmark calendar-key fake-google backend-fake-google mobile-start mobile-check e2e e2e-offline e2e-calendar
 
 # Create the dewbetter role and databases in local Postgres 17.
 db-setup:
@@ -65,6 +65,18 @@ ml-export:
 benchmark:
 	cd backend && .venv/bin/python scripts/benchmark_scans.py
 
+# Add a random key to backend/.env for encrypting Google tokens, if there is none yet.
+calendar-key:
+	cd backend && .venv/bin/python scripts/make_calendar_key.py
+
+# A pretend Google on http://localhost:9009 for trying the calendar screens, and the API using it.
+fake-google:
+	cd backend && .venv/bin/python scripts/fake_google.py
+
+FAKE_GOOGLE = http://localhost:9009
+backend-fake-google:
+	cd backend && GOOGLE_CLIENT_ID=fake-client-id GOOGLE_CLIENT_SECRET=fake-client-secret GOOGLE_AUTH_URL=$(FAKE_GOOGLE)/auth GOOGLE_TOKEN_URL=$(FAKE_GOOGLE)/token GOOGLE_REVOKE_URL=$(FAKE_GOOGLE)/revoke GOOGLE_CALENDAR_API_URL=$(FAKE_GOOGLE)/calendar/v3 .venv/bin/uvicorn app.main:app --port 8000
+
 # Start the Expo dev server. Press i for the iOS simulator, or scan the QR code with Expo Go.
 mobile-start:
 	cd mobile && npx expo start
@@ -83,3 +95,7 @@ e2e:
 
 e2e-offline:
 	cd mobile && MAESTRO_CLI_NO_ANALYTICS=1 $(MAESTRO) test -e EXPO_URL='$(EXPO_URL)' e2e/04-offline.yaml
+
+# Flow 05, Google Calendar. Needs make fake-google and make backend-fake-google running.
+e2e-calendar:
+	cd mobile && MAESTRO_CLI_NO_ANALYTICS=1 $(MAESTRO) test -e EXPO_URL='$(EXPO_URL)' e2e/05-google-calendar.yaml

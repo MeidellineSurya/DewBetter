@@ -8,6 +8,7 @@
 | `02-photo-scan.yaml` | Pick a real label photo; the dew reader, then the results (upload, OCR, cleanup model, matching); the scan appears under Recent scans on Today |
 | `03-products-and-routine.yaml` | A new account starts empty; two products added through Scan → Type → Save; the toast names the new clash; the product page shows it with its source; a routine with both every other evening, where the week strip says they fit |
 | `04-offline.yaml` | With the API stopped: still signed in; the shelf, a product page and routines from the cache, with the offline banner; typing a list says you're offline |
+| `05-google-calendar.yaml` | Against a pretend Google on this Mac: say no, allow only one permission, connect, change a usual time, have Google end access, see the reconnect card, reconnect, disconnect |
 
 `subflows/` holds the steps the flows share: sign up a fresh user (skipping the profile questions), add a product through the scan sheet, dismiss iOS's "Save Password?" sheet.
 
@@ -35,6 +36,14 @@ Then stop the API and run the offline flow, which reuses the account flow 03 cre
 
 ```bash
 make e2e-offline    # flow 04
+```
+
+The calendar flow never touches the real Google. It needs the pretend one, and the API pointed at it, in two terminals:
+
+```bash
+make fake-google
+make backend-fake-google   # instead of make backend-dev
+make e2e-calendar          # flow 05
 ```
 
 Screenshots of every checked screen, and the screen at any failure, are saved under `~/.maestro/tests/`. Pass `--test-output-dir <dir>` to `maestro test` to put them somewhere else.

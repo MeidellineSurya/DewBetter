@@ -1,0 +1,21 @@
+# Press Connect, agree to iOS's "wants to use localhost to sign in" prompt, and answer on the
+# pretend Google page. ANSWER is the link to tap. ALREADY_OPEN: sign-in was already started.
+appId: host.exp.Exponent
+---
+- runFlow:
+    when:
+      true: ${typeof ALREADY_OPEN === 'undefined'}
+    commands:
+      - scrollUntilVisible:
+          element:
+            id: "google-connect"
+      - tapOn:
+          id: "google-connect"
+- extendedWaitUntil:
+    visible: "Continue"
+    timeout: 10000
+- tapOn: "Continue"
+- extendedWaitUntil:
+    visible: ${ANSWER}
+    timeout: 15000
+- tapOn: ${ANSWER}
