@@ -701,3 +701,43 @@ Every non-trivial architecture decision, the alternatives rejected, and why. Ent
   - **Splitting reason from interpretation in the app by matching the text:** brittle.
   - **Drag to reorder:** a gesture library, and harder with VoiceOver.
 - **Still open from D-049:** the planner, Plan my week and Google Calendar (Phases 9–10), the clash map, steady shot, label photos as card pictures, and dark mode.
+
+## D-051 — Connecting Google: the API holds the connection, the app hands in the answer
+
+- **Date / phase:** 2026-12-01 · Phase 9 · **Accepted; live check with a real account pending**
+- **Who holds the tokens:** the API. The Phase 10 planner runs there and needs the calendar when the phone is off. The app never sees a Google token or password.
+- **Permissions:** exactly two. `calendar.freebusy` (busy time ranges only) and `calendar.app.created` (make a calendar of our own and manage its events). The API checks which were granted, because people can untick one on Google's screen; a partial grant is revoked and explained.
+- **The three steps:**
+  1. The signed-in app asks to start. The API stores a hash of a random `state` and an encrypted PKCE verifier, for 10 minutes, and returns Google's consent page. The app opens it in the system's sign-in browser.
+  2. Google sends the browser to `/calendar/google/callback`. Nobody is signed in there, so it only passes the answer on to the app's own address, which was checked against a short list when the sign-in started.
+  3. The signed-in app hands the answer in. It must be the account that started, and it works once. Only then is the code exchanged for tokens.
+- **Why not finish in the callback:** someone could start connecting, send the consent link to another person, and end up with that person's calendar on their own account. Step 3 stops it; a test covers it.
+- **PKCE:** Google documents it for installed apps, not on the web-server page. Google's sign-in page accepted a request carrying it; the exchange is only proven once a real account connects. It stops a stolen code being used in another sign-in.
+- **At rest:** both tokens are encrypted with Fernet (`cryptography`, Apache-2.0 or BSD). The keys are in `TOKEN_ENCRYPTION_KEYS`, with no built-in default: a key in the source protects nothing. The first key encrypts and all decrypt, so a key can be replaced. `make calendar-key` adds one.
+- **When Google ends access** (after 7 days in Testing, or removed by the person): the tokens are wiped, the status becomes "needs reconnecting", and nothing else is lost. Checking the status renews an expired token, about once an hour at most, so "Connected" stays true.
+- **Disconnecting** removes the DewBetter calendar first if asked, then revokes. If removal fails the connection is kept, because afterwards nothing can be deleted.
+- **Rejected:**
+  - **Tokens on the phone:** the planner couldn't use them.
+  - **google-auth and google-api-python-client:** much larger than the seven calls needed, and harder to explain line by line.
+  - **The broad `calendar` scope:** it can read every event.
+  - **Asking for the person's email to show which account is connected:** a third permission for a label.
+- **Limits:** Google accepts only `localhost` or public HTTPS callbacks, so connecting works in the simulator, not on a physical phone, until the API has a public address. Only the main calendar's busy times are read: listing the others needs another permission.
+
+## D-052 — Calendar tools: what a model may not do is refused in code
+
+- **Date / phase:** 2026-12-01 · Phase 9 · **Accepted**
+- **Decision:** `app/calendar/tools.py` has four functions for the Phase 10 planner: read busy times, and create, move and delete a routine session. They aren't HTTP endpoints, apart from reading busy times.
+- **Refused in code:** any calendar but DewBetter's; any event DewBetter didn't create for this person; another person's rules; dates in the past or over 60 days ahead; more than 31 days of busy times at once; unbounded text.
+- **No duplicates:** each event's ID is chosen before the call, so repeating a call whose reply was lost is safe. Making the calendar itself isn't repeatable, so it isn't retried.
+- **Retries:** 0.5, 1 and 2 seconds, for rate limits, 5xx and lost connections. Nothing else is retried.
+- **Every event sent** leaves a row in `calendar_sync_log`, one per schedule rule, with a short reason if it failed. Google's replies and tokens are never stored or logged.
+- **A session is one 15-minute event**, named after the routine, listing its products in order. It is marked free and private: it shouldn't make anyone look busy, or show colleagues a skincare routine. One reminder at the start.
+- **Usual times** (07:30 and 22:00 to begin with) and the time zone live in `calendar_preferences`, apart from the connection, because a plan exists without Google.
+- **Testing:** `tests/google.py` is a stand-in that follows Google's documented rules, and the tests can't reach the network. `scripts/fake_google.py` puts it behind a local server, so the app's whole flow runs in the simulator without a Google account. Eight safety checks were broken on purpose; the tests catch all eight, one after a weak test was fixed.
+
+## D-053 — Screens showing the same data share every fresh copy
+
+- **Date / phase:** 2026-12-01 · Phase 9 · **Accepted**
+- **Problem:** tabs stay mounted. When one screen fetched newer data, others kept showing theirs; the calendar flow found Today still calling a dead connection connected.
+- **Decision:** writing to the offline cache tells every screen showing that key, which then shows the same copy without fetching again.
+- **Rejected:** a data library such as TanStack Query. It would do this and more, but replaces about 90 readable lines with a dependency and a second cache beside SQLite.

@@ -1,6 +1,6 @@
 # Database schema
 
-Thirteen tables in Postgres 17, created by the Alembic migrations in `backend/alembic/versions/`. Models live in `backend/app/models/`. The decisions behind the design are in `DECISION_LOG.md`, entries D-010 to D-016, plus D-017 for refresh tokens and D-025 to D-029 for the ingredient database and matching.
+Sixteen tables in Postgres 17, created by the Alembic migrations in `backend/alembic/versions/`. Models live in `backend/app/models/`. The decisions behind the design are in `DECISION_LOG.md`, entries D-010 to D-016, plus D-017 for refresh tokens D-025 to D-029 for the ingredient database and matching, and D-051 to D-052 for Google Calendar.
 
 ## Relationships
 
@@ -23,6 +23,9 @@ erDiagram
     users ||--o{ calendar_sync_log : logs
     users ||--o{ refresh_tokens : "signed in with"
     product_schedule_rules |o--o{ calendar_sync_log : wrote
+    users ||--o| google_connections : "connected to"
+    users ||--o{ google_connect_attempts : "connecting"
+    users ||--o| calendar_preferences : "usual times"
 ```
 
 ## Tables
@@ -40,7 +43,10 @@ erDiagram
 | `ingredient_interactions` | shared | Never-together rules between two ingredients, each with a citation. The source's `reason` and DewBetter's `interpretation` (where the rule goes further than the source) are stored apart. Generated from the group rules in `rules.toml`: 31 pairs. |
 | `product_conflicts` | user | Never-together marks between two products, derived or user-declared. |
 | `scans` | user | Submitted ingredient text, from OCR or typed, with the ingredient list taken from it and how: by the cleanup model, by the splitter, or by the splitter as a fallback. Photos are never stored. |
-| `calendar_sync_log` | user | Append-only record of every Google Calendar write. |
+| `calendar_sync_log` | user | Append-only record of every event sent to Google Calendar. |
+| `google_connections` | user, at most one | The Google connection: status, both tokens encrypted, granted permissions, and the DewBetter calendar's ID. Has a refresh token exactly while connected. |
+| `google_connect_attempts` | user | Sign-ins with Google in progress: a hash of `state`, the PKCE verifier encrypted. Deleted once used. |
+| `calendar_preferences` | user, at most one | Usual morning and evening times, and the time zone they are in. |
 | `refresh_tokens` | user | SHA-256 hashes of issued refresh tokens, each usable once. |
 
 Deleting a user deletes every row they own. The shared ingredient tables are untouched.
@@ -74,8 +80,6 @@ These are constraints in Postgres, not just API validation, and each one has a t
 
 | Missing | Arrives in |
 |---|---|
-| Google OAuth tokens, encrypted | Phases 9 and 11 |
 | Agent runs and reasoning traces | Phase 10 |
-| Preferred morning and evening times for calendar events | Phases 9 and 10 |
 
 The matcher's character n-gram vectors are not stored in the database. They are built in memory from the ingredient names in under half a second, and rebuilt whenever the table changes (DECISION_LOG.md D-027).

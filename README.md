@@ -18,7 +18,7 @@ Built in phases. Each phase is reviewed before the next starts.
 | 6 | OCR-cleanup model fine-tuning (QLoRA) | Done |
 | 7 | Full scan pipeline + latency benchmarks | Done |
 | 8 | Mobile UI | Done. The live-viewfinder stretch goal isn't built yet |
-| 9 | Google Calendar OAuth + read/write tools | Not started |
+| 9 | Google Calendar OAuth + read/write tools | Built; live check with a real account pending |
 | 10 | Agentic routine scheduler | Not started |
 | 11 | Security pass | Not started |
 | 12 | CI | Not started |
@@ -132,9 +132,21 @@ Expo (React Native, TypeScript), run in Expo Go during development. Its look com
 - **Shelf:** products as cards with clash counts and filters. A new product gets a toast that names what it clashes with. Never-together marks show DewBetter's own reading in a separate dashed note.
 - **Routines:** each product has a time of day and a frequency, in an order you can change. A week strip shows whether clashing products can alternate.
 - **Today:** this morning's or tonight's routine products, clashes worth a look, and recent scans. Choosing which days is the planner's job (Phase 10).
+- **Google Calendar:** connect, set your usual times, reconnect or disconnect, under You. Nothing is written to it until the Phase 10 planner.
 - **Offline:** every screen keeps its last copy in SQLite and shows it, with its age, when the API can't be reached. Changes need the API (D-041).
 
-The sign-in refresh token is kept in the iOS Keychain (D-040). What the design shows that isn't built yet, and why, is in D-049. Four Maestro flows in `mobile/e2e/` cover onboarding, a real photo scan, products and routines, and offline mode.
+The sign-in refresh token is kept in the iOS Keychain (D-040). What the design shows that isn't built yet, and why, is in D-049. Five Maestro flows in `mobile/e2e/` cover onboarding, a real photo scan, products and routines, offline mode, and Google Calendar against a pretend Google.
+
+## Google Calendar
+
+Optional, and off until it is set up. DewBetter asks for two permissions: when you're busy (time ranges, nothing else), and a calendar of its own to write to. Google tokens are encrypted in the database (D-051).
+
+1. In the [Google Cloud console](https://console.cloud.google.com/), make a project, turn on the **Google Calendar API**, and set up **Google Auth Platform**: audience **External**, yourself as a **test user**, and the scopes `.../auth/calendar.freebusy` and `.../auth/calendar.app.created`.
+2. Create a client of type **Web application** with the redirect URI `http://localhost:8000/calendar/google/callback`.
+3. Put `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `backend/.env`, and run `make calendar-key`.
+4. Restart the API, then connect in the app: You → Google Calendar. This works in the iOS simulator; a physical phone needs a public HTTPS address, because Google refuses local network addresses.
+
+To try it without a Google account, run `make fake-google` and `make backend-fake-google` instead. `backend/scripts/try_calendar.py` checks the tools against a connected account.
 
 ## API so far
 
@@ -163,10 +175,14 @@ Interactive docs with request and response schemas are at `/docs` while the API 
 | `POST /scans/text` | The same for a typed or pasted ingredient list. |
 | `GET /scans`, `GET /scans/{id}` | Your recent scans, newest first; or one scan, analysed again against your current profile and products. |
 | `GET`, `POST /conflicts` | Never-together marks between your products: derived from ingredient rules, or declared by you. |
+| `GET /calendar`, `PUT /calendar/preferences` | Google connection status and usual times; change the usual times. |
+| `POST /calendar/google/start`, `POST …/complete`, `POST …/disconnect` | Connect Google Calendar (D-051), and end the connection, optionally removing the DewBetter calendar. |
+| `GET /calendar/google/callback` | Where Google sends the browser. Only passes the answer on to the app. |
+| `GET /calendar/busy` | When your main Google calendar is busy: time ranges only, at most 31 days. |
 | `GET /ingredients/{id}` | One ingredient: other names with their sources, CosIng functions, DewBetter groups with sources, and the flags (for your profile) and never-together rules it's part of. |
 | `DELETE /conflicts/{id}` | Remove a mark you declared. Derived marks change with the products' ingredients. |
 
-Every endpoint except health, metrics and the first four auth routes needs `Authorization: Bearer <access_token>`.
+Every endpoint except health, metrics, the first four auth routes and Google's callback needs `Authorization: Bearer <access_token>`.
 
 ## OCR-cleanup model
 
