@@ -1,6 +1,6 @@
 # Common commands. Each target is a plain shell line or two, so you can also run them by hand.
 
-.PHONY: db-setup backend-install backend-dev backend-test backend-coverage backend-lint migrate load-ingredients evaluate-matching ml-install ml-test ml-data ml-bundle ml-label ml-export benchmark calendar-key fake-google backend-fake-google mobile-start mobile-check e2e e2e-offline e2e-calendar
+.PHONY: db-setup backend-install backend-dev backend-test backend-coverage backend-lint migrate load-ingredients evaluate-matching ml-install ml-test ml-data ml-bundle ml-label ml-export benchmark calendar-key fake-google backend-fake-google mobile-start mobile-ios mobile-check e2e e2e-offline e2e-calendar
 
 # Create the dewbetter role and databases in local Postgres 17.
 db-setup:
@@ -80,6 +80,11 @@ backend-fake-google:
 # Start the Expo dev server. Press i for the iOS simulator, or scan the QR code with Expo Go.
 mobile-start:
 	cd mobile && npx expo start
+
+# Build DewBetter as its own app in the iOS simulator (no Expo Go), then start Metro. Needs Xcode.
+# The first build takes several minutes; later ones reuse it.
+mobile-ios:
+	cd mobile && npx expo run:ios
 
 # Typecheck, lint and unit-test the app.
 mobile-check:

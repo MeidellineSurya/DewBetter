@@ -104,7 +104,8 @@ cd backend && .venv/bin/alembic revision --autogenerate -m "describe the change"
 
 ```bash
 cd mobile && npm install
-make mobile-start      # press i for the iOS simulator
+make mobile-ios        # build DewBetter as its own app in the iOS simulator (needs Xcode)
+make mobile-start      # or run it inside Expo Go: press i for the iOS simulator
 make mobile-check      # typecheck, lint and unit tests
 make e2e               # tap through the app in the simulator (mobile/e2e/README.md)
 ```
