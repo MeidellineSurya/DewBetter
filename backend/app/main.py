@@ -12,6 +12,7 @@ from app.api import (
     health,
     ingredients,
     metrics,
+    plans,
     products,
     profile,
     routines,
@@ -34,6 +35,7 @@ def create_app() -> FastAPI:
     app.include_router(conflicts.router)
     app.include_router(ingredients.router)
     app.include_router(calendar.router)
+    app.include_router(plans.router)
     return app
 
 

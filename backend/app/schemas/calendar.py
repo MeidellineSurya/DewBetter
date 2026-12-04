@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field, field_validator
 from app.schemas.common import StrictInput
 
 
-def _known_zone(value: str) -> str:
+def known_zone(value: str) -> str:
     if value not in available_timezones():
         raise ValueError("unknown time zone")
     return value
@@ -46,7 +46,7 @@ class PreferencesIn(StrictInput):
     @field_validator("time_zone")
     @classmethod
     def _zone(cls, value: str) -> str:
-        return _known_zone(value)
+        return known_zone(value)
 
     @field_validator("morning_time", "evening_time")
     @classmethod
@@ -73,7 +73,7 @@ class ConnectCompleteIn(StrictInput):
     @field_validator("time_zone")
     @classmethod
     def _zone(cls, value: str) -> str:
-        return _known_zone(value)
+        return known_zone(value)
 
 
 class DisconnectIn(StrictInput):
