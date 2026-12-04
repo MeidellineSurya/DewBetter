@@ -1,0 +1,122 @@
+# Plan my week, without Google Calendar: two clashing products, both every other evening,
+# can't each have 4 turns in 7 days. The plan asks which turn to give up, then is approved,
+# shown on Today, and its trace can be read. Run the API with PLANNER=rules (README), so the
+# week is the same every run; the model itself is measured by scripts/evaluate_planner.py.
+appId: host.exp.Exponent
+---
+- runFlow: subflows/sign-up.yaml
+- runFlow:
+    file: subflows/add-product.yaml
+    env:
+      NAME: "Night serum"
+      INGREDIENTS: "Aqua, Retinol, Glycerin"
+- runFlow:
+    file: subflows/add-product.yaml
+    env:
+      NAME: "AHA toner"
+      INGREDIENTS: "Aqua, Glycolic Acid"
+
+# A routine with both every other evening.
+- tapOn:
+    id: "tab-routines"
+- tapOn:
+    id: "routine-new"
+- tapOn:
+    id: "routine-name"
+- inputText: "Wind down"
+- tapOn:
+    id: "routine-create"
+- extendedWaitUntil:
+    visible: "No products in this routine yet."
+    timeout: 10000
+- tapOn:
+    id: "routine-add-product"
+- tapOn: "Night serum"
+- tapOn:
+    id: "freq-every-n-days"
+- tapOn:
+    id: "rule-save"
+- extendedWaitUntil:
+    visible:
+      id: "routine-add-product"
+    timeout: 10000
+- tapOn:
+    id: "routine-add-product"
+- tapOn: "AHA toner"
+- tapOn:
+    id: "freq-every-n-days"
+- tapOn:
+    id: "rule-save"
+- extendedWaitUntil:
+    visible: "Fits: both are every other evening, so they can alternate."
+    timeout: 10000
+- tapOn:
+    id: "top-bar-back"
+
+# Plan the week from today.
+- tapOn:
+    id: "plan-my-week"
+- extendedWaitUntil:
+    visible: "Your week, proposed"
+    timeout: 30000
+- assertVisible: "Planned without the assistant"
+- assertVisible: "AHA toner & Night serum kept apart"
+- assertVisible: "1 question"
+- assertVisible: "AHA toner doesn’t fit .* evening" # beside the session, which stays as planned
+- takeScreenshot: 01-proposed
+
+# The question: a clash costs the toner a turn.
+- tapOn:
+    id: "plan-answer"
+- extendedWaitUntil:
+    visible: "Question 1 of 1"
+    timeout: 10000
+- assertVisible: "AHA toner doesn’t fit .* evening"
+- takeScreenshot: 02-question
+- tapOn: "Skip one turn of AHA toner this week"
+- tapOn:
+    id: "question-answer"
+- extendedWaitUntil:
+    visible:
+      id: "plan-approve"
+    timeout: 10000
+- takeScreenshot: 03-answered
+
+# Approve: saved in DewBetter only, since Google isn't connected.
+- tapOn:
+    id: "plan-approve"
+- extendedWaitUntil:
+    visible: "Your week is planned"
+    timeout: 15000
+- assertVisible: "Your plan is saved in DewBetter.*"
+- takeScreenshot: 04-planned
+
+# The trace: every step, ending with the person's answer and approval.
+- scrollUntilVisible:
+    element:
+      id: "plan-trace"
+- tapOn:
+    id: "plan-trace"
+- extendedWaitUntil:
+    visible: "How this was planned"
+    timeout: 10000
+- assertVisible: "No Google Calendar is connected, so there are no busy times to plan around."
+- assertVisible: "get_routines"
+- takeScreenshot: 05-trace
+- tapOn:
+    id: "top-bar-back"
+- scrollUntilVisible: # the plan page is still scrolled down to its trace link
+    element:
+      id: "top-bar-back"
+    direction: UP
+- tapOn:
+    id: "top-bar-back"
+
+# Today shows this morning's or tonight's session from the plan.
+- tapOn:
+    id: "tab-today"
+- extendedWaitUntil:
+    visible:
+      id: "today-plan"
+    timeout: 10000
+- takeScreenshot: 06-today

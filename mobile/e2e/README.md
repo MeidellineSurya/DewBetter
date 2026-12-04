@@ -9,6 +9,7 @@
 | `03-products-and-routine.yaml` | A new account starts empty; two products added through Scan → Type → Save; the toast names the new clash; the product page shows it with its source; a routine with both every other evening, where the week strip says they fit |
 | `04-offline.yaml` | With the API stopped: still signed in; the shelf, a product page and routines from the cache, with the offline banner; typing a list says you're offline |
 | `05-google-calendar.yaml` | Against a pretend Google on this Mac: say no, allow only one permission, connect, change a usual time, have Google end access, see the reconnect card, reconnect, disconnect |
+| `06-plan-my-week.yaml` | Two clashing products, both every other evening, in a routine; Plan my week proposes 7 evenings with the clash kept apart and one question (a turn that can't fit); answer it, approve, read the trace, and see tonight's session on Today. No Google Calendar involved |
 
 `subflows/` holds the steps the flows share: sign up a fresh user (skipping the profile questions), add a product through the scan sheet, dismiss iOS's "Save Password?" sheet.
 
@@ -44,6 +45,13 @@ The calendar flow never touches the real Google. It needs the pretend one, and t
 make fake-google
 make backend-fake-google   # instead of make backend-dev
 make e2e-calendar          # flow 05
+```
+
+The planning flow needs the API with the rules planner, so the week is the same on every run (the model itself is measured by `make evaluate-planner`):
+
+```bash
+PLANNER=rules make backend-dev   # instead of make backend-dev
+make e2e-plan                    # flow 06, about a minute
 ```
 
 Screenshots of every checked screen, and the screen at any failure, are saved under `~/.maestro/tests/`. Pass `--test-output-dir <dir>` to `maestro test` to put them somewhere else.
