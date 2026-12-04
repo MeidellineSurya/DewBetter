@@ -1,6 +1,6 @@
 # Common commands. Each target is a plain shell line or two, so you can also run them by hand.
 
-.PHONY: db-setup backend-install backend-dev backend-test backend-coverage backend-lint migrate load-ingredients evaluate-matching ml-install ml-test ml-data ml-bundle ml-label ml-export benchmark calendar-key fake-google backend-fake-google mobile-start mobile-ios mobile-check e2e e2e-offline e2e-calendar
+.PHONY: db-setup backend-install backend-dev backend-test backend-coverage backend-lint migrate load-ingredients evaluate-matching ml-install ml-test ml-data ml-bundle ml-label ml-export benchmark calendar-key fake-google backend-fake-google evaluate-planner plan-trace mobile-start mobile-ios mobile-check e2e e2e-offline e2e-calendar e2e-plan
 
 # Create the dewbetter role and databases in local Postgres 17.
 db-setup:
@@ -77,6 +77,15 @@ FAKE_GOOGLE = http://localhost:9009
 backend-fake-google:
 	cd backend && GOOGLE_CLIENT_ID=fake-client-id GOOGLE_CLIENT_SECRET=fake-client-secret GOOGLE_AUTH_URL=$(FAKE_GOOGLE)/auth GOOGLE_TOKEN_URL=$(FAKE_GOOGLE)/token GOOGLE_REVOKE_URL=$(FAKE_GOOGLE)/revoke GOOGLE_CALENDAR_API_URL=$(FAKE_GOOGLE)/calendar/v3 .venv/bin/uvicorn app.main:app --port 8000
 
+# Measure the planning models against the rules planner on the same weeks (docs/benchmarks/).
+# Needs Ollama with the models pulled; uses the GPU for about 10 minutes.
+evaluate-planner:
+	cd backend && .venv/bin/python scripts/evaluate_planner.py
+
+# How the newest plan was made, step by step. PLAN=<id> for another one.
+plan-trace:
+	cd backend && .venv/bin/python scripts/show_plan_trace.py $(PLAN)
+
 # Start the Expo dev server. Press i for the iOS simulator, or scan the QR code with Expo Go.
 mobile-start:
 	cd mobile && npx expo start
@@ -104,3 +113,8 @@ e2e-offline:
 # Flow 05, Google Calendar. Needs make fake-google and make backend-fake-google running.
 e2e-calendar:
 	cd mobile && MAESTRO_CLI_NO_ANALYTICS=1 $(MAESTRO) test -e EXPO_URL='$(EXPO_URL)' e2e/05-google-calendar.yaml
+
+# Flow 06, planning a week. Run the API with the rules planner, so the week is the same every
+# time: PLANNER=rules make backend-dev
+e2e-plan:
+	cd mobile && MAESTRO_CLI_NO_ANALYTICS=1 $(MAESTRO) test -e EXPO_URL='$(EXPO_URL)' e2e/06-plan-my-week.yaml

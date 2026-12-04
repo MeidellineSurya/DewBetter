@@ -1,6 +1,6 @@
 # DewBetter
 
-A mobile app that reads a skincare product's ingredient label, flags ingredients that are risky for *your* skin profile, and schedules your routine into Google Calendar with an agent that reasons over spacing and interaction rules. For example: retinol every other night, never on the same day as an exfoliant, vitamin C mornings only.
+A mobile app that reads a skincare product's ingredient label, flags ingredients that are risky for *your* skin profile, and plans your week with a local agent that works through spacing and interaction rules, then copies the plan to Google Calendar once you approve it. For example: retinol every other night, never on the same day as an exfoliant, vitamin C mornings only.
 
 Everything runs on free tools: local Postgres, a local LLM via Ollama, free-tier GPUs for fine-tuning, and Google's free Calendar API quota. No paid API keys.
 
@@ -18,8 +18,8 @@ Built in phases. Each phase is reviewed before the next starts.
 | 6 | OCR-cleanup model fine-tuning (QLoRA) | Done |
 | 7 | Full scan pipeline + latency benchmarks | Done |
 | 8 | Mobile UI | Done. The live-viewfinder stretch goal isn't built yet |
-| 9 | Google Calendar OAuth + read/write tools | Built; live check with a real account pending |
-| 10 | Agentic routine scheduler | Not started |
+| 9 | Google Calendar OAuth + read/write tools | Done. Checked with a real account |
+| 10 | Agentic routine scheduler | Done |
 | 11 | Security pass | Not started |
 | 12 | CI | Not started |
 
@@ -38,8 +38,8 @@ The cleanup model is the bottleneck. Its slowest scans are repetition loops that
 ## Repository layout
 
 ```
-backend/   FastAPI API, SQLAlchemy + Alembic, latency metrics. The Phase 10 agent will live here too.
-           app/ingredients/ is the matching engine; data/cosing/ holds the ingredient data snapshot.
+backend/   FastAPI API, SQLAlchemy + Alembic, latency metrics. app/ingredients/ is the matching engine;
+           data/cosing/ holds the ingredient data snapshot; app/agent/ is the routine planner.
 mobile/    Expo (React Native, TypeScript) app
 ml/        OCR-cleanup model: training data, QLoRA script, Colab notebook, evaluation. Own environment.
 infra/     Local setup scripts
@@ -132,11 +132,12 @@ Expo (React Native, TypeScript), run in Expo Go during development. Its look com
 - **Ingredient detail:** tap a recognised ingredient for its DewBetter group and sources, CosIng's functions in CosIng's own words, where it sits on the label, and the flags and never-together rules it's part of.
 - **Shelf:** products as cards with clash counts and filters. A new product gets a toast that names what it clashes with. Never-together marks show DewBetter's own reading in a separate dashed note.
 - **Routines:** each product has a time of day and a frequency, in an order you can change. A week strip shows whether clashing products can alternate.
-- **Today:** this morning's or tonight's routine products, clashes worth a look, and recent scans. Choosing which days is the planner's job (Phase 10).
-- **Google Calendar:** connect, set your usual times, reconnect or disconnect, under You. Nothing is written to it until the Phase 10 planner.
+- **Plan my week:** the planner proposes 7 days, day by day, with your busy times and any questions. You answer, approve, and can read how it was planned, step by step (see Routine planner below).
+- **Today:** this morning's or tonight's session from your plan, at its planned time (or, before you plan, the routines' products), clashes worth a look, and recent scans.
+- **Google Calendar:** connect, set your usual times, reconnect or disconnect, under You. Nothing is written to it until you approve a week.
 - **Offline:** every screen keeps its last copy in SQLite and shows it, with its age, when the API can't be reached. Changes need the API (D-041).
 
-The sign-in refresh token is kept in the iOS Keychain (D-040). What the design shows that isn't built yet, and why, is in D-049. Five Maestro flows in `mobile/e2e/` cover onboarding, a real photo scan, products and routines, offline mode, and Google Calendar against a pretend Google.
+The sign-in refresh token is kept in the iOS Keychain (D-040). What the design shows that isn't built yet, and why, is in D-049. Six Maestro flows in `mobile/e2e/` cover onboarding, a real photo scan, products and routines, offline mode, Google Calendar against a pretend Google, and planning a week.
 
 ## Google Calendar
 
@@ -147,7 +148,44 @@ Optional, and off until it is set up. DewBetter asks for two permissions: when y
 3. Put `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `backend/.env`, and run `make calendar-key`.
 4. Restart the API, then connect in the app: You → Google Calendar. This works in the iOS simulator; a physical phone needs a public HTTPS address, because Google refuses local network addresses.
 
+Approving a week copies its sessions to a calendar called DewBetter; nothing else in your Google account is changed.
+
 To try it without a Google account, run `make fake-google` and `make backend-fake-google` instead. `backend/scripts/try_calendar.py` checks the tools against a connected account.
+
+## Routine planner
+
+**Plan my week** proposes the next 7 days: which products go on which mornings and evenings. It keeps each product's frequency, spacing and time of day, keeps never-together products apart, and plans around your busy times.
+
+It is a ReAct-style agent with tool use, constraint checking and human-in-the-loop escalation (`backend/app/agent/`, DECISION_LOG.md D-054):
+
+1. **The loop.** A local model in Ollama (qwen2.5:7b) is given nine tools and replies with one tool call at a time. The API runs the call and sends back the result. This repeats until the model calls `finish`, for at most 40 replies. The loop is about 150 lines of our own code, with no framework.
+2. **The tools** read your routines and busy times, suggest the ways a product fits the week, schedule and unschedule products, move a session's time, check the plan, ask you a question, and finish.
+3. **The checks are plain code, not the model.** Every change is checked before it's made: how often, spacing, morning or evening, clashes, busy times, sensible hours. So the plan never breaks a rule, whatever the model calls. `finish` is refused while any problem is neither fixed nor asked about.
+4. **Asking instead of guessing.** When a rule can't be kept, for example an evening that's busy from 19:00 to midnight, the model calls `ask_person`. The question's words and choices come from the checks, so they state your calendar correctly, and each choice is tested before it's offered. The questions appear with the proposed week; you answer, then approve.
+5. **Nothing reaches Google until you approve.** Then plain code copies exactly the sessions you saw. The model has no tool that writes to Google.
+6. **If the model fails** (Ollama is down, or it runs out of replies), a rules planner makes the week with the same tools, and the plan says "Planned without the assistant". Set `PLANNER=rules` to use it always.
+
+**The trace.** Every step is saved as it happens: each model reply with its time and token counts, each tool call with its arguments, the model's one-line reason and the result, any reminders, and your answers. Read it in the app ("How this was planned"), at `GET /plans/{id}/trace`, or with `make plan-trace`.
+
+**Measured, not assumed** (`make evaluate-planner`, DECISION_LOG.md D-055). Each planner got the same 9 test weeks on the M5. Each week was built to test one thing: a clash, a busy evening, history, or a week that can't fit.
+
+| Planner | Weeks finished | Questions | Turns left out | Model replies | Refused calls | Time, all 9 weeks |
+|---|---|---|---|---|---|---|
+| Rules planner | 9 of 9 | 5 | 8 | none | 0 | 0.4 s |
+| **qwen2.5:7b** (the default) | **9 of 9** | 6 | 12 | 90 | 2 | 195 s: 14 s a week typically, 61 s at most |
+| qwen2.5:3b | 8 of 9 | 7 | 14 | 124 | 0 | 146 s |
+| llama3.2:3b | 3 of 9 | 1 | 7 | 143 | 72 | 131 s |
+
+"Turns left out" counts the turns a plan's questions ask you to give up, in the weeks it finished. Seven of the rules planner's eight come from one week, where two daily products can't share a day; no plan can avoid those.
+
+What this shows, honestly:
+
+- **The rules planner is as good or better on these weeks,** and instant. The model's plans are valid only because the checks make anything else impossible.
+- **The model's choices are sensible but not better.** It tends to ask about leaving a product out of a busy evening, where the rules planner keeps the product in and offers a later time.
+- **It got here only after the tools were changed for it.** Every result now says what to do next, and arguments are read leniently. Before those changes, the same models finished 7 of 9 weeks at best, and a loophole let one ask a question instead of placing turns that fit. The checks now refuse that, and a test covers it.
+- **Smaller models do worse.** qwen2.5:3b is faster but loops more; llama3.2:3b mostly sends calls that are refused.
+
+The agent is real and inspectable, but on weeks this size its value is in its trace and in showing what a small local model can and can't be trusted with.
 
 ## API so far
 
@@ -182,6 +220,11 @@ Interactive docs with request and response schemas are at `/docs` while the API 
 | `GET /calendar/busy` | When your main Google calendar is busy: time ranges only, at most 31 days. |
 | `GET /ingredients/{id}` | One ingredient: other names with their sources, CosIng functions, DewBetter groups with sources, and the flags (for your profile) and never-together rules it's part of. |
 | `DELETE /conflicts/{id}` | Remove a mark you declared. Derived marks change with the products' ingredients. |
+| `POST /plans` | Start a draft for 7 days from a date (today by default). Answers 202 at once; the planner runs in the background. |
+| `GET /plans/{id}`, `GET /plans/current` | A plan: its days, sessions, busy times and questions, and the planner's progress while drafting. Or the approved plan in force today. |
+| `POST /plans/{id}/answers` | Answer one of the plan's questions. |
+| `POST /plans/{id}/approve`, `POST /plans/{id}/copy` | Approve the week; it's copied to Google Calendar in the background if connected. Copy again after a failure. |
+| `GET /plans/{id}/trace` | Every step of how the plan was made. |
 
 Every endpoint except health, metrics, the first four auth routes and Google's callback needs `Authorization: Bearer <access_token>`.
 

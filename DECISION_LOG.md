@@ -84,7 +84,7 @@ Every non-trivial architecture decision, the alternatives rejected, and why. Ent
 
 ## D-009 — Agent orchestration: hand-rolled ReAct loop vs LangGraph
 
-- **Date / phase:** 2026-11-04 · Phase 1 · **Open: decide at the start of Phase 10**
+- **Date / phase:** 2026-11-04 · Phase 1 · **Decided in Phase 10: a hand-rolled loop (D-054)**
 - **Recommendation:** a hand-rolled loop.
 
 | | Hand-rolled loop | LangGraph |
@@ -704,7 +704,7 @@ Every non-trivial architecture decision, the alternatives rejected, and why. Ent
 
 ## D-051 — Connecting Google: the API holds the connection, the app hands in the answer
 
-- **Date / phase:** 2026-12-01 · Phase 9 · **Accepted; live check with a real account pending**
+- **Date / phase:** 2026-12-01 · Phase 9 · **Accepted; checked with a real account on 2026-12-03** (connected, both permissions granted, busy times read; nothing written)
 - **Who holds the tokens:** the API. The Phase 10 planner runs there and needs the calendar when the phone is off. The app never sees a Google token or password.
 - **Permissions:** exactly two. `calendar.freebusy` (busy time ranges only) and `calendar.app.created` (make a calendar of our own and manage its events). The API checks which were granted, because people can untick one on Google's screen; a partial grant is revoked and explained.
 - **The three steps:**
@@ -741,3 +741,114 @@ Every non-trivial architecture decision, the alternatives rejected, and why. Ent
 - **Problem:** tabs stay mounted. When one screen fetched newer data, others kept showing theirs; the calendar flow found Today still calling a dead connection connected.
 - **Decision:** writing to the offline cache tells every screen showing that key, which then shows the same copy without fetching again.
 - **Rejected:** a data library such as TanStack Query. It would do this and more, but replaces about 90 readable lines with a dependency and a second cache beside SQLite.
+
+## D-054 — The planner: a hand-rolled ReAct loop over tools that check everything
+
+- **Date / phase:** 2026-12-04 · Phase 10 · **Accepted.** Settles D-009.
+- **The loop** (`backend/app/agent/loop.py`, about 150 lines):
+  1. Send the conversation and the tool list to the local model through Ollama's `/api/chat`.
+  2. The model replies with a tool call.
+  3. Run the call. The tool checks it before changing anything, and its result goes back into the conversation.
+  4. Repeat until the model calls `finish`, or it has used 40 replies.
+  Temperature 0, so the same week gives the same steps.
+- **Who decides what:**
+  - **Code decides what's allowed.** `constraints.py` holds the rules: how often, spacing, morning or evening, clashes, busy times, the hours a session may start, and the past. `suggestions.py` finds the ways a product fits the week by trying every set of days (at most 127). `questions.py` writes the questions.
+  - **The model decides the order of work:** which product to place first, which suggestion to take, whether to move a session's time, and when to stop and ask.
+  - **The person** answers the questions and approves the week.
+- **The tools:** `get_routines`, `get_busy_times`, `suggest_days`, `schedule` (adds slots), `unschedule`, `set_time` (a free time within 90 minutes of the usual time), `check_plan`, `ask_person` and `finish`.
+  - `finish` is refused while any problem is neither fixed nor asked about.
+  - It is also refused while a product is missing more turns than it has to. Without that, a model could place one turn, ask, and leave the person to skip the rest; qwen2.5:7b did exactly that in the app.
+- **Asking, not guessing:**
+  - The questions are part of the proposed week, shown with it, as on the design board. Planning never pauses mid-run, so no saved conversation is needed.
+  - There are two kinds of question: a session busy with nothing free nearby, and a product that can't have a turn because of a clash or a busy time.
+  - The words and choices come from the checks, never from the model, so a small model can't misstate someone's calendar. Every choice is tried on a copy of the plan first.
+  - "I'll pick a time" is always offered for a busy session, and the person's time is accepted even inside a busy time.
+- **Writing to Google:** after Approve, plain code copies exactly the sessions the person saw, with the Phase 9 tools. The model never has a tool that writes to Google. This was the user's choice; the brief's "only then call the calendar-write tool" holds because approval comes first.
+- **When the model fails** (Ollama is down, or the budget runs out), the rules planner (`rules_planner.py`) drives the same tools in a fixed order. The plan is marked "Planned without the assistant". This was also the user's choice. The rules planner is the baseline in D-055.
+- **The trace:** every step is a row of `plan_steps`, saved as it happens:
+  - notes from the code (reading the calendar, which planner ran)
+  - each model reply, with its time and token counts
+  - each tool call, with its arguments, the model's one-line `why` and the result
+  - reminders sent when the model replied without calling a tool
+  - the person's answers and approval
+
+  It can be read at `GET /plans/{id}/trace`, on the app's "How this was planned" screen, and with `scripts/show_plan_trace.py`.
+- **Made for small models, after measuring (D-055):**
+  - Every tool result has a `next` list, worked out by the checks.
+  - Arguments are read leniently: a product's name for its key, a list written as one string, a slot written as an object, unknown arguments ignored.
+  - The model's reasoning goes in each call's `why` argument instead of text before the call. These models either write or call in one reply, not both.
+- **Rejected:**
+  - **LangGraph:** its main gain, pausing for a person mid-run, isn't needed when questions are part of the proposed week.
+  - **The model writing the questions:** it could misstate busy times.
+  - **The model holding the write tool:** a write to someone's real calendar shouldn't depend on a 7B model's tool choice.
+  - **A model-only planner with one check at the end:** in the first runs, models miscounted spacing and picked clashing days.
+
+## D-056 — Plans are 7-day windows, and the latest approval is in force
+
+- **Date / phase:** 2026-12-04 · Phase 10 · **Accepted**
+- **A plan covers 7 days** from the day it starts: today, or the day after the last plan. Rolling windows avoid defining part-weeks; "3 times a week" means 3 times in those 7 days.
+- **Planning again replaces the rest:** each day follows the most recently approved plan that covers it. Older plans stay, as history. Spacing counts from each product's last use in the 14 days before, by the plan in force on each day.
+- **Drafting runs in the background:**
+  - `POST /plans` answers 202 at once, and a FastAPI background task runs the planner. The app checks every 1.5 seconds and shows what the planner is doing.
+  - Limit: this runs inside the API process, so a restart cuts a draft off. It is marked failed after 15 minutes without a step. A job queue (RQ, Celery) would survive restarts but isn't needed for one process.
+- **Tables:**
+  - `plans`, `plan_sessions` and `plan_uses` are relational, because Today, the Google copy and the history query them.
+  - `plan_questions` keeps its choices as JSON.
+  - `plan_steps` is the trace.
+  - Busy times and skipped turns are JSON on `plans`, because they're only ever read back whole.
+- **One session per morning or evening,** with every routine's products in it, and one Google event per session.
+- **Out of date:** a plan records a fingerprint of the routines, rules, clashes and last uses it was made from. If they change before approval, answering or approving says "Plan again".
+- **Not built:** the board's automatic drafts (when a routine changes, and every Sunday). The app says to plan again instead.
+- **Rejected:**
+  - **Monday-to-Sunday weeks:** planning on a Thursday would need rules for part-weeks.
+  - **The whole draft as one JSON document:** Today and the Google copy would have to dig sessions out of it.
+
+## D-055 — The planning model: qwen2.5:7b, measured against the rules planner
+
+- **Date / phase:** 2026-12-04 · Phase 10 · **Accepted**
+- **How it was measured:** `scripts/evaluate_planner.py` gives every planner the same 9 test weeks, in memory, on the M5. Each week tests one thing:
+  - the design board's week: a clash and a full evening
+  - two routines with no calendar
+  - an "either" product clear of a same-session clash
+  - a clash that costs a turn
+  - a product used the day before
+  - planning at noon
+  - busy evenings with time free nearby
+  - six products with two clashes and busy times
+  - two daily products that can't share a day
+
+  The models run at temperature 0, so a run repeats. Each run records whether the plan finished, how many questions it asks, how many turns it leaves out, model replies, refused calls and time. Results are in `docs/benchmarks/planner-*.json`, with the full trace of each model's run on the board's week.
+- **Candidates:** the families the brief named that fit in 16 GB: qwen2.5:3b (1.9 GB), qwen2.5:7b (4.7 GB) and llama3.2:3b (2.0 GB), all 4-bit, from Ollama's library.
+- **Three rounds, and what changed between them:**
+
+  | Round | Change | qwen2.5:7b | qwen2.5:3b | llama3.2:3b |
+  |---|---|---|---|---|
+  | 1 | Hints in every result, lenient arguments, reasons in a `why` argument, and a product left out of a busy evening can be asked about | 7 of 9 | 7 of 9 | 1 of 9 |
+  | 2 | `schedule` adds slots instead of replacing them, with an `unschedule` | 9 of 9 | 8 of 9 | 3 of 9 |
+  | 3 | Questions can't stand for turns that fit (below); the hint names the exact slots to add | 9 of 9 | 8 of 9 | 3 of 9 |
+
+  Before round 1, the first tries failed on the board's week with every model.
+  - All three wrote "Call set_time with…" as text instead of calling it: these models either write or call in one reply, not both.
+  - Llama re-read the routines in a loop.
+  - The 3B tried clashing days the suggestions had ruled out.
+- **The loophole round 3 closed:** in the app, qwen2.5:7b placed one turn of a serum, then asked about it. The question stood for every missing turn, so the person would have been offered to skip three turns that fit. `finish` now refuses that: a product may only miss the turns no option avoids. A test reproduces the case. Round 2's "finished" counts were too generous because of it.
+- **Final results (round 3):**
+
+  | Planner | Finished | Questions | Turns left out | Replies | Refused | Time, 9 weeks |
+  |---|---|---|---|---|---|---|
+  | Rules planner | 9 of 9 | 5 | 8 | none | 0 | 0.4 s |
+  | qwen2.5:7b | 9 of 9 | 6 | 12 | 90 | 2 | 195 s |
+  | qwen2.5:3b | 8 of 9 | 7 | 14 | 124 | 0 | 146 s |
+  | llama3.2:3b | 3 of 9 | 1 | 7 | 143 | 72 | 131 s |
+
+- **Decision:** qwen2.5:7b is the default (`PLANNER_MODEL`). It's the only model that finished every week. A week takes about 14 seconds typically and 61 seconds at most, which the app covers with progress from the planner's steps. The rules planner takes over whenever the model doesn't finish.
+- **Honest reading:**
+  - **The rules planner is as good or better on these weeks.** The model asked one more question in total and left out 4 more turns. On busy evenings it asks about leaving a product out, where the rules planner keeps the product in and offers a later time.
+  - **The model's plans are valid only because the checks make anything else impossible.** Its real contribution is choosing the order of work and when to ask, and on weeks this small a fixed order does as well.
+  - **Where a model could help more:** weeks with many products and conflicting wishes ("keep weekends light"), which plain rules don't express. That would need preferences the app doesn't collect yet.
+- **Rejected:**
+  - **qwen2.5:3b:** faster, but it looped on a week the 7B finished, and left out more turns.
+  - **llama3.2:3b:** most of its calls were refused for bad arguments.
+  - **A cloud model:** not free to run (brief).
+  - **A larger local model:** 14B at 4-bit (about 9 GB) wouldn't leave room for the simulator, Postgres and the cleanup model in 16 GB.
+- **Revisit if:** newer small models with better tool calling, such as Qwen3's smaller sizes, are worth trying. The script makes the comparison repeatable.
