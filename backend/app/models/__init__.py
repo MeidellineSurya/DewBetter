@@ -12,6 +12,7 @@ from app.models.calendar import (
     GoogleConnection,
 )
 from app.models.ingredient import Ingredient, IngredientInteraction
+from app.models.plan import Plan, PlanQuestion, PlanSession, PlanStep, PlanUse
 from app.models.product import Product, ProductConflict, ProductIngredient
 from app.models.profile import AvoidedIngredient, SkinProfile
 from app.models.refresh_token import RefreshToken
@@ -27,6 +28,11 @@ __all__ = [
     "GoogleConnection",
     "Ingredient",
     "IngredientInteraction",
+    "Plan",
+    "PlanQuestion",
+    "PlanSession",
+    "PlanStep",
+    "PlanUse",
     "Product",
     "ProductConflict",
     "ProductIngredient",

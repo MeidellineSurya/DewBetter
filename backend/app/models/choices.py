@@ -99,6 +99,51 @@ class SyncStatus(StrEnum):
     FAILED = "failed"
 
 
+class PlanStatus(StrEnum):
+    """Where a week's plan is in its life (DECISION_LOG.md D-054)."""
+
+    DRAFTING = "drafting"  # the planner is working on it
+    REVIEW = "review"  # ready for the person to see, perhaps with questions to answer
+    APPROVED = "approved"  # the person approved it: their schedule for its days
+    DISCARDED = "discarded"  # replaced by a newer draft before it was approved
+    FAILED = "failed"  # no plan could be made; `note` says why
+
+
+class PlannedBy(StrEnum):
+    ASSISTANT = "assistant"  # the planning model
+    RULES = "rules"  # the rules planner, because the model failed or is turned off
+
+
+class CopyStatus(StrEnum):
+    """Whether an approved plan's sessions are in Google Calendar."""
+
+    NOT_COPIED = "not_copied"  # no Google Calendar, or not approved yet
+    COPYING = "copying"
+    COPIED = "copied"
+    FAILED = "failed"  # some sessions didn't reach Google; copying again retries them
+
+
+class SessionTimeSetBy(StrEnum):
+    USUAL = "usual"  # the person's usual morning or evening time
+    PLANNER = "planner"  # moved by the planner, within 90 minutes, around a busy time
+    PERSON = "person"  # picked by the person, answering a question
+
+
+class QuestionKind(StrEnum):
+    BUSY = "busy"  # a session is busy, with nothing free nearby
+    SHORT = "short"  # a product can't have a turn it's due
+
+
+class PlanStepKind(StrEnum):
+    """One entry in a plan's trace."""
+
+    NOTE = "note"  # something the code did, like reading the calendar
+    MODEL = "model"  # a reply from the model
+    TOOL = "tool"  # a tool call, its arguments and its result
+    NUDGE = "nudge"  # a reminder sent when the model replied without calling a tool
+    PERSON = "person"  # the person answered a question or approved the plan
+
+
 class GoogleConnectionStatus(StrEnum):
     """Whether DewBetter can currently reach a person's Google Calendar."""
 
