@@ -1,14 +1,14 @@
-// The Today tab: useful before any plan exists. Scan a label, one next step, what's in this
-// morning's or tonight's routines, clashes worth a look, and recent scans. It lists how often
-// each product is used but doesn't claim *which* days: choosing days is the planner's job,
-// which comes next (DECISION_LOG.md D-047).
+// The Today tab. Scan a label, one next step, this morning's or tonight's session, clashes
+// worth a look, and recent scans. With an approved plan, the session comes from the plan, at
+// its planned time. Without one, it lists the routines' products and how often each is used,
+// without claiming *which* days: choosing days is the planner's job (DECISION_LOG.md D-047).
 
 import { useFocusEffect } from '@react-navigation/native';
 import { useCallback } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import * as api from '../api/endpoints';
-import type { RoutineOut, TimeOfDay } from '../api/types';
+import type { PlanSessionOut, RoutineOut, TimeOfDay } from '../api/types';
 import { clashIcon } from '../components/flags';
 import Icon from '../components/Icon';
 import LabelSwatch from '../components/LabelSwatch';
@@ -20,7 +20,9 @@ import { useCachedResource } from '../hooks/useCachedResource';
 import { useScanActions } from '../hooks/useScanActions';
 import { ageLabel, dateLine, greeting, interactionLabel, lensItems, scheduleLabel, shortDate } from '../lib/labels';
 import { takeScanSheetRequest } from '../lib/pendingIntent';
+import { isoDay } from '../lib/plans';
 import { routinesByProduct } from '../lib/shelf';
+import { timeLabel } from '../lib/times';
 import type { MainTabScreenProps } from '../navigation/types';
 import { invalidate } from '../storage/cache';
 import { colors, radius, space } from '../theme';
@@ -58,12 +60,44 @@ function SessionRoutine({ routine, session }: { routine: RoutineOut; session: 'a
   );
 }
 
+function PlannedSession({ session, part, onOpen }: { session: PlanSessionOut | undefined; part: 'am' | 'pm'; onOpen: () => void }) {
+  const word = part === 'am' ? 'This morning' : 'Tonight';
+  return (
+    <View style={styles.section}>
+      <View style={styles.sessionLabel}>
+        <Icon name={part === 'am' ? 'sun' : 'moon'} size={15} color={part === 'am' ? colors.am : colors.pm} />
+        <SectionTitle>{`${word}’s plan`}</SectionTitle>
+      </View>
+      <Card onPress={onOpen} style={styles.sessionCard} accessibilityLabel={`${word}’s plan`} testID="today-plan">
+        {session ? (
+          <>
+            <Muted>{`${timeLabel(session.start_time)} · from your plan`}</Muted>
+            {session.products.map((use, index) => (
+              <View key={`${use.product_name}-${index}`} style={styles.sessionRow}>
+                <Txt variant="caption" color={colors.textMuted} style={styles.number}>
+                  {index + 1}
+                </Txt>
+                <Txt variant="headline" style={styles.flex}>
+                  {use.product_name}
+                </Txt>
+              </View>
+            ))}
+          </>
+        ) : (
+          <Muted>{`Nothing planned ${part === 'am' ? 'this morning' : 'this evening'}.`}</Muted>
+        )}
+      </Card>
+    </View>
+  );
+}
+
 export default function TodayScreen({ navigation }: MainTabScreenProps<'Today'>) {
   const profile = useCachedResource('profile', api.getProfile);
   const products = useCachedResource('products', api.listProducts);
   const routines = useCachedResource('routines', api.listRoutines);
   const conflicts = useCachedResource('conflicts', api.listConflicts);
   const scans = useCachedResource('scans', api.listScans);
+  const plan = useCachedResource('plan:current', api.getCurrentPlan);
   const { takePhoto, choosePhoto, typeList, error } = useScanActions();
 
   // Onboarding's "Scan my first label" asked for the scan sheet.
@@ -83,13 +117,22 @@ export default function TodayScreen({ navigation }: MainTabScreenProps<'Today'>)
   );
   const productName = new Map((products.data ?? []).map((product) => [product.id, product.name]));
   const recent = (scans.data ?? []).slice(0, 3);
+  const planToday = plan.data?.days.find((day) => day.day === isoDay(now));
+  const plannedSession = planToday?.sessions.find((s) => s.part === session);
   const clashes = (conflicts.data ?? []).slice(0, 3);
 
   return (
     <Screen
       onRefresh={() => {
         invalidate('calendar'); // the reconnect card looks after itself
-        return Promise.all([profile.refresh(), products.refresh(), routines.refresh(), conflicts.refresh(), scans.refresh()]);
+        return Promise.all([
+          profile.refresh(),
+          products.refresh(),
+          routines.refresh(),
+          conflicts.refresh(),
+          scans.refresh(),
+          plan.refresh(),
+        ]);
       }}
       testID="today"
     >
@@ -152,14 +195,24 @@ export default function TodayScreen({ navigation }: MainTabScreenProps<'Today'>)
         </Card>
       ) : null}
 
-      {activeRoutines.map((routine) => (
-        <SessionRoutine key={routine.id} routine={routine} session={session} />
-      ))}
-      {someNotDaily ? (
-        <Muted>
-          {`Which ${session === 'am' ? 'mornings' : 'evenings'}? Planning your week is coming next: DewBetter will pick them, keeping clashing products apart.`}
-        </Muted>
-      ) : null}
+      {planToday && plan.data ? (
+        <PlannedSession
+          session={plannedSession}
+          part={session}
+          onOpen={() => navigation.navigate('PlanWeek', { planId: plan.data!.id })}
+        />
+      ) : (
+        <>
+          {activeRoutines.map((routine) => (
+            <SessionRoutine key={routine.id} routine={routine} session={session} />
+          ))}
+          {someNotDaily ? (
+            <Muted>
+              {`Which ${session === 'am' ? 'mornings' : 'evenings'}? Plan your week on the Routines tab: DewBetter picks them, keeping clashing products apart.`}
+            </Muted>
+          ) : null}
+        </>
+      )}
 
       {clashes.length ? (
         <View style={styles.section}>
@@ -255,5 +308,6 @@ const styles = StyleSheet.create({
   scanRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 52 },
   thumb: { width: 48, paddingHorizontal: 6 },
   pressed: { opacity: 0.7 },
+  number: { width: 16 },
   flex: { flex: 1 },
 });

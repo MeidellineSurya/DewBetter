@@ -9,6 +9,7 @@ import Icon from '../components/Icon';
 import OfflineNotice from '../components/OfflineNotice';
 import { Button, Card, EmptyState, Heading, IconButton, Muted, Pill, Screen, SectionTitle, Txt } from '../components/ui';
 import { useCachedResource } from '../hooks/useCachedResource';
+import { shortDay } from '../lib/plans';
 import { clashesInRoutine } from '../lib/shelf';
 import type { MainTabScreenProps } from '../navigation/types';
 import { colors, space } from '../theme';
@@ -81,32 +82,45 @@ export default function RoutinesScreen({ navigation }: MainTabScreenProps<'Routi
   const routines = useCachedResource('routines', api.listRoutines);
   const conflicts = useCachedResource('conflicts', api.listConflicts);
   const calendar = useCachedResource('calendar', api.getCalendar);
+  const current = useCachedResource('plan:current', api.getCurrentPlan);
   const all = routines.data ?? [];
   const active = all.filter((routine) => routine.is_active);
   const paused = all.filter((routine) => !routine.is_active);
 
   return (
-    <Screen onRefresh={() => Promise.all([routines.refresh(), conflicts.refresh()])} testID="routines">
+    <Screen onRefresh={() => Promise.all([routines.refresh(), conflicts.refresh(), current.refresh()])} testID="routines">
       <View style={styles.header}>
         <Heading>Routines</Heading>
         <IconButton icon="plus" label="New routine" onPress={() => navigation.navigate('NewRoutine', {})} testID="routine-new" />
       </View>
       <OfflineNotice offline={routines.offline} savedAt={routines.savedAt} />
 
-      <Card dashed style={styles.plan}>
-        <View style={styles.planIcon}>
-          <Icon name="calendar" color={colors.primary} />
-        </View>
-        <View style={styles.flex}>
-          <Txt variant="headline">Plan my week</Txt>
-          <Muted>Coming next: DewBetter picks the days and keeps clashes apart. A Google Calendar copy is optional.</Muted>
-          {calendar.data?.google === 'needs_reconnect' ? (
-            <Txt variant="footnote" color={colors.caution}>
-              Google Calendar needs reconnecting
-            </Txt>
-          ) : null}
-        </View>
-      </Card>
+      {active.length ? (
+        <Card
+          style={styles.plan}
+          onPress={() => navigation.navigate('PlanWeek', current.data ? { planId: current.data.id } : {})}
+          accessibilityLabel="Plan my week"
+          testID="plan-my-week"
+        >
+          <View style={styles.planIcon}>
+            <Icon name="calendar" color={colors.primary} />
+          </View>
+          <View style={styles.flex}>
+            <Txt variant="headline">Plan my week</Txt>
+            <Muted>
+              {current.data
+                ? `Planned until ${shortDay(current.data.last_day)}. Plan again any time.`
+                : 'DewBetter picks the days and keeps clashes apart. You see the whole week before anything is saved.'}
+            </Muted>
+            {calendar.data?.google === 'needs_reconnect' ? (
+              <Txt variant="footnote" color={colors.caution}>
+                Google Calendar needs reconnecting
+              </Txt>
+            ) : null}
+          </View>
+          <Icon name="chevron" />
+        </Card>
+      ) : null}
 
       {routines.data && all.length === 0 ? (
         <EmptyState

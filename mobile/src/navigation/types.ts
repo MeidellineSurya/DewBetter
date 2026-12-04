@@ -54,6 +54,10 @@ export type RootStackParamList = {
   EditProfile: undefined;
   GoogleCalendar: undefined;
   DisconnectGoogle: undefined;
+  // Plan my week. Without planId it starts a new draft, for 7 days from firstDay (default today).
+  PlanWeek: { planId?: string; firstDay?: string };
+  PlanQuestion: { planId: string; questionId: string };
+  PlanTrace: { planId: string };
   Source: { title: string; url: string };
   // One ingredient. name: as written on the label. position and total: where it sits on that
   // label; context: what the label is, e.g. "AHA toner" or "This scan".

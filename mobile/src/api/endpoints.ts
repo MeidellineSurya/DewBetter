@@ -10,6 +10,8 @@ import type {
   ConflictOut,
   DisconnectOut,
   IngredientOut,
+  PlanOut,
+  PlanStepOut,
   ProductIn,
   ProductOut,
   ProductUpdate,
@@ -133,3 +135,26 @@ export const disconnectGoogle = (removeCalendar: boolean) =>
     json: { remove_calendar: removeCalendar },
     timeoutMs: GOOGLE_TIMEOUT_MS,
   });
+
+// --- planning the week ---------------------------------------------------------------------
+
+/** Start a draft for 7 days from firstDay (today if left out). The planner runs on the server;
+ * poll getPlan until the status leaves "drafting". */
+export const startPlan = (timeZone: string, firstDay?: string) =>
+  request<PlanOut>('/plans', {
+    method: 'POST',
+    json: firstDay ? { time_zone: timeZone, first_day: firstDay } : { time_zone: timeZone },
+  });
+export const getPlan = (id: string) => request<PlanOut>(`/plans/${id}`);
+/** The approved plan in force today; a 404 when there's none. */
+export const getCurrentPlan = () => request<PlanOut>('/plans/current');
+export const answerQuestion = (planId: string, questionId: string, choice: number, pickedTime?: string) =>
+  request<PlanOut>(`/plans/${planId}/answers`, {
+    method: 'POST',
+    json: pickedTime
+      ? { question_id: questionId, choice, picked_time: pickedTime }
+      : { question_id: questionId, choice },
+  });
+export const approvePlan = (id: string) => request<PlanOut>(`/plans/${id}/approve`, { method: 'POST' });
+export const copyPlan = (id: string) => request<PlanOut>(`/plans/${id}/copy`, { method: 'POST' });
+export const getPlanTrace = (id: string) => request<PlanStepOut[]>(`/plans/${id}/trace`);

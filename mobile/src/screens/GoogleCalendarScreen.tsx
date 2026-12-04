@@ -56,7 +56,7 @@ function NotConnected({ connecting, onConnect, onLater }: { connecting: boolean;
       </Card>
       <Button title="Connect Google Calendar" icon="calendar" onPress={onConnect} loading={connecting} testID="google-connect" />
       <Button title="Not now" variant="ghost" onPress={onLater} />
-      <Muted>Optional. Planning your week comes next; connecting now gets it ready.</Muted>
+      <Muted>Optional. Your plan is saved in DewBetter either way.</Muted>
     </>
   );
 }
@@ -117,7 +117,7 @@ export default function GoogleCalendarScreen({ navigation }: RootStackScreenProp
           </View>
           <Heading>Google Calendar is connected</Heading>
           <Txt variant="body">
-            Your plan lives in DewBetter; Google gets a copy of it. Planning your week comes next.
+            Your plan lives in DewBetter; Google gets a copy once you approve a week.
           </Txt>
           <Facts calendar={data} />
         </>

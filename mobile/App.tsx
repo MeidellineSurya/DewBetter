@@ -34,6 +34,9 @@ import EditProfileScreen from './src/screens/EditProfileScreen';
 import GoogleCalendarScreen from './src/screens/GoogleCalendarScreen';
 import IngredientScreen from './src/screens/IngredientScreen';
 import NewRoutineScreen from './src/screens/NewRoutineScreen';
+import PlanQuestionScreen from './src/screens/PlanQuestionScreen';
+import PlanTraceScreen from './src/screens/PlanTraceScreen';
+import PlanWeekScreen from './src/screens/PlanWeekScreen';
 import ProductEditScreen from './src/screens/ProductEditScreen';
 import ProductScreen from './src/screens/ProductScreen';
 import ProfileSetupScreen from './src/screens/ProfileSetupScreen';
@@ -122,6 +125,9 @@ function SignedIn() {
           <Stack.Screen name="EditProfile" component={EditProfileScreen} />
           <Stack.Screen name="Ingredient" component={IngredientScreen} />
           <Stack.Screen name="GoogleCalendar" component={GoogleCalendarScreen} />
+          <Stack.Screen name="PlanWeek" component={PlanWeekScreen} />
+          <Stack.Screen name="PlanTrace" component={PlanTraceScreen} />
+          <Stack.Screen name="PlanQuestion" component={PlanQuestionScreen} options={tallSheet} />
           <Stack.Screen name="DisconnectGoogle" component={DisconnectGoogleScreen} options={tallSheet} />
           <Stack.Screen name="ScanSheet" component={ScanSheetScreen} options={shortSheet} />
           <Stack.Screen name="Source" component={SourceScreen} options={shortSheet} />

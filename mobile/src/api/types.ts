@@ -218,3 +218,74 @@ export type CalendarOut = {
 };
 
 export type DisconnectOut = { calendar_removed: boolean; access_ended: boolean };
+
+// --- plans (DECISION_LOG.md D-054) ---------------------------------------------------------------
+
+export type PlanStatus = 'drafting' | 'review' | 'approved' | 'discarded' | 'failed';
+export type Part = 'am' | 'pm';
+
+export type PlanSessionOut = {
+  part: Part;
+  start_time: string; // "22:00:00", local to the person
+  time_set_by: 'usual' | 'planner' | 'person';
+  products: { product_name: string; routine_name: string }[]; // in application order
+};
+
+export type PlanDayOut = {
+  day: string; // "2026-12-10"
+  busy: string[]; // "19:00–23:45": busy times touching this day's mornings and evenings
+  sessions: PlanSessionOut[];
+  open_questions: Part[];
+};
+
+export type PlanChoiceOut = {
+  label: string;
+  detail: string | null;
+  kind: 'time' | 'move' | 'skip' | 'swap' | 'pick_time';
+};
+
+export type PlanQuestionOut = {
+  id: string;
+  position: number;
+  kind: 'busy' | 'short';
+  day: string;
+  part: Part;
+  title: string;
+  detail: string;
+  ruled_out: string[];
+  choices: PlanChoiceOut[];
+  answer: number | null;
+  answered_time: string | null;
+};
+
+export type PlanOut = {
+  id: string;
+  first_day: string;
+  last_day: string;
+  status: PlanStatus;
+  planned_by: 'assistant' | 'rules' | null;
+  model: string | null;
+  note: string | null; // why the rules planned it, or why planning failed
+  calendar_checked: boolean;
+  copy_status: 'not_copied' | 'copying' | 'copied' | 'failed';
+  approved_at: string | null;
+  created_at: string;
+  progress: { steps: number; doing: string | null };
+  summary: { sessions: number; open_questions: number; kept_apart: string[] };
+  days: PlanDayOut[];
+  questions: PlanQuestionOut[];
+};
+
+/** One step of how a plan was made. */
+export type PlanStepOut = {
+  position: number;
+  kind: 'note' | 'model' | 'tool' | 'nudge' | 'person';
+  text: string | null;
+  tool: string | null;
+  arguments: Record<string, unknown> | null;
+  result: Record<string, unknown> | null;
+  duration_ms: number | null;
+  prompt_tokens: number | null;
+  output_tokens: number | null;
+  created_at: string;
+};
