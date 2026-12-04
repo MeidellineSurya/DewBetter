@@ -60,3 +60,21 @@ The 531 MB model file was already in the operating system's file cache from earl
 - **Stop loops early:** stream the answer and abandon it the moment an entry repeats. That would turn the slowest scans into quick fallbacks. It is the biggest p95 win available.
 - **Shorter prompts:** the system prompt is re-read on every call. Ollama can reuse a cached prompt prefix, but that wasn't measured here.
 - **OCR:** page segmentation mode and cropping to the ingredient panel. They would affect both OCR time and accuracy, and are untested.
+
+# Planner evaluation
+
+Measured with `backend/scripts/evaluate_planner.py` (`make evaluate-planner`). It gives the rules planner and each model the same 9 test weeks, in memory: no database, Google or API. So it measures the planning alone. The models run in Ollama at temperature 0, so a run repeats. The decisions it led to are in DECISION_LOG.md D-055. Each JSON file holds every run and the full trace of each model's run on the design board's week.
+
+## 2026-12-04: Apple M5, 16 GB, Ollama 0.40.18
+
+| Planner | Weeks finished | Questions | Turns left out | Model replies | Refused calls | Time, all 9 weeks |
+|---|---|---|---|---|---|---|
+| Rules planner | 9 of 9 | 5 | 8 | none | 0 | 0.4 s |
+| qwen2.5:7b | 9 of 9 | 6 | 12 | 90 | 2 | 195 s |
+| qwen2.5:3b | 8 of 9 | 7 | 14 | 124 | 0 | 146 s |
+| llama3.2:3b | 3 of 9 | 1 | 7 | 143 | 72 | 131 s |
+
+- **Questions and turns left out** count only the weeks a planner finished.
+- **Turns left out** are turns the plan's questions ask the person to give up. Seven of the rules planner's eight come from the week where two daily products can't share a day.
+- **qwen2.5:7b** took 14 seconds for a typical week and 61 seconds for the slowest, the six-product week. A model reply takes about 1 to 3 seconds, plus about 6 seconds to load the model the first time.
+- **`planner-2026-12-03-first-round.json`** is the first round, before the tools were changed for small models. It's kept for comparison.
