@@ -21,6 +21,7 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
+from app.agent import loop
 from app.calendar import google
 from app.config import get_settings
 from app.ingredients import cleanup
@@ -144,6 +145,14 @@ def fake_ollama(monkeypatch: pytest.MonkeyPatch) -> FakeOllama:
 
 def _no_network(request: httpx.Request) -> httpx.Response:
     raise AssertionError(f"a test tried to reach {request.url.host}")
+
+
+@pytest.fixture(autouse=True)
+def rules_planner_only(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Tests never reach a real planning model: plans are made by the rules planner unless a
+    test turns the assistant on and scripts Ollama (tests/agent/script.py)."""
+    monkeypatch.setattr(get_settings(), "planner", "rules")
+    monkeypatch.setattr(loop, "transport", httpx.MockTransport(_no_network))
 
 
 @pytest.fixture(autouse=True)

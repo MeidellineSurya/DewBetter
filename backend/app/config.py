@@ -72,6 +72,20 @@ class Settings(BaseSettings):
     # How long Ollama keeps the model in memory after a request (Ollama duration syntax).
     cleanup_keep_alive: str = "30m"
 
+    # --- Routine planner (DECISION_LOG.md D-054, D-055) ---
+    # "assistant": the planning model in Ollama, with the rules planner if it fails.
+    # "rules": the rules planner only; no Ollama needed.
+    planner: Literal["assistant", "rules"] = "assistant"
+    planner_model: str = "qwen2.5:7b"
+    # Most model replies one plan may take. A week of 5 products takes about 15 to 25.
+    planner_max_model_calls: int = Field(default=40, ge=1)
+    planner_timeout_seconds: float = Field(default=120, gt=0)  # one reply, including loading
+    planner_context_tokens: int = Field(default=16384, ge=2048)
+    # Longest reply, in tokens. A thought and a tool call take about 100; a model stuck
+    # repeating itself is cut off here instead of running until the timeout.
+    planner_max_reply_tokens: int = Field(default=400, ge=64)
+    planner_keep_alive: str = "10m"
+
     # --- Google Calendar (DECISION_LOG.md D-051, D-052) ---
     # From the Google Cloud console. Calendar features answer 503 until both are set, along
     # with token_encryption_keys.
