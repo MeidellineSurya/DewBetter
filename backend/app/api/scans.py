@@ -24,6 +24,7 @@ from app.ocr.tesseract import OcrTimeoutError, OcrUnavailableError
 from app.pipeline.scan import reanalyze, run_photo_pipeline, run_text_pipeline
 from app.schemas.analysis import AnalysisOut
 from app.schemas.scan import ScanOut, ScanWithAnalysisOut, TypedScanIn
+from app.security import rate_limit
 
 logger = logging.getLogger(__name__)
 
@@ -50,7 +51,11 @@ def _error(code: int, detail: str) -> HTTPException:
     return HTTPException(status_code=code, detail=detail)
 
 
-@router.post("", status_code=status.HTTP_201_CREATED)
+@router.post(
+    "",
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[rate_limit.per_user(rate_limit.PHOTO_SCAN)],
+)
 def scan_photo(
     image: Annotated[UploadFile, File(description="A JPEG, PNG or WebP photo of the label")],
     user: CurrentUser,
@@ -100,7 +105,11 @@ def scan_photo(
     return _with_analysis(scan, result.analysis)
 
 
-@router.post("/text", status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/text",
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[rate_limit.per_user(rate_limit.TYPED_SCAN)],
+)
 def scan_typed_text(body: TypedScanIn, user: CurrentUser, db: DbSession) -> ScanWithAnalysisOut:
     """Save an ingredient list the user typed or pasted, and return it with its analysis.
     No OCR runs."""

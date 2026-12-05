@@ -37,6 +37,7 @@ from app.schemas.plan import (
     SummaryOut,
     UseOut,
 )
+from app.security import rate_limit
 
 router = APIRouter(prefix="/plans", tags=["plans"])
 
@@ -73,7 +74,11 @@ def _owned(db: DbSession, user: User, plan_id: uuid.UUID) -> Plan:
     return plan
 
 
-@router.post("", status_code=status.HTTP_202_ACCEPTED)
+@router.post(
+    "",
+    status_code=status.HTTP_202_ACCEPTED,
+    dependencies=[rate_limit.per_user(rate_limit.PLAN)],
+)
 def start_plan(
     body: PlanIn, user: CurrentUser, db: DbSession, background: BackgroundTasks
 ) -> PlanOut:

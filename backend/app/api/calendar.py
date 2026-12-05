@@ -31,12 +31,13 @@ from app.schemas.calendar import (
     PreferencesIn,
     PreferencesOut,
 )
+from app.security import rate_limit
 
 router = APIRouter(prefix="/calendar", tags=["calendar"])
 
 
 @contextmanager
-def _as_http_errors() -> Iterator[None]:
+def as_http_errors() -> Iterator[None]:
     """What went wrong, in words the app can show. Never Google's own reply."""
     try:
         yield
@@ -124,9 +125,9 @@ def set_preferences(body: PreferencesIn, user: CurrentUser, db: DbSession) -> Ca
     return _calendar_out(db, user)
 
 
-@router.post("/google/start")
+@router.post("/google/start", dependencies=[rate_limit.per_user(rate_limit.GOOGLE_CONNECT)])
 def start_connecting(body: ConnectStartIn, user: CurrentUser, db: DbSession) -> ConnectStartOut:
-    with _as_http_errors():
+    with as_http_errors():
         return ConnectStartOut(authorization_url=google_connection.start(db, user, body.return_url))
 
 
@@ -156,7 +157,7 @@ def google_callback(
 
 @router.post("/google/complete")
 def complete_connecting(body: ConnectCompleteIn, user: CurrentUser, db: DbSession) -> CalendarOut:
-    with _as_http_errors():
+    with as_http_errors():
         google_connection.complete(db, user, body.state, body.code)
     if db.get(CalendarPreferences, user.id) is None:
         db.add(CalendarPreferences(user_id=user.id, time_zone=body.time_zone))
@@ -166,14 +167,14 @@ def complete_connecting(body: ConnectCompleteIn, user: CurrentUser, db: DbSessio
 
 @router.post("/google/disconnect")
 def disconnect_google(body: DisconnectIn, user: CurrentUser, db: DbSession) -> DisconnectOut:
-    with _as_http_errors():
+    with as_http_errors():
         removed, ended = google_connection.disconnect(db, user, body.remove_calendar)
     return DisconnectOut(calendar_removed=removed, access_ended=ended)
 
 
-@router.get("/busy")
+@router.get("/busy", dependencies=[rate_limit.per_user(rate_limit.BUSY_TIMES)])
 def get_busy_times(first: date, last: date, user: CurrentUser, db: DbSession) -> list[BusyOut]:
     """When the person's main Google calendar is busy: time ranges only. At most 31 days."""
-    with _as_http_errors():
+    with as_http_errors():
         blocks = tools.busy_times(db, user, first, last)
     return [BusyOut(start=block.start, end=block.end) for block in blocks]

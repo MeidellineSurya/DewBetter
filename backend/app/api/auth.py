@@ -19,6 +19,7 @@ from app.auth.tokens import create_access_token, hash_refresh_token, new_refresh
 from app.config import get_settings
 from app.models import RefreshToken, User
 from app.schemas.auth import LoginRequest, RefreshRequest, RegisterRequest, TokenPair, UserOut
+from app.security import rate_limit
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -49,7 +50,11 @@ def _issue_tokens(db: Session, user: User) -> TokenPair:
     )
 
 
-@router.post("/register", status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/register",
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[rate_limit.per_address(rate_limit.REGISTER)],
+)
 def register(body: RegisterRequest, db: DbSession) -> TokenPair:
     user = User(email=body.email, password_hash=hash_password(body.password))
     db.add(user)
@@ -65,8 +70,10 @@ def register(body: RegisterRequest, db: DbSession) -> TokenPair:
     return tokens
 
 
-@router.post("/login")
+@router.post("/login", dependencies=[rate_limit.per_address(rate_limit.LOGIN)])
 def login(body: LoginRequest, db: DbSession) -> TokenPair:
+    # Also per account, so guessing one person's password from many addresses is slow too.
+    rate_limit.check(rate_limit.LOGIN_ACCOUNT, body.email)
     user = db.scalar(select(User).where(User.email == body.email))
     if user is None:
         burn_verification_time(body.password)
@@ -83,7 +90,7 @@ def login(body: LoginRequest, db: DbSession) -> TokenPair:
     return tokens
 
 
-@router.post("/refresh")
+@router.post("/refresh", dependencies=[rate_limit.per_address(rate_limit.REFRESH)])
 def refresh(body: RefreshRequest, db: DbSession) -> TokenPair:
     """Swap a refresh token for a new pair. Each refresh token works exactly once."""
     now = datetime.now(UTC)

@@ -86,6 +86,14 @@ class Settings(BaseSettings):
     planner_max_reply_tokens: int = Field(default=400, ge=64)
     planner_keep_alive: str = "10m"
 
+    # --- Limits (DECISION_LOG.md D-058) ---
+    # Rate limits per address, account and user (app/security/rate_limit.py). Turn them off for
+    # repeated end-to-end test runs, which create many accounts from one address.
+    rate_limits_enabled: bool = True
+    # Largest request body, except the photo upload (max_upload_bytes). The biggest real one,
+    # a product with a long ingredient list, is under 30 KB.
+    max_json_body_bytes: int = Field(default=256 * 1024, gt=0)
+
     # --- Encryption at rest (DECISION_LOG.md D-051, D-057) ---
     # Fernet keys, comma separated, that encrypt Google tokens and people's free-text notes in
     # the database. The first encrypts; all of them decrypt, so a key is replaced by putting

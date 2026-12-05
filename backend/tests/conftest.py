@@ -29,6 +29,7 @@ from app.ingredients.importer import LoadReport, load
 from app.ingredients.rules import get_rules
 from app.main import create_app
 from app.observability.timing import REGISTRY, latency_window
+from app.security.rate_limit import limiter
 from tests import google as fake
 from tests.database import TEST_DATABASE_URL, run_alembic
 from tests.google import FakeGoogle
@@ -153,6 +154,14 @@ def rules_planner_only(monkeypatch: pytest.MonkeyPatch) -> None:
     test turns the assistant on and scripts Ollama (tests/agent/script.py)."""
     monkeypatch.setattr(get_settings(), "planner", "rules")
     monkeypatch.setattr(loop, "transport", httpx.MockTransport(_no_network))
+
+
+@pytest.fixture(autouse=True)
+def empty_rate_limits() -> Iterator[None]:
+    """The rate limiter's counts are process-global; every test starts with none."""
+    limiter.clear()
+    yield
+    limiter.clear()
 
 
 @pytest.fixture(autouse=True)
