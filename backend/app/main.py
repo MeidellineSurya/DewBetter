@@ -6,6 +6,7 @@ Run locally from backend/:  .venv/bin/uvicorn app.main:app --reload
 from fastapi import FastAPI
 
 from app.api import (
+    account,
     auth,
     calendar,
     conflicts,
@@ -52,6 +53,7 @@ def create_app() -> FastAPI:
     app.include_router(ingredients.router)
     app.include_router(calendar.router)
     app.include_router(plans.router)
+    app.include_router(account.router)
     return app
 
 
