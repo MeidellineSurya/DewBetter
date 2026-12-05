@@ -1,0 +1,6 @@
+# Findings gitleaks reports that are not secrets. One fingerprint per line, with the reason above it.
+
+# The European Commission's public CosIng search key, published in the CosIng website's own
+# config (https://ec.europa.eu/growth/tools-databases/cosing/assets/env-json-config.json).
+c1fc460a04881777e4e82e97dfa9f9f961a7599c:backend/scripts/fetch_cosing.py:generic-api-key:39
+backend/scripts/fetch_cosing.py:generic-api-key:39
