@@ -15,14 +15,14 @@ from app.models.choices import (
     SessionTimeSetBy,
 )
 from app.schemas.calendar import known_zone
-from app.schemas.common import StrictInput
+from app.schemas.common import StrictInput, TimeZoneName
 
 
 class PlanIn(StrictInput):
     # The first of the 7 days; today if left out.
     first_day: date | None = None
     # The phone's time zone, used if the person hasn't set one (Google Calendar screen).
-    time_zone: str
+    time_zone: TimeZoneName
 
     @field_validator("time_zone")
     @classmethod

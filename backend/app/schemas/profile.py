@@ -17,7 +17,8 @@ class ProfileIn(StrictInput):
 
     skin_type: SkinType | None = None
     is_sensitive: bool = False
-    concerns: list[SkinConcern] = Field(default_factory=list)
+    # Repeats are dropped below; the cap only stops an absurdly long list.
+    concerns: list[SkinConcern] = Field(default_factory=list, max_length=20)
     avoided_ingredients: list[AvoidedIngredientIn] = Field(default_factory=list, max_length=100)
 
     @field_validator("concerns")

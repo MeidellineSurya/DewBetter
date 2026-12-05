@@ -97,7 +97,7 @@ class ScheduleRuleIn(StrictInput):
 class RoutineOrderIn(StrictInput):
     """The routine's products in application order: each product in it exactly once."""
 
-    product_ids: list[uuid.UUID]
+    product_ids: list[uuid.UUID] = Field(max_length=200)
 
 
 class ScheduleRuleOut(BaseModel):

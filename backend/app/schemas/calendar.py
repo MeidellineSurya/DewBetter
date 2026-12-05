@@ -7,7 +7,7 @@ from zoneinfo import available_timezones
 
 from pydantic import BaseModel, Field, field_validator
 
-from app.schemas.common import StrictInput
+from app.schemas.common import StrictInput, TimeZoneName
 
 
 def known_zone(value: str) -> str:
@@ -41,7 +41,7 @@ class CalendarOut(BaseModel):
 class PreferencesIn(StrictInput):
     morning_time: time
     evening_time: time
-    time_zone: str
+    time_zone: TimeZoneName
 
     @field_validator("time_zone")
     @classmethod
@@ -68,7 +68,7 @@ class ConnectStartOut(BaseModel):
 class ConnectCompleteIn(StrictInput):
     state: Annotated[str, Field(min_length=1, max_length=200)]
     code: Annotated[str, Field(min_length=1, max_length=2000)]
-    time_zone: str  # the phone's, used until the person sets their usual times
+    time_zone: TimeZoneName  # the phone's, used until the person sets their usual times
 
     @field_validator("time_zone")
     @classmethod

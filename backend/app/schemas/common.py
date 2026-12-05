@@ -20,3 +20,5 @@ BrandName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1
 RoutineName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
 Notes = Annotated[str, StringConstraints(strip_whitespace=True, max_length=2000)]
 Reason = Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)]
+# An IANA name like "Australia/Melbourne": the longest real one is 32 characters.
+TimeZoneName = Annotated[str, StringConstraints(max_length=64)]
