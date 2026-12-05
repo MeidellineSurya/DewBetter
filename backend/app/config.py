@@ -7,7 +7,7 @@ Pydantic validates types at startup, so a malformed value fails fast instead of 
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import Field, SecretStr, model_validator
+from pydantic import AliasChoices, Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Only usable when APP_ENV is dev or test; see the validator below.
@@ -86,17 +86,23 @@ class Settings(BaseSettings):
     planner_max_reply_tokens: int = Field(default=400, ge=64)
     planner_keep_alive: str = "10m"
 
+    # --- Encryption at rest (DECISION_LOG.md D-051, D-057) ---
+    # Fernet keys, comma separated, that encrypt Google tokens and people's free-text notes in
+    # the database. The first encrypts; all of them decrypt, so a key is replaced by putting
+    # the new one in front and running `make rotate-keys`. There is no built-in default: a key
+    # in the source code would not protect anything. `make encryption-key` adds one to .env.
+    # TOKEN_ENCRYPTION_KEYS, its name before Phase 11, still works.
+    encryption_keys: SecretStr | None = Field(
+        default=None, validation_alias=AliasChoices("encryption_keys", "token_encryption_keys")
+    )
+
     # --- Google Calendar (DECISION_LOG.md D-051, D-052) ---
     # From the Google Cloud console. Calendar features answer 503 until both are set, along
-    # with token_encryption_keys.
+    # with encryption_keys.
     google_client_id: str | None = None
     google_client_secret: SecretStr | None = None
     # Must match the console's "Authorized redirect URIs" exactly.
     google_redirect_uri: str = "http://localhost:8000/calendar/google/callback"
-    # Fernet keys that encrypt Google tokens at rest, comma separated. The first encrypts; all
-    # of them decrypt, so a key is replaced by putting the new one in front. There is no
-    # built-in default: a key in the source code would not protect anything.
-    token_encryption_keys: SecretStr | None = None
     # How long a person has to finish Google's consent screen.
     google_connect_ttl_minutes: int = Field(default=10, ge=1)
     google_timeout_seconds: float = Field(default=15, gt=0)
@@ -116,9 +122,7 @@ class Settings(BaseSettings):
 
     @property
     def google_configured(self) -> bool:
-        return bool(
-            self.google_client_id and self.google_client_secret and self.token_encryption_keys
-        )
+        return bool(self.google_client_id and self.google_client_secret and self.encryption_keys)
 
     @model_validator(mode="after")
     def _real_google_outside_dev(self) -> "Settings":
@@ -134,6 +138,13 @@ class Settings(BaseSettings):
         )
         if used != real:
             raise ValueError("Google's endpoints can only be replaced when APP_ENV is dev or test.")
+        return self
+
+    @model_validator(mode="after")
+    def _encryption_outside_dev(self) -> "Settings":
+        """A deployment can't store notes without its encryption keys."""
+        if self.app_env not in ("dev", "test") and self.encryption_keys is None:
+            raise ValueError("Set ENCRYPTION_KEYS: run `make encryption-key`, or see .env.example.")
         return self
 
     @model_validator(mode="after")

@@ -18,12 +18,13 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.db import Base
 from app.models.choices import CalendarAction, GoogleConnectionStatus, SyncStatus, TimeOfDay
 from app.models.common import TimestampMixin, one_of, uuid_primary_key
+from app.security.crypto import encrypted_check
 
 
 class GoogleConnection(TimestampMixin, Base):
     """One person's connection to Google Calendar (DECISION_LOG.md D-051).
 
-    Both tokens are stored encrypted (app/calendar/crypto.py). There is a refresh token exactly
+    Both tokens are stored encrypted (app/security/crypto.py). There is a refresh token exactly
     while the connection works: ending it, from either side, wipes both tokens.
     """
 
@@ -42,6 +43,9 @@ class GoogleConnection(TimestampMixin, Base):
             "access_token IS NULL OR refresh_token IS NOT NULL",
             name="access_needs_refresh",
         ),
+        # The database refuses a token that isn't encrypted (D-057).
+        CheckConstraint(encrypted_check("refresh_token"), name="refresh_token_encrypted"),
+        CheckConstraint(encrypted_check("access_token"), name="access_token_encrypted"),
     )
 
     user_id: Mapped[uuid.UUID] = mapped_column(
@@ -68,6 +72,9 @@ class GoogleConnectAttempt(Base):
     """
 
     __tablename__ = "google_connect_attempts"
+    __table_args__ = (
+        CheckConstraint(encrypted_check("code_verifier"), name="code_verifier_encrypted"),
+    )
 
     id: Mapped[uuid.UUID] = uuid_primary_key()
     user_id: Mapped[uuid.UUID] = mapped_column(

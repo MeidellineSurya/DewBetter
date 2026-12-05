@@ -156,6 +156,13 @@ def rules_planner_only(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.fixture(autouse=True)
+def test_encryption_key(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A fresh encryption key for every test, never the real one in backend/.env."""
+    key = SecretStr(Fernet.generate_key().decode())
+    monkeypatch.setattr(get_settings(), "encryption_keys", key)
+
+
+@pytest.fixture(autouse=True)
 def no_real_google(monkeypatch: pytest.MonkeyPatch) -> None:
     """Tests never reach the real Google or see the real client in backend/.env: calendar
     features are off unless a test asks for the fake_google fixture."""
@@ -163,7 +170,6 @@ def no_real_google(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(google, "transport", httpx.MockTransport(_no_network))
     monkeypatch.setattr(settings, "google_client_id", None)
     monkeypatch.setattr(settings, "google_client_secret", None)
-    monkeypatch.setattr(settings, "token_encryption_keys", None)
 
 
 @pytest.fixture
@@ -176,7 +182,4 @@ def fake_google(monkeypatch: pytest.MonkeyPatch, no_real_google: None) -> FakeGo
     monkeypatch.setattr(settings, "google_client_id", fake.CLIENT_ID)
     monkeypatch.setattr(settings, "google_client_secret", SecretStr(fake.CLIENT_SECRET))
     monkeypatch.setattr(settings, "google_redirect_uri", fake.REDIRECT_URI)
-    monkeypatch.setattr(
-        settings, "token_encryption_keys", SecretStr(Fernet.generate_key().decode())
-    )
     return google_stand_in

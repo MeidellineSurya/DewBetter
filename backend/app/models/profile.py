@@ -10,6 +10,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.db import Base
 from app.models.choices import SkinConcern, SkinType
 from app.models.common import TimestampMixin, match_constraints, one_of, uuid_primary_key
+from app.security.crypto import EncryptedText, encrypted_check
 
 if TYPE_CHECKING:
     from app.models.ingredient import Ingredient
@@ -55,7 +56,11 @@ class AvoidedIngredient(TimestampMixin, Base):
     """An ingredient the user reacts to or wants to avoid."""
 
     __tablename__ = "avoided_ingredients"
-    __table_args__ = (UniqueConstraint("skin_profile_id", "raw_name"), *match_constraints())
+    __table_args__ = (
+        UniqueConstraint("skin_profile_id", "raw_name"),
+        *match_constraints(),
+        CheckConstraint(encrypted_check("reason"), name="reason_encrypted"),
+    )
 
     id: Mapped[uuid.UUID] = uuid_primary_key()
     skin_profile_id: Mapped[uuid.UUID] = mapped_column(
@@ -69,7 +74,8 @@ class AvoidedIngredient(TimestampMixin, Base):
     )
     match_method: Mapped[str | None] = mapped_column(String(10))
     match_score: Mapped[float | None]
-    reason: Mapped[str | None] = mapped_column(Text)
+    # Why, in their own words, e.g. "gives me a rash". Encrypted at rest (D-057).
+    reason: Mapped[str | None] = mapped_column(EncryptedText)
 
     skin_profile: Mapped[SkinProfile] = relationship(back_populates="avoided_ingredients")
     ingredient: Mapped[Ingredient | None] = relationship()

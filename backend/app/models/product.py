@@ -8,7 +8,6 @@ from sqlalchemy import (
     ForeignKey,
     ForeignKeyConstraint,
     String,
-    Text,
     UniqueConstraint,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -16,6 +15,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.db import Base
 from app.models.choices import ConflictSource
 from app.models.common import TimestampMixin, match_constraints, one_of, uuid_primary_key
+from app.security.crypto import EncryptedText, encrypted_check
 
 if TYPE_CHECKING:
     from app.models.ingredient import Ingredient, IngredientInteraction
@@ -30,6 +30,7 @@ class Product(TimestampMixin, Base):
     __table_args__ = (
         # Target for the composite foreign keys that keep links within one user (D-014).
         UniqueConstraint("id", "user_id"),
+        CheckConstraint(encrypted_check("notes"), name="notes_encrypted"),
     )
 
     id: Mapped[uuid.UUID] = uuid_primary_key()
@@ -38,7 +39,7 @@ class Product(TimestampMixin, Base):
     )
     name: Mapped[str] = mapped_column(String(200))
     brand: Mapped[str | None] = mapped_column(String(200))
-    notes: Mapped[str | None] = mapped_column(Text)
+    notes: Mapped[str | None] = mapped_column(EncryptedText)  # encrypted at rest (D-057)
 
     user: Mapped[User] = relationship(back_populates="products")
     ingredients: Mapped[list[ProductIngredient]] = relationship(
@@ -105,6 +106,7 @@ class ProductConflict(TimestampMixin, Base):
         ),
         CheckConstraint("product_a_id < product_b_id", name="pair_ordered"),
         CheckConstraint(one_of("source", ConflictSource), name="source_valid"),
+        CheckConstraint(encrypted_check("note"), name="note_encrypted"),
         # Derived rows must name their rule; user-declared rows must not.
         CheckConstraint(
             f"(source = '{ConflictSource.INGREDIENT_RULE}') = (interaction_id IS NOT NULL)",
@@ -120,7 +122,7 @@ class ProductConflict(TimestampMixin, Base):
     interaction_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("ingredient_interactions.id", ondelete="CASCADE"), index=True
     )
-    note: Mapped[str | None] = mapped_column(Text)
+    note: Mapped[str | None] = mapped_column(EncryptedText)  # encrypted at rest (D-057)
 
     # The rule behind a derived mark; None for user-declared marks.
     interaction: Mapped[IngredientInteraction | None] = relationship()

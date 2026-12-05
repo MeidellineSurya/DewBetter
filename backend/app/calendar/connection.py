@@ -21,10 +21,10 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.calendar import google
-from app.calendar.crypto import TokenDecryptionError, decrypt, encrypt
 from app.config import get_settings
 from app.models import GoogleConnectAttempt, GoogleConnection, User
 from app.models.choices import GoogleConnectionStatus as Status
+from app.security.crypto import DecryptionError, decrypt, encrypt
 
 # Renew an access token slightly early, so it can't expire on its way to Google.
 _EXPIRY_MARGIN = timedelta(seconds=60)
@@ -182,7 +182,7 @@ def _access_token(db: Session, user: User, rejected: str | None = None) -> str:
                 db.commit()  # releases the lock
                 return token
         tokens = google.refresh(decrypt(connection.refresh_token))
-    except (google.AccessEnded, TokenDecryptionError):
+    except (google.AccessEnded, DecryptionError):
         # Either Google ended it, or our key changed. Both need the person to connect again.
         _wipe(connection, Status.NEEDS_RECONNECT)
         db.commit()
@@ -250,7 +250,7 @@ def disconnect(db: Session, user: User, remove_calendar: bool) -> tuple[bool, bo
     if connection.refresh_token is not None:
         try:
             access_ended = google.revoke(decrypt(connection.refresh_token))
-        except TokenDecryptionError:
+        except DecryptionError:
             access_ended = False
     if removed:
         connection.calendar_id = None

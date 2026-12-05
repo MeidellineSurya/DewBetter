@@ -139,6 +139,9 @@ def test_deleting_a_user_deletes_everything_they_own(db: Session) -> None:
 
 # --- Google connection -------------------------------------------------------------------------
 
+# Shaped like encrypted values, so only the constraint under test can fail.
+TOKEN, ACCESS = "gAAAAA-refresh", "gAAAAA-access"
+
 
 @pytest.mark.parametrize(
     ("constraint", "fields"),
@@ -147,11 +150,15 @@ def test_deleting_a_user_deletes_everything_they_own(db: Session) -> None:
         ("ck_google_connections_token_only_while_connected", {"status": "connected"}),
         (
             "ck_google_connections_token_only_while_connected",
-            {"status": "disconnected", "refresh_token": "x"},
+            {"status": "disconnected", "refresh_token": TOKEN},
         ),
         (
             "ck_google_connections_access_token_has_expiry",
-            {"status": "connected", "refresh_token": "x", "access_token": "y"},
+            {"status": "connected", "refresh_token": TOKEN, "access_token": ACCESS},
+        ),
+        (
+            "ck_google_connections_refresh_token_encrypted",
+            {"status": "connected", "refresh_token": "a-plain-token"},
         ),
     ],
 )
