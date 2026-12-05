@@ -158,3 +158,15 @@ export const answerQuestion = (planId: string, questionId: string, choice: numbe
 export const approvePlan = (id: string) => request<PlanOut>(`/plans/${id}/approve`, { method: 'POST' });
 export const copyPlan = (id: string) => request<PlanOut>(`/plans/${id}/copy`, { method: 'POST' });
 export const getPlanTrace = (id: string) => request<PlanStepOut[]>(`/plans/${id}/trace`);
+
+// --- your data ---------------------------------------------------------------------------------
+
+/** Everything DewBetter holds about you, as one JSON document (DECISION_LOG.md D-060). */
+export const exportAccount = () => request<Record<string, unknown>>('/account/export');
+/** Delete the account. The password is asked again; Google's side is handled first. */
+export const deleteAccount = (password: string, removeGoogleCalendar: boolean) =>
+  request<{ google_calendar_removed: boolean }>('/account', {
+    method: 'DELETE',
+    json: { password, remove_google_calendar: removeGoogleCalendar },
+    timeoutMs: GOOGLE_TIMEOUT_MS,
+  });

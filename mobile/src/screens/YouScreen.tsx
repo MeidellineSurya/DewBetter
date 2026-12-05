@@ -1,6 +1,7 @@
 // The You tab: the profile lens every scan is read through, the answers behind it, the avoid
 // list, the Google Calendar connection, and the account.
 
+import { useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 
 import * as api from '../api/endpoints';
@@ -8,8 +9,9 @@ import { useAuth } from '../auth/AuthContext';
 import Icon from '../components/Icon';
 import LensCard from '../components/Lens';
 import OfflineNotice from '../components/OfflineNotice';
-import { Card, Heading, ListRow, Muted, Pill, Screen, SectionTitle } from '../components/ui';
+import { Card, ErrorText, Heading, ListRow, Muted, Pill, Screen, SectionTitle } from '../components/ui';
 import { useCachedResource } from '../hooks/useCachedResource';
+import { shareExport } from '../lib/account';
 import { SKIN_CONCERNS, SKIN_TYPES } from '../lib/labels';
 import type { GoogleState } from '../api/types';
 import type { MainTabScreenProps } from '../navigation/types';
@@ -28,6 +30,21 @@ export default function YouScreen({ navigation }: MainTabScreenProps<'You'>) {
   const calendar = useCachedResource('calendar', api.getCalendar);
   const data = profile.data;
   const edit = () => navigation.navigate('EditProfile');
+
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState('');
+
+  async function downloadCopy() {
+    setExportError('');
+    setExporting(true);
+    try {
+      await shareExport();
+    } catch (caught) {
+      setExportError(caught instanceof Error ? caught.message : 'Could not prepare your copy.');
+    } finally {
+      setExporting(false);
+    }
+  }
 
   function confirmSignOut() {
     Alert.alert('Sign out?', 'Your shelf and routines stay saved in your account.', [
@@ -79,6 +96,28 @@ export default function YouScreen({ navigation }: MainTabScreenProps<'You'>) {
         />
         <ListRow grouped danger title="Sign out" leading={<Icon name="signOut" color={colors.avoid} />} onPress={confirmSignOut} chevron={false} testID="sign-out" />
       </Card>
+
+      <SectionTitle>Your data</SectionTitle>
+      <Card style={styles.group}>
+        <ListRow
+          grouped
+          title={exporting ? 'Preparing your copy…' : 'Download a copy of your data'}
+          subtitle="Everything DewBetter holds about you, as one file"
+          leading={<Icon name="down" />}
+          onPress={exporting ? undefined : downloadCopy}
+          chevron={false}
+          testID="you-export"
+        />
+        <ListRow
+          grouped
+          danger
+          title="Delete account"
+          leading={<Icon name="trash" color={colors.avoid} />}
+          onPress={() => navigation.navigate('DeleteAccount')}
+          testID="you-delete-account"
+        />
+      </Card>
+      <ErrorText>{exportError}</ErrorText>
       <View>
         <Muted>DewBetter explains ingredients using cited sources. It isn’t medical advice.</Muted>
       </View>

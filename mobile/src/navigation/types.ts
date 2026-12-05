@@ -58,6 +58,7 @@ export type RootStackParamList = {
   PlanWeek: { planId?: string; firstDay?: string };
   PlanQuestion: { planId: string; questionId: string };
   PlanTrace: { planId: string };
+  DeleteAccount: undefined;
   Source: { title: string; url: string };
   // One ingredient. name: as written on the label. position and total: where it sits on that
   // label; context: what the label is, e.g. "AHA toner" or "This scan".
