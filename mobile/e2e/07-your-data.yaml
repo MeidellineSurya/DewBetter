@@ -1,0 +1,56 @@
+# Your data: download a copy (the share sheet opens with the file), then delete the account
+# with the password, which ends on the welcome screen (DECISION_LOG.md D-060).
+appId: host.exp.Exponent
+---
+- runFlow: subflows/sign-up.yaml
+- tapOn:
+    id: "tab-you"
+- scrollUntilVisible:
+    element:
+      id: "you-export"
+    centerElement: true
+- takeScreenshot: 01-your-data
+
+# The copy: iOS's share sheet opens with the JSON file.
+- tapOn:
+    id: "you-export"
+- extendedWaitUntil:
+    visible: "dewbetter-export-.*"
+    timeout: 15000
+- takeScreenshot: 02-share-sheet
+- swipe: # the share sheet has no close button: swipe it down
+    start: "50%, 62%"
+    end: "50%, 98%"
+- scrollUntilVisible:
+    element:
+      id: "you-delete-account"
+    centerElement: true # clear of the tab bar's raised Scan button
+
+# Deleting asks for the password first.
+- tapOn:
+    id: "you-delete-account"
+- extendedWaitUntil:
+    visible: "Delete your account?"
+    timeout: 10000
+- tapOn:
+    id: "delete-password"
+- inputText: "not my password"
+- pressKey: Enter
+- tapOn:
+    id: "delete-confirm"
+- extendedWaitUntil:
+    visible: "That password isn’t right"
+    timeout: 10000
+- takeScreenshot: 03-wrong-password
+- tapOn:
+    id: "delete-password"
+- eraseText: 30
+- inputText: "correct horse battery staple"
+- pressKey: Enter
+- tapOn:
+    id: "delete-confirm"
+- extendedWaitUntil:
+    visible:
+      id: "welcome-create"
+    timeout: 15000
+- takeScreenshot: 04-deleted

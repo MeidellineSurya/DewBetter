@@ -10,6 +10,7 @@
 | `04-offline.yaml` | With the API stopped: still signed in; the shelf, a product page and routines from the cache, with the offline banner; typing a list says you're offline |
 | `05-google-calendar.yaml` | Against a pretend Google on this Mac: say no, allow only one permission, connect, change a usual time, have Google end access, see the reconnect card, reconnect, disconnect |
 | `06-plan-my-week.yaml` | Two clashing products, both every other evening, in a routine; Plan my week proposes 7 evenings with the clash kept apart and one question (a turn that can't fit); answer it, approve, read the trace, and see tonight's session on Today. No Google Calendar involved |
+| `07-your-data.yaml` | Download a copy of your data (the share sheet opens with the file), then delete the account: a wrong password is refused, the right one ends on the welcome screen |
 
 `subflows/` holds the steps the flows share: sign up a fresh user (skipping the profile questions), add a product through the scan sheet, dismiss iOS's "Save Password?" sheet.
 
@@ -53,6 +54,14 @@ The planning flow needs the API with the rules planner, so the week is the same 
 PLANNER=rules make backend-dev   # instead of make backend-dev
 make e2e-plan                    # flow 06, about a minute
 ```
+
+The data flow deletes the account it creates, so it runs on its own:
+
+```bash
+make e2e-data                    # flow 07, about 40 seconds
+```
+
+Running the flows many times in an hour from one Mac hits the API's rate limits (creating accounts, deleting them). Start the API with `RATE_LIMITS_ENABLED=false` for repeated runs.
 
 Screenshots of every checked screen, and the screen at any failure, are saved under `~/.maestro/tests/`. Pass `--test-output-dir <dir>` to `maestro test` to put them somewhere else.
 
