@@ -20,7 +20,7 @@ Built in phases. Each phase is reviewed before the next starts.
 | 8 | Mobile UI | Done. The live-viewfinder stretch goal isn't built yet |
 | 9 | Google Calendar OAuth + read/write tools | Done. Checked with a real account |
 | 10 | Agentic routine scheduler | Done |
-| 11 | Security pass | Not started |
+| 11 | Security pass | Done |
 | 12 | CI | Not started |
 
 **Performance:** measured on an Apple M5 with 16 GB, scanning 60 real label photos one at a time with the model already in memory (`docs/benchmarks/`):
@@ -43,7 +43,8 @@ backend/   FastAPI API, SQLAlchemy + Alembic, latency metrics. app/ingredients/ 
 mobile/    Expo (React Native, TypeScript) app
 ml/        OCR-cleanup model: training data, QLoRA script, Colab notebook, evaluation. Own environment.
 infra/     Local setup scripts
-docs/      Design docs: schema.md for the database, matching-evaluation.md for the matcher.
+docs/      Design docs: schema.md for the database, matching-evaluation.md for the matcher,
+           security.md for what's protected and how.
 DECISION_LOG.md   Every architecture decision, with the alternatives rejected and why
 ```
 
@@ -78,6 +79,7 @@ autoload -U add-zsh-hook && _fnm_rehash() { rehash } && add-zsh-hook chpwd _fnm_
 ```bash
 make db-setup          # create the dewbetter role and databases
 make backend-install   # create backend/.venv and install pinned dependencies
+make encryption-key    # a key in backend/.env that encrypts notes and Google tokens (keep a copy)
 make migrate           # apply database migrations
 make load-ingredients  # load the 30,382 CosIng ingredients and the cited rules (a few seconds)
 brew install ollama && brew services start ollama   # serves the OCR cleanup model (see ml/README.md step 7)
@@ -136,8 +138,9 @@ Expo (React Native, TypeScript), run in Expo Go during development. Its look com
 - **Today:** this morning's or tonight's session from your plan, at its planned time (or, before you plan, the routines' products), clashes worth a look, and recent scans.
 - **Google Calendar:** connect, set your usual times, reconnect or disconnect, under You. Nothing is written to it until you approve a week.
 - **Offline:** every screen keeps its last copy in SQLite and shows it, with its age, when the API can't be reached. Changes need the API (D-041).
+- **Your data:** download a copy of everything as one file, or delete the account, under You.
 
-The sign-in refresh token is kept in the iOS Keychain (D-040). What the design shows that isn't built yet, and why, is in D-049. Six Maestro flows in `mobile/e2e/` cover onboarding, a real photo scan, products and routines, offline mode, Google Calendar against a pretend Google, and planning a week.
+The sign-in refresh token is kept in the iOS Keychain (D-040). What the design shows that isn't built yet, and why, is in D-049. Seven Maestro flows in `mobile/e2e/` cover onboarding, a real photo scan, products and routines, offline mode, Google Calendar against a pretend Google, planning a week, and downloading and deleting your data.
 
 ## Google Calendar
 
@@ -145,7 +148,7 @@ Optional, and off until it is set up. DewBetter asks for two permissions: when y
 
 1. In the [Google Cloud console](https://console.cloud.google.com/), make a project, turn on the **Google Calendar API**, and set up **Google Auth Platform**: audience **External**, yourself as a **test user**, and the scopes `.../auth/calendar.freebusy` and `.../auth/calendar.app.created`.
 2. Create a client of type **Web application** with the redirect URI `http://localhost:8000/calendar/google/callback`.
-3. Put `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `backend/.env`, and run `make calendar-key`.
+3. Put `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `backend/.env`. The quickstart's `make encryption-key` already made the key that encrypts Google's tokens.
 4. Restart the API, then connect in the app: You → Google Calendar. This works in the iOS simulator; a physical phone needs a public HTTPS address, because Google refuses local network addresses.
 
 Approving a week copies its sessions to a calendar called DewBetter; nothing else in your Google account is changed.
@@ -187,6 +190,15 @@ What this shows, honestly:
 
 The agent is real and inspectable, but on weeks this size its value is in its trace and in showing what a small local model can and can't be trusted with.
 
+## Security
+
+What's protected, how, and what isn't done yet is in `docs/security.md`. In short:
+- **Hashed or encrypted at rest.** Passwords are hashed with argon2id and DewBetter's refresh tokens with SHA-256. Google's tokens and the notes people write about themselves are encrypted with keys kept outside the database, and the database refuses unencrypted values in those columns.
+- **Rate-limited and size-capped.** Requests are rate-limited, per account for signing in, and request bodies have a maximum size.
+- **Bounded input.** A test checks that every field a request can send has a maximum size.
+- **Your data.** You can download it all, or delete the account (the password is asked again).
+- **Audited.** `make audit` checks the packages for known vulnerabilities and the git history for secrets.
+
 ## API so far
 
 Interactive docs with request and response schemas are at `/docs` while the API runs. To call protected endpoints there, register or log in, then paste the `access_token` into "Authorize".
@@ -225,6 +237,8 @@ Interactive docs with request and response schemas are at `/docs` while the API 
 | `POST /plans/{id}/answers` | Answer one of the plan's questions. |
 | `POST /plans/{id}/approve`, `POST /plans/{id}/copy` | Approve the week; it's copied to Google Calendar in the background if connected. Copy again after a failure. |
 | `GET /plans/{id}/trace` | Every step of how the plan was made. |
+| `GET /account/export` | Everything DewBetter holds about you, as one JSON file. |
+| `DELETE /account` | Delete the account and everything in it. Needs the password, and handles Google first. |
 
 Every endpoint except health, metrics, the first four auth routes and Google's callback needs `Authorization: Bearer <access_token>`.
 

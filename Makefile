@@ -1,6 +1,6 @@
 # Common commands. Each target is a plain shell line or two, so you can also run them by hand.
 
-.PHONY: db-setup backend-install backend-dev backend-test backend-coverage backend-lint migrate load-ingredients evaluate-matching ml-install ml-test ml-data ml-bundle ml-label ml-export benchmark calendar-key fake-google backend-fake-google evaluate-planner plan-trace mobile-start mobile-ios mobile-check e2e e2e-offline e2e-calendar e2e-plan
+.PHONY: db-setup backend-install backend-dev backend-test backend-coverage backend-lint migrate load-ingredients evaluate-matching ml-install ml-test ml-data ml-bundle ml-label ml-export benchmark encryption-key rotate-keys audit fake-google backend-fake-google evaluate-planner plan-trace mobile-start mobile-ios mobile-check e2e e2e-offline e2e-calendar e2e-plan e2e-data
 
 # Create the dewbetter role and databases in local Postgres 17.
 db-setup:
@@ -65,9 +65,21 @@ ml-export:
 benchmark:
 	cd backend && .venv/bin/python scripts/benchmark_scans.py
 
-# Add a random key to backend/.env for encrypting Google tokens, if there is none yet.
-calendar-key:
-	cd backend && .venv/bin/python scripts/make_calendar_key.py
+# Add a random key to backend/.env for encrypting Google tokens and people's notes, if there is
+# none yet (DECISION_LOG.md D-057). Keep a copy of the file somewhere safe.
+encryption-key:
+	cd backend && .venv/bin/python scripts/make_encryption_key.py
+
+# After putting a new key first in ENCRYPTION_KEYS: re-encrypt everything with it (D-057).
+rotate-keys:
+	cd backend && .venv/bin/python scripts/rotate_encryption_keys.py
+
+# Known vulnerabilities in the pinned packages, and secrets in the git history (D-059).
+# gitleaks comes from Homebrew: brew install gitleaks
+audit:
+	cd backend && .venv/bin/pip-audit -r requirements.txt -r requirements-dev.txt
+	cd mobile && npm audit --omit=dev --audit-level=high
+	gitleaks git --no-banner --redact .
 
 # A pretend Google on http://localhost:9009 for trying the calendar screens, and the API using it.
 fake-google:
@@ -118,3 +130,7 @@ e2e-calendar:
 # time: PLANNER=rules make backend-dev
 e2e-plan:
 	cd mobile && MAESTRO_CLI_NO_ANALYTICS=1 $(MAESTRO) test -e EXPO_URL='$(EXPO_URL)' e2e/06-plan-my-week.yaml
+
+# Flow 07, downloading and deleting your data. It deletes the account it creates.
+e2e-data:
+	cd mobile && MAESTRO_CLI_NO_ANALYTICS=1 $(MAESTRO) test -e EXPO_URL='$(EXPO_URL)' e2e/07-your-data.yaml

@@ -852,3 +852,73 @@ Every non-trivial architecture decision, the alternatives rejected, and why. Ent
   - **A cloud model:** not free to run (brief).
   - **A larger local model:** 14B at 4-bit (about 9 GB) wouldn't leave room for the simulator, Postgres and the cleanup model in 16 GB.
 - **Revisit if:** newer small models with better tool calling, such as Qwen3's smaller sizes, are worth trying. The script makes the comparison repeatable.
+
+## D-057 — Encryption at rest: people's notes and Google's tokens, with the database checking
+
+- **Date / phase:** 2026-12-06 · Phase 11 · **Accepted**
+- **Decision:** encrypt with Fernet, in the API, before storing:
+  - Google's tokens and the PKCE verifier, as in Phase 9
+  - the free text people write about themselves: why they avoid an ingredient, their notes on a product, and their own never-together notes. This was the user's choice.
+
+  A SQLAlchemy column type (`EncryptedText`) does it on every write and undoes it on every read, so the rest of the code sees plain text.
+- **The database checks too:** every encrypted column has a CHECK that its value starts the way every Fernet value does (`gAAAAA`). A raw query or migration that forgot to encrypt is refused, instead of quietly storing plain text.
+- **Keys:**
+  - The keys are `ENCRYPTION_KEYS`, renamed from `TOKEN_ENCRYPTION_KEYS`, which still works. They are required outside development.
+  - The first key encrypts and all of them decrypt, so a key is replaced by putting the new one first and running `scripts/rotate_encryption_keys.py`.
+  - A note under a retired key reads as "This can't be read" instead of breaking the page.
+- **What isn't encrypted, and why:** skin profiles, product names, ingredients, scans and plans are searched, matched or ordered in SQL, which encrypted values can't be. They rely on disk encryption: FileVault on a Mac (off on the development Mac; turning it on is the user's), or the hosting's encryption at rest. Passwords and DewBetter's refresh tokens are hashed, which is stronger than encrypting, because they never need reading back.
+- **Existing notes:** the migration encrypted the 11 reasons already in the development database before adding the checks.
+- **Rejected:**
+  - **Disk encryption only:** a leaked dump or backup would show the notes.
+  - **Postgres's pgcrypto:** the key would travel to the database with every query, and could appear in its logs.
+  - **Encrypting every personal column:** matching and ordering would have to move out of SQL.
+
+## D-058 — Rate limits, request size limits and redacted logs
+
+- **Date / phase:** 2026-12-06 · Phase 11 · **Accepted**
+- **Rate limits:** a sliding window per limit and caller (address, account or user), in the API process (`app/security/rate_limit.py`, about 60 lines). This was the user's choice. Refused requests get 429 with `Retry-After`, and aren't counted, so waiting always works.
+  - Sign-in is limited per address and per account, so guessing one person's password from many addresses is slow too.
+  - The expensive routes have their own limits: photo scans, planning, and connecting Google.
+  - Every request from an address is limited too.
+  - The numbers are in `docs/security.md`.
+- **Limit of the approach:** counts reset when the API restarts and aren't shared between processes. The API runs as one process; a shared store (Redis, or a table) is the change for more.
+- **Request size:**
+  - Plain ASGI middleware refuses bodies over 256 KB, or 10 MB plus form overhead for the photo upload. It refuses them as soon as they're known to be too big, whether declared up front or counted as they arrive.
+  - The biggest real JSON body, a long ingredient list, is under 30 KB.
+- **Logs:** uvicorn's access log no longer shows the Google callback's query string, which carries a one-time sign-in code. Found in the API's own log while checking the real Google connection.
+- **API docs:** `/docs`, `/redoc` and `/openapi.json` are only served while developing.
+- **Rejected:**
+  - **slowapi with Redis:** a library's decorators and a new service, for what 60 lines do in one process.
+  - **Limits only at a proxy:** none runs in development, and per-account limits need the request body.
+
+## D-059 — The input audit is a test, and the scanners are one command
+
+- **Date / phase:** 2026-12-06 · Phase 11 · **Accepted**
+- **Input audit:** every request field was checked for a type and a maximum size. Four gaps were fixed: an unbounded list of skin concerns, an unbounded list of product IDs, and time zones with no length limit (they were already checked against the real list of zones).
+- **As a test:** `tests/test_input_bounds.py` reads the API's own OpenAPI description and fails if any text or list a request can send has no maximum, or any JSON body accepts unknown fields. New endpoints are covered without being listed. Removing a limit on purpose made it fail.
+- **Scanners**, all free, run with `make audit`:
+  - **pip-audit** (PyPA): no known vulnerabilities in the pinned Python packages.
+  - **npm audit:** six findings, all in development tools rather than shipped code. Three were fixed within their allowed versions. Three moderate ones in Expo's build fingerprint tool are accepted; their only "fix" is a downgrade to Expo SDK 52.
+  - **gitleaks** (MIT): one finding in the history, not a secret. It's the European Commission's public CosIng search key, recorded in `.gitleaksignore` with the reason.
+- **Rejected:**
+  - **A one-off audit written up and left:** the next endpoint would go unchecked.
+  - **Paid scanners:** not free (brief).
+
+## D-060 — Your data: a readable export, and deletion that asks for the password
+
+- **Date / phase:** 2026-12-06 · Phase 11 · **Accepted**
+- **Export:** `GET /account/export` returns everything DewBetter holds about the person as one JSON file, readable without the app:
+  - account, profile and avoided ingredients with their reasons
+  - products, routines with their rules, clashes and scans
+  - plans with their questions and the planner's trace
+  - calendar settings and the events sent to Google
+
+  Notes come out decrypted, and products and rules by name. It never includes a password hash, a token, or anyone else's data. In the app, the file opens in the share sheet: save it to Files or send it on.
+- **Deletion:** `DELETE /account` asks for the password again, even though the person is signed in, so a phone left unlocked isn't enough.
+  - Google comes first: removing the DewBetter calendar if chosen (the default here, unlike disconnecting, because the person is asking for their data to go), and ending Google's access. Once the account is gone, DewBetter can't do either.
+  - If Google can't remove the calendar, nothing is deleted, so the person can try again.
+  - Then deleting the user deletes every row they own, through the database's cascades.
+- **Rejected:**
+  - **Deleting without the password:** anyone holding an unlocked phone could do it.
+  - **A soft delete, kept for a while:** "delete" should mean gone, and nothing needs the rows afterwards.
+  - **CSV files per table:** harder to read than one document, and the plans' structure doesn't fit rows.

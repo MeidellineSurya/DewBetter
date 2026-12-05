@@ -86,6 +86,7 @@ These are constraints in Postgres, not just API validation, and each one has a t
 - **Match records:** a matched product or avoided ingredient records how it was matched (`exact`, `alias` or `fuzzy`) and a score above 0 and at most 1.
 - **Cleanup recorded:** a scan's cleaned ingredient list always comes with the method that made it, and the reverse.
 - **Failures explained:** a failed calendar write must record an error message.
+- **Encrypted at rest:** avoided-ingredient reasons, product notes, never-together notes, Google's tokens and the PKCE verifier must hold an encrypted value (they start `gAAAAA`, as every Fernet value does) or nothing. The API encrypts them; the check catches any path that forgets (D-057).
 - **Plans:** an approved plan has an approval time and nothing else does; a plan out of drafting says who planned it; a question is answered with a time of answering or not at all; one session per morning or evening of a plan.
 
 The matcher's character n-gram vectors are not stored in the database. They are built in memory from the ingredient names in under half a second, and rebuilt whenever the table changes (DECISION_LOG.md D-027).
