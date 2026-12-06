@@ -18,10 +18,10 @@ def render_like_ollama(messages: list[dict]) -> str:
 
 
 def _training_prompt(messages: list[dict]) -> str:
+    # Without the ML environment (ml/requirements.txt), as in CI, there's nothing to compare.
+    transformers = pytest.importorskip("transformers")
     try:
-        from transformers import AutoTokenizer
-
-        tokenizer = AutoTokenizer.from_pretrained(
+        tokenizer = transformers.AutoTokenizer.from_pretrained(
             "Qwen/Qwen2.5-0.5B-Instruct", local_files_only=True
         )
     except OSError:
