@@ -945,10 +945,14 @@ Every non-trivial architecture decision, the alternatives rejected, and why. Ent
   - Every command was run here first, the way CI runs it: the backend tests without `backend/.env`, and the ml tests in a fresh environment with only the backend's packages. That run found two tests that crashed instead of skipping without `transformers`; they now skip.
   - actionlint found no problems in the workflow.
 - **Not in CI:**
-  - **The end-to-end flows:** they need a macOS runner, the iOS simulator, Expo Go and Maestro. macOS minutes count ten times Linux ones against a private repository's free allowance, and the flows take several minutes and depend on the simulator's timing.
+  - **The end-to-end flows:** they need a macOS runner, the iOS simulator, Expo Go and Maestro.
+    - Not the cost: the repository is public, and GitHub's hosted runners, macOS included, are free for public repositories. (This entry first gave cost as a reason. That was wrong for a public repository and is corrected here.)
+    - The reasons that hold:
+      - The flows take several minutes, and they depend on the simulator's timing, so a flow can fail on a slow runner with nothing wrong in the code.
+      - They also need the API, Postgres and Ollama running beside the simulator.
   - **Anything needing Ollama and its models,** several GB. Those tests skip themselves.
   - **A native iOS build:** it needs a macOS runner too.
 - **Rejected:**
-  - **A macOS runner for the end-to-end flows:** see above. Revisit if the project goes public and the flows are stable enough not to fail by timing.
+  - **A macOS runner for the end-to-end flows on every push:** see above. A nightly run that doesn't block pushes is worth adding once the flows wait on what the screen shows, never on fixed times.
   - **Third-party actions for gitleaks or Python audits:** a pinned download and a checksum do the same with less to trust.
   - **One job doing everything:** slower, and one failure would hide the others' results.
