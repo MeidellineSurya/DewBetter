@@ -45,8 +45,8 @@ backend/   FastAPI API, SQLAlchemy + Alembic, latency metrics. app/ingredients/ 
 mobile/    Expo (React Native, TypeScript) app
 ml/        OCR-cleanup model: training data, QLoRA script, Colab notebook, evaluation. Own environment.
 infra/     Local setup scripts
-docs/      Design docs: schema.md for the database, matching-evaluation.md for the matcher,
-           security.md for what's protected and how.
+docs/      Design docs: walkthrough.md for a guided tour and demo, schema.md for the database,
+           matching-evaluation.md for the matcher, security.md for what's protected and how.
 DECISION_LOG.md   Every architecture decision, with the alternatives rejected and why
 ```
 
