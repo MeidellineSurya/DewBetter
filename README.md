@@ -1,5 +1,7 @@
 # DewBetter
 
+[![CI](https://github.com/MeidellineSurya/DewBetter/actions/workflows/ci.yml/badge.svg)](https://github.com/MeidellineSurya/DewBetter/actions/workflows/ci.yml)
+
 A mobile app that reads a skincare product's ingredient label, flags ingredients that are risky for *your* skin profile, and plans your week with a local agent that works through spacing and interaction rules, then copies the plan to Google Calendar once you approve it. For example: retinol every other night, never on the same day as an exfoliant, vitamin C mornings only.
 
 Everything runs on free tools: local Postgres, a local LLM via Ollama, free-tier GPUs for fine-tuning, and Google's free Calendar API quota. No paid API keys.
@@ -21,7 +23,7 @@ Built in phases. Each phase is reviewed before the next starts.
 | 9 | Google Calendar OAuth + read/write tools | Done. Checked with a real account |
 | 10 | Agentic routine scheduler | Done |
 | 11 | Security pass | Done |
-| 12 | CI | Not started |
+| 12 | CI | Done |
 
 **Performance:** measured on an Apple M5 with 16 GB, scanning 60 real label photos one at a time with the model already in memory (`docs/benchmarks/`):
 
@@ -198,6 +200,17 @@ What's protected, how, and what isn't done yet is in `docs/security.md`. In shor
 - **Bounded input.** A test checks that every field a request can send has a maximum size.
 - **Your data.** You can download it all, or delete the account (the password is asked again).
 - **Audited.** `make audit` checks the packages for known vulnerabilities and the git history for secrets.
+
+## CI
+
+GitHub Actions runs `.github/workflows/ci.yml` on every push to `main` and every pull request, in four parallel jobs (DECISION_LOG.md D-061):
+
+- **Backend:** lint, the tests against Postgres 17 with Tesseract, a check that the migrations match the models, and pip-audit.
+- **ml:** lint and tests.
+- **App:** typecheck, lint, tests, a full iOS bundle as a build check, and npm audit.
+- **Secrets:** gitleaks over the whole history.
+
+Every action is pinned to a commit, and the workflow can only read the repository. The end-to-end flows and anything needing Ollama's models run on the Mac only; their tests skip themselves elsewhere.
 
 ## API so far
 

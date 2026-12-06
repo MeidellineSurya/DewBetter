@@ -922,3 +922,33 @@ Every non-trivial architecture decision, the alternatives rejected, and why. Ent
   - **Deleting without the password:** anyone holding an unlocked phone could do it.
   - **A soft delete, kept for a while:** "delete" should mean gone, and nothing needs the rows afterwards.
   - **CSV files per table:** harder to read than one document, and the plans' structure doesn't fit rows.
+
+## D-061 — CI: GitHub Actions on Linux, four jobs, every action pinned
+
+- **Date / phase:** 2026-12-06 · Phase 12 · **Accepted**
+- **When:** on every push to `main` and every pull request. A newer push cancels the older run.
+- **Jobs** (`.github/workflows/ci.yml`), in parallel:
+  - **Backend:**
+    - ruff (lint and format)
+    - the tests against a real Postgres 17 service, as on the Mac (D-016), with Tesseract installed so the OCR tests run
+    - `alembic check`, which proves the migrations match the models
+    - pip-audit
+  - **ml:** ruff, and the tests, with only the backend's packages. The training libraries (torch and others, about 1.4 GB) are for GPU training, and the two tests that need them skip, as they would on a laptop without them.
+  - **App:**
+    - typecheck, lint and tests
+    - a build check: Metro bundles the whole app for iOS, as a release build would, catching missing modules or files that typechecking misses
+    - `npm audit` for high or critical findings
+  - **Secrets:** gitleaks over the whole git history. It's downloaded from its GitHub release and checked against the checksum published with it, instead of a third-party action.
+- **Supply chain:** every action is pinned to a full commit, with its version in a comment, so a moved tag can't change what runs. The workflow can only read the repository (`permissions: contents: read`), and the checkout doesn't keep its token.
+- **Free:** the repository is public, and GitHub Actions runs public repositories free. Linux runners only, so a private copy would also stay within the free monthly minutes. No paid service, and no secrets needed.
+- **Checked before pushing:**
+  - Every command was run here first, the way CI runs it: the backend tests without `backend/.env`, and the ml tests in a fresh environment with only the backend's packages. That run found two tests that crashed instead of skipping without `transformers`; they now skip.
+  - actionlint found no problems in the workflow.
+- **Not in CI:**
+  - **The end-to-end flows:** they need a macOS runner, the iOS simulator, Expo Go and Maestro. macOS minutes count ten times Linux ones against a private repository's free allowance, and the flows take several minutes and depend on the simulator's timing.
+  - **Anything needing Ollama and its models,** several GB. Those tests skip themselves.
+  - **A native iOS build:** it needs a macOS runner too.
+- **Rejected:**
+  - **A macOS runner for the end-to-end flows:** see above. Revisit if the project goes public and the flows are stable enough not to fail by timing.
+  - **Third-party actions for gitleaks or Python audits:** a pinned download and a checksum do the same with less to trust.
+  - **One job doing everything:** slower, and one failure would hide the others' results.
