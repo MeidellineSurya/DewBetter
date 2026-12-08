@@ -1,6 +1,6 @@
 # Common commands. Each target is a plain shell line or two, so you can also run them by hand.
 
-.PHONY: db-setup backend-install backend-dev backend-test backend-coverage backend-lint migrate load-ingredients evaluate-matching ml-install ml-test ml-data ml-bundle ml-label ml-export benchmark encryption-key rotate-keys audit fake-google backend-fake-google evaluate-planner plan-trace mobile-start mobile-ios mobile-check e2e e2e-offline e2e-calendar e2e-plan e2e-data
+.PHONY: db-setup backend-install backend-dev backend-test backend-coverage backend-lint migrate load-ingredients evaluate-matching ml-install ml-test ml-data ml-bundle ml-label ml-export benchmark encryption-key rotate-keys audit fake-google backend-fake-google evaluate-planner evaluate-wishes plan-trace mobile-start mobile-ios mobile-check e2e e2e-offline e2e-calendar e2e-plan e2e-data
 
 # Create the dewbetter role and databases in local Postgres 17.
 db-setup:
@@ -93,6 +93,10 @@ backend-fake-google:
 # Needs Ollama with the models pulled; uses the GPU for about 10 minutes.
 evaluate-planner:
 	cd backend && .venv/bin/python scripts/evaluate_planner.py
+
+# How well each model reads wishes in people's own words (D-062). About 3 minutes of GPU.
+evaluate-wishes:
+	cd backend && .venv/bin/python scripts/evaluate_wishes.py
 
 # How the newest plan was made, step by step. PLAN=<id> for another one.
 plan-trace:
