@@ -36,6 +36,7 @@ from app.schemas.plan import (
     StepOut,
     SummaryOut,
     UseOut,
+    WishesOut,
 )
 from app.security import rate_limit
 
@@ -83,7 +84,7 @@ def start_plan(
     body: PlanIn, user: CurrentUser, db: DbSession, background: BackgroundTasks
 ) -> PlanOut:
     with _as_http_errors():
-        plan = planning.start(db, user, body.first_day, body.time_zone)
+        plan = planning.start(db, user, body.first_day, body.time_zone, body.wishes)
     background.add_task(planning.draft_in_background, plan.id)
     return plan_out(db, user, plan)
 
@@ -210,6 +211,16 @@ def plan_out(db: DbSession, user: User, plan: Plan) -> PlanOut:
         planned_by=plan.planned_by,
         model=plan.model,
         note=plan.note,
+        wishes=plan.wishes,
+        wishes_read=(
+            WishesOut(
+                understood=plan.wishes_read.get("labels", []),
+                unread=plan.wishes_read.get("unread", []),
+                not_kept=plan.wishes_read.get("not_kept", []),
+            )
+            if plan.wishes_read
+            else None
+        ),
         calendar_checked=plan.busy is not None,
         copy_status=plan.copy_status,
         approved_at=plan.approved_at,

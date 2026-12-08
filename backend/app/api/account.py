@@ -230,6 +230,8 @@ def _plans(db: Session, user: User) -> list[dict]:
                 "planned_by": plan.planned_by,
                 "model": plan.model,
                 "note": plan.note,
+                "wishes": plan.wishes,
+                "wishes_understood": (plan.wishes_read or {}).get("labels", []),
                 "approved_at": _when(plan.approved_at),
                 "sessions": [
                     {

@@ -10,16 +10,19 @@ The model never writes to Google. Only `copy` does, after the person approved, a
 exactly the sessions they saw (D-055).
 """
 
+import json
 import logging
 import uuid
 from collections.abc import Callable
+from dataclasses import replace
 from datetime import UTC, date, datetime, time, timedelta
+from time import perf_counter
 
 import httpx2 as httpx
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.agent import load, loop, rules_planner
+from app.agent import load, loop, rules_planner, wishes
 from app.agent.constraints import WINDOWS, check
 from app.agent.loop import AgentFailed, Step
 from app.agent.problem import DAYS_PER_PLAN, Draft, Problem, Slot
@@ -71,7 +74,9 @@ def _now() -> datetime:
 # --- starting and drafting -----------------------------------------------------------------------
 
 
-def start(db: Session, user: User, first_day: date | None, time_zone: str) -> Plan:
+def start(
+    db: Session, user: User, first_day: date | None, time_zone: str, wishes_text: str | None = None
+) -> Plan:
     preferences = db.get(CalendarPreferences, user.id)
     if preferences is None:  # planning without Google: the phone's zone and the usual times
         preferences = CalendarPreferences(
@@ -105,6 +110,7 @@ def start(db: Session, user: User, first_day: date | None, time_zone: str) -> Pl
         time_zone=preferences.time_zone,
         morning_time=preferences.morning_time,
         evening_time=preferences.evening_time,
+        wishes=(wishes_text or "").strip() or None,
     )
     db.add(plan)
     db.commit()
@@ -145,6 +151,13 @@ def draft(db: Session, plan_id: uuid.UUID) -> None:
         trace.note(_calendar_note(busy, calendar))
         if not problem.rules:
             raise PlanningError("Add products to an active routine first")
+        if plan.wishes:
+            read = _read_wishes(plan.wishes, problem, trace)
+            problem = replace(problem, wishes=read.wishes)
+            plan.wishes_read = {
+                **wishes.to_json(read),
+                "labels": wishes.labels(problem, read.wishes),
+            }
 
         tools = None
         if settings.planner == "assistant":
@@ -170,6 +183,38 @@ def draft(db: Session, plan_id: uuid.UUID) -> None:
         plan = db.get(Plan, plan_id)
         plan.status, plan.note = PlanStatus.FAILED, "Something went wrong while planning."
     db.commit()
+
+
+def _read_wishes(text: str, problem: Problem, trace: "Trace") -> wishes.ReadWishes:
+    """The person's wishes, read by the planning model and checked (wishes.py). Without the
+    model, the whole text is shown back as not used."""
+    settings = get_settings()
+    if settings.planner != "assistant":
+        trace.note("Your wishes need the planning model, which is off, so this week ignores them.")
+        return wishes.ReadWishes(unread=(text,))
+    started = perf_counter()
+    try:
+        reply = wishes.ask_model(text, problem, settings.planner_model)
+    except (httpx.HTTPError, ValueError):
+        trace.note(
+            "Couldn't read your wishes (the model didn't answer), so this week ignores them."
+        )
+        return wishes.ReadWishes(unread=(text,))
+    trace.record(
+        Step(
+            kind=PlanStepKind.MODEL,
+            text=f"Read the wishes: {json.dumps(reply, ensure_ascii=False)}",
+            duration_ms=round((perf_counter() - started) * 1000),
+        )
+    )
+    read = wishes.check(reply, problem, text)
+    understood = "; ".join(wishes.labels(problem, read.wishes)) or "nothing"
+    unread = f" Couldn't use: {'; '.join(read.unread)}." if read.unread else ""
+    ignored = (
+        f" Ignored {len(read.ignored)} reading(s) not in what you wrote." if read.ignored else ""
+    )
+    trace.note(f"Wishes understood: {understood}.{unread}{ignored}")
+    return read
 
 
 def _calendar_note(busy: list | None, calendar: str) -> str:
@@ -253,6 +298,10 @@ def save_draft(
         {"rule": str(problem.rule(key).rule_id), "slot": str(slot)}
         for key, slot in sorted(draft.skipped)
     ]
+    if plan.wishes_read is not None:
+        # A new value, not a change in place, so it's saved.
+        not_kept = [miss.text for miss in wishes.misses(problem, draft)]
+        plan.wishes_read = {**plan.wishes_read, "not_kept": not_kept}
     if questions is not None and not plan.questions:
         plan.questions = [
             PlanQuestion(
@@ -335,6 +384,8 @@ def current_problem(db: Session, user: User, plan: Plan) -> Problem:
     problem = load.build(db, user, plan, busy, _now())
     if load.digest(list(problem.rules), list(problem.clashes)) != plan.rules_digest:
         raise OutOfDate("Your routines changed since this plan was drafted. Plan again.")
+    if plan.wishes_read:
+        problem = replace(problem, wishes=wishes.from_json(plan.wishes_read).wishes)
     return problem
 
 

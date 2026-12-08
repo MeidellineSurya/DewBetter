@@ -35,6 +35,7 @@ from app.models.choices import (
     TimeOfDay,
 )
 from app.models.common import TimestampMixin, one_of, uuid_primary_key
+from app.security.crypto import EncryptedJSON, EncryptedText, encrypted_check
 
 PARTS = [TimeOfDay.AM, TimeOfDay.PM]
 
@@ -54,6 +55,8 @@ class Plan(TimestampMixin, Base):
             f"status IN ('{PlanStatus.DRAFTING}', '{PlanStatus.FAILED}') OR planned_by IS NOT NULL",
             name="planned_by_known",
         ),
+        CheckConstraint(encrypted_check("wishes"), name="wishes_encrypted"),
+        CheckConstraint(encrypted_check("wishes_read"), name="wishes_read_encrypted"),
     )
 
     id: Mapped[uuid.UUID] = uuid_primary_key()
@@ -78,6 +81,10 @@ class Plan(TimestampMixin, Base):
     busy: Mapped[list[dict] | None] = mapped_column(JSONB)
     # Turns the person agreed to skip, [{"rule": rule id, "slot": "2026-12-10 pm"}].
     skipped: Mapped[list[dict]] = mapped_column(JSONB, server_default=text("'[]'::jsonb"))
+    # What the person asked for, in their own words, and what was read from it: the wishes
+    # kept, what couldn't be used, and what the plan couldn't keep (D-062). Both encrypted.
+    wishes: Mapped[str | None] = mapped_column(EncryptedText)
+    wishes_read: Mapped[dict | None] = mapped_column(EncryptedJSON)
     approved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     copy_status: Mapped[str] = mapped_column(String(20), server_default=CopyStatus.NOT_COPIED)
 

@@ -13,6 +13,7 @@ product, so it never weighs one product against another; that's the judgement th
 
 from collections.abc import Callable
 
+from app.agent import wishes
 from app.agent.constraints import busy_at, check, hhmm, nearby_free_time
 from app.agent.loop import AgentFailed, Step
 from app.agent.problem import Problem, Rule, Slot
@@ -38,6 +39,16 @@ def plan(problem: Problem, record: Callable[[Step], None]) -> PlannerTools:
         if fewer:
             call("schedule", rule=rule.key, slots=fewer[0])
         _ask_about_missing_turn(problem, tools, rule, record)
+
+    # Keep the person's wishes where another option allows it (D-062). A few rounds at most:
+    # moving one product can make room for another.
+    for _ in range(3):
+        to_keep = [m for m in wishes.misses(problem, tools.draft) if m.avoidable]
+        if not to_keep:
+            break
+        for miss in to_keep:
+            call("unschedule", rule=miss.rule, slots=[str(s) for s in miss.remove])
+            call("schedule", rule=miss.rule, slots=[str(s) for s in miss.add])
 
     for slot in sorted(tools.draft.occupied()):
         start = problem.starts_at(slot, tools.draft.time_of(problem, slot))

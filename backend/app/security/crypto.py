@@ -12,6 +12,7 @@ Every encrypted value starts "gAAAAA" (Fernet's version byte and a timestamp), a
 refuses anything else in these columns, so a code path that forgot to encrypt fails loudly.
 """
 
+import json
 import logging
 
 from cryptography.fernet import Fernet, InvalidToken, MultiFernet
@@ -32,6 +33,8 @@ ENCRYPTED_COLUMNS = (
     ("google_connections", "user_id", "refresh_token"),
     ("google_connections", "user_id", "access_token"),
     ("google_connect_attempts", "id", "code_verifier"),
+    ("plans", "id", "wishes"),
+    ("plans", "id", "wishes_read"),
 )
 UNREADABLE = "(This can’t be read: it was saved with an encryption key this server no longer has.)"
 
@@ -88,3 +91,19 @@ class EncryptedText(TypeDecorator):
         except DecryptionError:
             logger.warning("A stored value could not be decrypted with the current keys")
             return UNREADABLE
+
+
+class EncryptedJSON(EncryptedText):
+    """A JSON value stored encrypted: for structured data drawn from a person's own words,
+    like the wishes read from what they wrote (D-062)."""
+
+    cache_ok = True
+
+    def process_bind_param(self, value, dialect) -> str | None:
+        return None if value is None else super().process_bind_param(json.dumps(value), dialect)
+
+    def process_result_value(self, value, dialect):
+        text = super().process_result_value(value, dialect)
+        if text is None or text == UNREADABLE:
+            return None
+        return json.loads(text)

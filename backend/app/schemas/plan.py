@@ -15,7 +15,7 @@ from app.models.choices import (
     SessionTimeSetBy,
 )
 from app.schemas.calendar import known_zone
-from app.schemas.common import StrictInput, TimeZoneName
+from app.schemas.common import StrictInput, TimeZoneName, Wishes
 
 
 class PlanIn(StrictInput):
@@ -23,6 +23,8 @@ class PlanIn(StrictInput):
     first_day: date | None = None
     # The phone's time zone, used if the person hasn't set one (Google Calendar screen).
     time_zone: TimeZoneName
+    # What to plan around, in the person's own words (D-062).
+    wishes: Wishes | None = None
 
     @field_validator("time_zone")
     @classmethod
@@ -94,6 +96,12 @@ class ProgressOut(BaseModel):
     doing: str | None  # what the planner is doing now, in words for people
 
 
+class WishesOut(BaseModel):
+    understood: list[str]  # the wishes as read, in plain words, for the person to check
+    unread: list[str]  # what couldn't be used
+    not_kept: list[str]  # wishes the rules didn't allow this week, and why
+
+
 class PlanOut(BaseModel):
     id: uuid.UUID
     first_day: date
@@ -102,6 +110,8 @@ class PlanOut(BaseModel):
     planned_by: PlannedBy | None
     model: str | None
     note: str | None
+    wishes: str | None  # as written
+    wishes_read: WishesOut | None
     calendar_checked: bool  # busy times were read and checked
     copy_status: CopyStatus
     approved_at: datetime | None

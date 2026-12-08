@@ -105,18 +105,45 @@ def _option(problem: Problem, draft: Draft, slots: set[Slot]) -> Option:
     return Option(tuple(sorted(slots)), tuple(to_move), tuple(blocked))
 
 
-def _rank(option: Option, draft: Draft) -> tuple:
-    """Best first: fewest blocked sessions, then fewest moved times, then one part of the day
-    rather than a mix, then joining sessions that already exist, then spread out, then early."""
+def wish_cost(problem: Problem, rule: Rule, slots) -> int:
+    """How many of these uses go against the person's wishes (D-062): a choice-of-days product
+    on a day they want light, a product on a day they asked to keep it off, or an "either"
+    product in the other part of the day from the one they asked for."""
+    wishes = problem.wishes
+    cost = 0
+    if not rule.fixed_days:
+        cost += sum(1 for slot in slots if slot.day in wishes.light)
+    days_off = wishes.days_off(rule.product_id)
+    cost += sum(1 for slot in slots if slot.day in days_off)
+    part = wishes.part_for(rule.product_id)
+    if part and rule.when == TimeOfDay.EITHER:
+        cost += sum(1 for slot in slots if slot.part != part)
+    return cost
+
+
+def _rank(problem: Problem, rule: Rule, option: Option, draft: Draft) -> tuple:
+    """Best first: fewest blocked sessions, then fewest moved times, then keeping the person's
+    wishes, then one part of the day rather than a mix, then joining sessions that already
+    exist, then spread out, then early."""
     days = sorted({slot.day for slot in option.slots})
     smallest_gap = min((b - a).days for a, b in itertools.pairwise(days)) if len(days) > 1 else 7
     mornings = sum(1 for slot in option.slots if slot.part == AM)
     mixed = min(mornings, len(option.slots) - mornings)
     new_sessions = len(set(option.slots) - draft.occupied())
-    return (len(option.blocked), len(option.to_move), mixed, new_sessions, -smallest_gap, days)
+    return (
+        len(option.blocked),
+        len(option.to_move),
+        wish_cost(problem, rule, option.slots),
+        mixed,
+        new_sessions,
+        -smallest_gap,
+        days,
+    )
 
 
-def suggest(problem: Problem, draft: Draft, rule: Rule) -> Suggestion:
+def suggest(
+    problem: Problem, draft: Draft, rule: Rule, limit: int | None = MAX_OPTIONS
+) -> Suggestion:
     partners = _partner_slots(problem, draft, rule)
     full, short = [], []
     for slots in _candidates(problem, rule):
@@ -124,11 +151,11 @@ def suggest(problem: Problem, draft: Draft, rule: Rule) -> Suggestion:
         if missing is None or missing > 1 or _clashes(slots, partners):
             continue
         (full if missing == 0 else short).append(_option(problem, draft, slots))
-    full.sort(key=lambda option: _rank(option, draft))
-    short.sort(key=lambda option: _rank(option, draft))
+    full.sort(key=lambda option: _rank(problem, rule, option, draft))
+    short.sort(key=lambda option: _rank(problem, rule, option, draft))
     return Suggestion(
-        options=full[:MAX_OPTIONS],
-        fewer=[] if full else short[:MAX_OPTIONS],
+        options=full[:limit],
+        fewer=[] if full else short[:limit],
         ruled_out=ruled_out(problem, draft, rule, partners),
     )
 

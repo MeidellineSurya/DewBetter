@@ -64,8 +64,12 @@ def hhmm(value: time) -> str:
 
 
 def is_open(problem: Problem, slot: Slot) -> bool:
-    """In the plan, and its usual time hasn't passed."""
-    return slot.day in problem.days and problem.starts_at(slot) > problem.now
+    """In the plan, not on a day the person is away, and its usual time hasn't passed."""
+    return (
+        slot.day in problem.days
+        and slot.day not in problem.wishes.away
+        and problem.starts_at(slot) > problem.now
+    )
 
 
 def open_parts(problem: Problem, rule: Rule, day: date) -> tuple[str, ...]:
@@ -123,6 +127,8 @@ def rule_issues(problem: Problem, rule: Rule, slots: set[Slot], skipped: set) ->
         elif slot.part not in rule.parts():
             when = "mornings" if rule.when == TimeOfDay.AM else "evenings"
             issues.append(Issue("wrong_part", f"{name} is for {when}, not {slot}", key, slot))
+        elif slot.day in problem.wishes.away:
+            issues.append(Issue("away", f"The person is away on {day_label(slot.day)}", key, slot))
         elif not is_open(problem, slot):
             issues.append(Issue("in_the_past", f"{slot} has already started", key, slot))
         else:

@@ -4,6 +4,7 @@ The rules planner drafts unless a test scripts the model (tests/agent/script.py)
 planner's background task runs inside the request in TestClient, on the test's own session.
 """
 
+import json
 from contextlib import contextmanager
 from datetime import UTC, date, datetime, timedelta
 from zoneinfo import ZoneInfo
@@ -11,9 +12,10 @@ from zoneinfo import ZoneInfo
 import httpx2 as httpx
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import text as text_sql
 from sqlalchemy.orm import Session
 
-from app.agent import loop, planning
+from app.agent import loop, planning, wishes
 from app.config import get_settings
 from tests.agent.script import ScriptedOllama, call
 from tests.api.test_calendar import connect
@@ -305,3 +307,66 @@ def test_planning_again_replaces_the_events_in_google(
     api.post(f"/plans/{second['id']}/approve", headers=alice)
     assert len(events) == 7 and not set(events) & first_ids
     assert fake_google.deleted_events == first_ids
+
+
+# --- wishes ------------------------------------------------------------------------------------
+
+
+def weekday(day: date) -> str:
+    return day.strftime("%A")
+
+
+def test_wishes_are_read_applied_and_shown(
+    api: TestClient, alice: dict, week: dict, db: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    away = TOMORROW + timedelta(days=2)
+    reading = {
+        "wishes": [
+            {
+                "words": f"I'm away on {weekday(away)}",
+                "kind": "away",
+                "product": "",
+                "days": [weekday(away)],
+            }
+        ],
+        "not_understood": ["no fragrance please"],
+    }
+
+    def read(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json={"message": {"content": json.dumps(reading)}})
+
+    def planning_model_down(request: httpx.Request) -> httpx.Response:
+        raise httpx.ConnectError("refused")
+
+    monkeypatch.setattr(get_settings(), "planner", "assistant")
+    monkeypatch.setattr(wishes, "transport", httpx.MockTransport(read))
+    monkeypatch.setattr(loop, "transport", httpx.MockTransport(planning_model_down))
+    text = f"I'm away on {weekday(away)}. No fragrance please."
+    body = {"time_zone": "Europe/Paris", "first_day": TOMORROW.isoformat(), "wishes": text}
+    plan_id = api.post("/plans", json=body, headers=alice).json()["id"]
+
+    result = api.get(f"/plans/{plan_id}", headers=alice).json()
+    assert result["planned_by"] == "rules"  # the planning model was down; the wishes still count
+    assert result["wishes"] == text
+    assert result["wishes_read"]["understood"] == [f"Away {weekday(away)}: no sessions then"]
+    assert result["wishes_read"]["unread"] == ["no fragrance please"]
+    assert result["days"][2]["sessions"] == []  # nothing on the day away
+    assert all(day["sessions"] for i, day in enumerate(result["days"]) if i != 2)
+
+    stored = db.execute(text_sql("SELECT wishes, wishes_read FROM plans")).one()
+    assert all(value.startswith("gAAAAA") for value in stored)  # encrypted (D-057)
+
+
+def test_without_the_model_wishes_are_shown_as_not_used(
+    api: TestClient, alice: dict, week: dict
+) -> None:
+    body = {"time_zone": "Europe/Paris", "wishes": "Keep weekends light"}
+    plan_id = api.post("/plans", json=body, headers=alice).json()["id"]
+    result = api.get(f"/plans/{plan_id}", headers=alice).json()
+    assert result["wishes_read"] == {
+        "understood": [],
+        "unread": ["Keep weekends light"],
+        "not_kept": [],
+    }
+    trace = api.get(f"/plans/{plan_id}/trace", headers=alice).json()
+    assert any("Your wishes need the planning model" in (step["text"] or "") for step in trace)

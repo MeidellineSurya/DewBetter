@@ -18,6 +18,7 @@ Two things make this workable for a small local model, measured in D-055:
 import json
 from datetime import time
 
+from app.agent import wishes
 from app.agent.constraints import (
     Issue,
     busy_at,
@@ -195,14 +196,18 @@ class PlannerTools:
         clashes = [
             {"products": list(clash.names), "keep": clash.describe()} for clash in problem.clashes
         ]
-        days = [f"{day.isoformat()} {WEEKDAY_NAMES[day.weekday()]}" for day in problem.days]
+        away = problem.wishes.away
+        days = [
+            f"{day.isoformat()} {WEEKDAY_NAMES[day.weekday()]}{' (away)' if day in away else ''}"
+            for day in problem.days
+        ]
         started = [
             str(Slot(day, part))
             for day in problem.days
             for part in PARTS
-            if not is_open(problem, Slot(day, part))
+            if day not in away and not is_open(problem, Slot(day, part))
         ]
-        return {
+        result = {
             "days": days,
             "products": products,
             "clashes": clashes,
@@ -210,6 +215,11 @@ class PlannerTools:
             "suggested_order": [rule.key for rule in sorted(problem.rules, key=order)],
             "next": ["Call get_busy_times."],
         }
+        if not problem.wishes.empty:
+            # Read from the person's own words and checked (wishes.py). suggest_days already
+            # puts the options that keep them first.
+            result["wishes"] = wishes.labels(problem, problem.wishes)
+        return result
 
     def _turns(self, rule: Rule) -> int:
         if rule.fixed_days:
@@ -355,6 +365,7 @@ class PlannerTools:
     def check_plan(self) -> dict:
         open_problems = [i.text for i in self._uncovered(check(self.problem, self.draft))]
         open_problems += [text for text, _ in self._left_out_too_much()]
+        open_problems += [miss.text for miss in self._wishes_to_keep()]
         return {
             "problems": open_problems or "none",
             "asked": [question.title for question in self.questions],
@@ -388,7 +399,7 @@ class PlannerTools:
                 continue
         self.questions = current
         left = self._uncovered(check(self.problem, self.draft))
-        if left or self._left_out_too_much() or not self.draft.occupied():
+        if left or self._left_out_too_much() or self._wishes_to_keep() or not self.draft.occupied():
             raise Mistake("Not finished yet.")
         self.finished = True
         return {"sessions": len(self.draft.occupied()), "questions": len(self.questions)}
@@ -409,6 +420,7 @@ class PlannerTools:
                 if hint not in steps:
                     steps.append(hint)
             steps += [hint for _, hint in self._left_out_too_much() if hint not in steps]
+            steps += [miss.hint for miss in self._wishes_to_keep() if miss.hint not in steps]
         return steps[:MAX_NEXT_STEPS] or ["Call finish."]
 
     def _left_out_too_much(self) -> list[tuple[str, str]]:
@@ -442,6 +454,12 @@ class PlannerTools:
             )
             found.append((f"{rule.product} is missing {missing} turns, but more of them fit", hint))
         return found
+
+    def _wishes_to_keep(self) -> list:
+        """The person's wishes that another option would keep, within the rules (D-062)."""
+        if self.problem.wishes.empty:
+            return []
+        return [miss for miss in wishes.misses(self.problem, self.draft) if miss.avoidable]
 
     def _settled(self, rule: Rule) -> bool:
         """Has no uses, but that's in hand: skipped, or asked about."""

@@ -131,6 +131,31 @@ class Clash:
 
 
 @dataclass(frozen=True)
+class Wishes:
+    """What the person asked for in their own words, as read and checked (wishes.py, D-062).
+
+    Away days get no sessions: what's due then isn't due. The others are preferences, kept
+    whenever the rules allow. Rules always come first.
+    """
+
+    away: frozenset[date] = frozenset()
+    light: frozenset[date] = frozenset()  # as few products as possible
+    parts: tuple[tuple[uuid.UUID, str], ...] = ()  # (product, AM or PM), for "either" products
+    not_on: tuple[tuple[uuid.UUID, frozenset[date]], ...] = ()  # keep a product off these days
+
+    def part_for(self, product_id: uuid.UUID) -> str | None:
+        return next((part for product, part in self.parts if product == product_id), None)
+
+    def days_off(self, product_id: uuid.UUID) -> frozenset[date]:
+        days = [days for product, days in self.not_on if product == product_id]
+        return frozenset().union(*days)
+
+    @property
+    def empty(self) -> bool:
+        return not (self.away or self.light or self.parts or self.not_on)
+
+
+@dataclass(frozen=True)
 class Problem:
     first_day: date
     rules: tuple[Rule, ...]
@@ -143,6 +168,7 @@ class Problem:
     # "checked": busy times read from Google Calendar; "not_connected": there's no Google
     # Calendar; "unreadable": it couldn't be read, so busy times aren't checked.
     calendar: str = "checked"
+    wishes: Wishes = Wishes()
 
     @property
     def days(self) -> tuple[date, ...]:

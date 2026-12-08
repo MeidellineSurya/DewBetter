@@ -22,3 +22,5 @@ Notes = Annotated[str, StringConstraints(strip_whitespace=True, max_length=2000)
 Reason = Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)]
 # An IANA name like "Australia/Melbourne": the longest real one is 32 characters.
 TimeZoneName = Annotated[str, StringConstraints(max_length=64)]
+# What a person wants planned around, in their own words (DECISION_LOG.md D-062).
+Wishes = Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)]
