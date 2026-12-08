@@ -53,13 +53,21 @@ appId: host.exp.Exponent
 - tapOn:
     id: "top-bar-back"
 
-# Plan the week from today.
+# Plan the week from today, with a wish. Reading wishes needs the planning model, so with the
+# rules planner the wish comes back as not used, never silently dropped (D-062).
 - tapOn:
     id: "plan-my-week"
+- tapOn:
+    id: "plan-wishes"
+- inputText: "Keep Sunday light"
+- tapOn:
+    id: "plan-start-button"
 - extendedWaitUntil:
     visible: "Your week, proposed"
     timeout: 30000
 - assertVisible: "Planned without the assistant"
+- assertVisible: "Couldn’t use"
+- assertVisible: "Keep Sunday light"
 - assertVisible: "AHA toner & Night serum kept apart"
 - assertVisible: "1 question"
 - assertVisible: "AHA toner doesn’t fit .* evening" # beside the session, which stays as planned

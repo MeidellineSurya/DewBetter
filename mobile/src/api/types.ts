@@ -258,6 +258,13 @@ export type PlanQuestionOut = {
   answered_time: string | null;
 };
 
+/** The person's wishes as the planner read them, for them to check before approving. */
+export type PlanWishesOut = {
+  understood: string[]; // "Keep Saturday and Sunday light"
+  unread: string[]; // what couldn't be used, in their own words
+  not_kept: string[]; // wishes the routines' rules didn't allow this week, and why
+};
+
 export type PlanOut = {
   id: string;
   first_day: string;
@@ -266,6 +273,8 @@ export type PlanOut = {
   planned_by: 'assistant' | 'rules' | null;
   model: string | null;
   note: string | null; // why the rules planned it, or why planning failed
+  wishes: string | null; // what to plan around, as the person wrote it (D-062)
+  wishes_read: PlanWishesOut | null;
   calendar_checked: boolean;
   copy_status: 'not_copied' | 'copying' | 'copied' | 'failed';
   approved_at: string | null;

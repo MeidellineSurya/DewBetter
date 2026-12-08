@@ -6,7 +6,7 @@
 // Nothing reaches Google until the person has seen the whole week, answered every question
 // and approved it. The assistant's voice is marked with the sparkle, as on the design board.
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ApiError } from '../api/client';
@@ -15,13 +15,13 @@ import type { PlanDayOut, PlanOut, PlanSessionOut } from '../api/types';
 import DewLoader from '../components/DewLoader';
 import Icon from '../components/Icon';
 import OfflineNotice from '../components/OfflineNotice';
-import { Banner, Button, Card, ErrorText, Heading, LinkButton, ListRow, Muted, Pill, Screen, Skeleton, TopBar, Txt } from '../components/ui';
+import { Banner, Button, Card, ErrorText, Heading, LinkButton, ListRow, Muted, Pill, Screen, SectionTitle, Skeleton, TextField, TopBar, Txt } from '../components/ui';
 import { useCachedResource } from '../hooks/useCachedResource';
 import { shortDate } from '../lib/labels';
 import { count, dayAfter, dayParts, nextQuestion, planRange } from '../lib/plans';
 import { phoneTimeZone, timeLabel } from '../lib/times';
 import type { RootStackScreenProps } from '../navigation/types';
-import { invalidate, writeCache } from '../storage/cache';
+import { invalidate, readCache, writeCache } from '../storage/cache';
 import { colors, fonts, radius, space } from '../theme';
 
 const POLL_MS = 1500;
@@ -34,38 +34,59 @@ export default function PlanWeekScreen({ navigation, route }: RootStackScreenPro
   return <PlanView planId={planId} navigation={navigation} />;
 }
 
-/** Ask the API to start drafting, then hand over to the plan itself. */
+/** Anything to plan around, in the person's own words (D-062), then start drafting and hand
+ * over to the plan itself. Last week's wishes aren't filled in, since "away Thursday" rarely
+ * holds twice; a link offers them instead. */
 function StartPlan({ firstDay, onStarted, onBack }: { firstDay?: string; onStarted: (id: string) => void; onBack: () => void }) {
+  const [wishes, setWishes] = useState('');
+  const [lastWishes, setLastWishes] = useState('');
+  const [starting, setStarting] = useState(false);
   const [error, setError] = useState('');
-  const [attempt, setAttempt] = useState(0);
-  const started = useRef(-1); // the attempt already sent, so a re-render can't start a second
 
   useEffect(() => {
-    if (started.current === attempt) return;
-    started.current = attempt;
-    api
-      .startPlan(phoneTimeZone(), firstDay)
-      .then(async (plan) => {
-        await writeCache(`plan:${plan.id}`, plan);
-        onStarted(plan.id);
-      })
-      .catch((caught) => setError(caught instanceof Error ? caught.message : 'Could not start planning.'));
-  }, [attempt, firstDay, onStarted]);
+    readCache<PlanOut>('plan:current').then((cached) => setLastWishes(cached?.value.wishes ?? ''));
+  }, []);
+
+  async function start() {
+    setError('');
+    setStarting(true);
+    try {
+      const plan = await api.startPlan(phoneTimeZone(), firstDay, wishes);
+      await writeCache(`plan:${plan.id}`, plan);
+      onStarted(plan.id);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Could not start planning.');
+      setStarting(false);
+    }
+  }
 
   return (
+    // The button sits under the field, not in a footer, so the keyboard never hides it.
     <Screen testID="plan-start">
       <TopBar onBack={onBack} title="Plan my week" />
-      {error ? (
-        <>
-          <ErrorText>{error}</ErrorText>
-          <Button title="Try again" onPress={() => { setError(''); setAttempt((n) => n + 1); }} />
-        </>
-      ) : (
-        <Drafting doing={null} steps={0} />
-      )}
+      <Heading size="title">{firstDay ? `7 days from ${shortDate(new Date(`${firstDay}T12:00:00`))}` : 'The next 7 days'}</Heading>
+      <TextField
+        label="Anything to plan around?"
+        hint="(optional)"
+        value={wishes}
+        onChangeText={setWishes}
+        multiline
+        maxLength={WISHES_MAX}
+        placeholder="e.g. I’m away Thursday to Saturday. Keep weekends light. Vitamin C in the mornings."
+        help="In your own words. You’ll see what was understood before you approve anything."
+        testID="plan-wishes"
+      />
+      {lastWishes && lastWishes !== wishes ? (
+        <LinkButton title="Use what you wrote last time" onPress={() => setWishes(lastWishes)} testID="plan-wishes-last" />
+      ) : null}
+      <ErrorText>{error}</ErrorText>
+      <Button title="Plan my week" icon="spark" onPress={start} loading={starting} testID="plan-start-button" />
     </Screen>
   );
 }
+
+/** Mirrors the API's limit (schemas/common.py Wishes). */
+const WISHES_MAX = 500;
 
 function PlanView({ planId, navigation }: { planId: string; navigation: RootStackScreenProps<'PlanWeek'>['navigation'] }) {
   const plan = useCachedResource(`plan:${planId}`, () => api.getPlan(planId));
@@ -202,6 +223,7 @@ function Review({ plan, onQuestion }: { plan: PlanOut; onQuestion: (id: string) 
           </Pill>
         ))}
       </View>
+      <WishesRead plan={plan} />
       {!plan.calendar_checked ? (
         <Banner tone="warn" title="Busy times weren’t checked">
           Google Calendar couldn’t be read, so this week ignores your calendar.
@@ -210,6 +232,37 @@ function Review({ plan, onQuestion }: { plan: PlanOut; onQuestion: (id: string) 
       <Days plan={plan} onQuestion={onQuestion} />
       {anyBusy ? <Muted>Grey stripes are your busy times. We can’t see what they are.</Muted> : null}
     </>
+  );
+}
+
+/** The wishes as the planner read them: what it understood, what the routines' rules didn't
+ * allow this week, and what it couldn't use. The person checks these before approving. */
+function WishesRead({ plan }: { plan: PlanOut }) {
+  const read = plan.wishes_read;
+  if (!plan.wishes || !read) return null;
+  const groups: { title: string; icon: 'check' | 'caution' | 'unknown'; color: string; lines: string[] }[] = [
+    { title: 'Planned around', icon: 'check', color: colors.primary, lines: read.understood },
+    { title: 'Couldn’t keep this week', icon: 'caution', color: colors.caution, lines: read.not_kept },
+    { title: 'Couldn’t use', icon: 'unknown', color: colors.textMuted, lines: read.unread },
+  ];
+  return (
+    <Card testID="plan-wishes-read">
+      {groups
+        .filter((group) => group.lines.length)
+        .map((group) => (
+          <View key={group.title} style={styles.wishGroup}>
+            <SectionTitle>{group.title}</SectionTitle>
+            {group.lines.map((line) => (
+              <View key={line} style={styles.wish}>
+                <Icon name={group.icon} size={14} color={group.color} />
+                <Txt variant="footnote" style={styles.flex}>
+                  {line}
+                </Txt>
+              </View>
+            ))}
+          </View>
+        ))}
+    </Card>
   );
 }
 
@@ -356,6 +409,8 @@ const styles = StyleSheet.create({
   voice: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
   pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   days: { gap: space.xs },
+  wishGroup: { gap: 4 },
+  wish: { flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
   day: {
     flexDirection: 'row',
     gap: 10,

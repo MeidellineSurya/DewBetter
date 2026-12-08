@@ -138,12 +138,17 @@ export const disconnectGoogle = (removeCalendar: boolean) =>
 
 // --- planning the week ---------------------------------------------------------------------
 
-/** Start a draft for 7 days from firstDay (today if left out). The planner runs on the server;
- * poll getPlan until the status leaves "drafting". */
-export const startPlan = (timeZone: string, firstDay?: string) =>
+/** Start a draft for 7 days from firstDay (today if left out), planned around the person's
+ * wishes in their own words. The planner runs on the server; poll getPlan until the status
+ * leaves "drafting". */
+export const startPlan = (timeZone: string, firstDay?: string, wishes?: string) =>
   request<PlanOut>('/plans', {
     method: 'POST',
-    json: firstDay ? { time_zone: timeZone, first_day: firstDay } : { time_zone: timeZone },
+    json: {
+      time_zone: timeZone,
+      ...(firstDay ? { first_day: firstDay } : {}),
+      ...(wishes?.trim() ? { wishes: wishes.trim() } : {}),
+    },
   });
 export const getPlan = (id: string) => request<PlanOut>(`/plans/${id}`);
 /** The approved plan in force today; a 404 when there's none. */
