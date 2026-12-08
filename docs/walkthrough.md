@@ -49,6 +49,7 @@ flowchart LR
 `POST /plans`, then the planner runs in the background (`backend/app/agent/`, D-054).
 
 1. **Gather the problem in code:** active routines and their rules, never-together pairs, each product's last use, and busy times read from Google through the Phase 9 tool.
+   - **Wishes, if the person wrote any** (`wishes.py`, D-062). One model call lists them, each quoting the person's words. Code keeps a wish only if the quote is really in their text and its words name that product or day. Away days are then closed; light days, a product's morning or evening, and days to keep a product off become preferences.
 2. **The model plans, a step at a time.** It calls one of nine tools at a time: read the routines, read busy times, get options for a product, schedule, unschedule, move a time, check the plan, ask the person, finish.
    - Every call is checked before it changes anything.
    - Every result says what is left to do, worked out by the checks.
@@ -113,7 +114,10 @@ flowchart LR
   - On busy evenings the model tends to ask about leaving a product out, where the rules keep it in and offer a later time.
 - **What the model does:** it chooses the order of work and when to ask. On weeks this small, a fixed order does as well.
 - **Why keep it:** it's what the brief set out to explore, its trace shows real planning steps, and the measurement shows exactly what a small local model can be trusted with.
-- **Where a model could add more:** weeks with preferences that plain rules don't express, such as "keep weekends light".
+- **Where it does add something: wishes in the person's own words** (D-062). "I'm at a wedding all weekend, keep Friday light" becomes away Saturday and Sunday, and Friday light.
+  - On 18 test sentences, qwen2.5:7b read all 18 exactly. The 3B models missed 4 and 11 of 27 wishes.
+  - No model invented a wish, but only because code checks each one against the person's words. The first version, without the checks, invented 62.
+  - The model reads; code checks the reading and plans with it; the person sees it before approving.
 
 **Where did the small models go wrong?**
 - **Writing a tool call as text instead of making it.** These models either write or call in one reply.
@@ -148,6 +152,7 @@ flowchart LR
 - **The question loophole above.**
 - **A test that removed a schema limit on purpose:** it showed the input audit test really catches a missing limit (D-059).
 - **The trial runs of the CI commands here,** before the first push: two `ml/` tests crashed instead of skipping without the training libraries (D-061).
+- **The wishes evaluation:** the first reply shape had the 7B model inventing 62 wishes, so the shape changed and code now checks every wish against the person's words (D-062).
 
 ## Where to read more
 
@@ -155,9 +160,9 @@ flowchart LR
 - **`DECISION_LOG.md`:** every decision, with the alternatives rejected and why.
 - **`docs/schema.md`:** the 21 tables and the rules the database enforces.
 - **`docs/security.md`:** what's protected and how, the limits, and the audit.
-- **`docs/benchmarks/`:** scan latency on the M5, and the planner evaluation with full traces.
+- **`docs/benchmarks/`:** scan latency on the M5, the planner evaluation with full traces, and how each model reads wishes.
 - **Tests:**
-  - backend: 601 tests, 2 of which need the cleanup model
+  - backend: 617 tests, 2 of which need the cleanup model
   - app: 46 tests
   - `ml/`: 28 tests
   - 7 end-to-end flows in `mobile/e2e/`

@@ -1,6 +1,6 @@
 # Database schema
 
-Twenty-one tables in Postgres 17, created by the Alembic migrations in `backend/alembic/versions/`. Models live in `backend/app/models/`. The decisions behind the design are in `DECISION_LOG.md`, entries D-010 to D-016, plus D-017 for refresh tokens D-025 to D-029 for the ingredient database and matching, D-051 to D-052 for Google Calendar, and D-054 and D-056 for plans.
+Twenty-one tables in Postgres 17, created by the Alembic migrations in `backend/alembic/versions/`. Models live in `backend/app/models/`. The decisions behind the design are in `DECISION_LOG.md`, entries D-010 to D-016, plus D-017 for refresh tokens D-025 to D-029 for the ingredient database and matching, D-051 to D-052 for Google Calendar, and D-054, D-056 and D-062 for plans.
 
 ## Relationships
 
@@ -54,7 +54,7 @@ erDiagram
 | `google_connect_attempts` | user | Sign-ins with Google in progress: a hash of `state`, the PKCE verifier encrypted. Deleted once used. |
 | `calendar_preferences` | user, at most one | Usual morning and evening times, and the time zone they are in. |
 | `refresh_tokens` | user | SHA-256 hashes of issued refresh tokens, each usable once. |
-| `plans` | user | A week's plan: 7 days from `first_day`, its status (drafting, review, approved, discarded, failed), who planned it (the assistant or the rules), the usual times and zone it used, the busy times read from Google and the turns the person agreed to skip (both JSON), and whether it's in Google Calendar. The latest approved plan covering a day is the schedule for that day. |
+| `plans` | user | A week's plan: 7 days from `first_day`, its status (drafting, review, approved, discarded, failed), who planned it (the assistant or the rules), the usual times and zone it used, the busy times read from Google and the turns the person agreed to skip (both JSON), the person's wishes as written and as read (both encrypted, D-062), and whether it's in Google Calendar. The latest approved plan covering a day is the schedule for that day. |
 | `plan_sessions` | plan | One morning or evening: its start time, who set it (usual, planner, person), and its Google event while it has one. |
 | `plan_uses` | plan session | One product in a session, in application order, with its rule and copies of the product and routine names. |
 | `plan_questions` | plan | A question for the person: what it's about, the choices (JSON, with the edits each makes), and the answer. |
@@ -86,7 +86,7 @@ These are constraints in Postgres, not just API validation, and each one has a t
 - **Match records:** a matched product or avoided ingredient records how it was matched (`exact`, `alias` or `fuzzy`) and a score above 0 and at most 1.
 - **Cleanup recorded:** a scan's cleaned ingredient list always comes with the method that made it, and the reverse.
 - **Failures explained:** a failed calendar write must record an error message.
-- **Encrypted at rest:** avoided-ingredient reasons, product notes, never-together notes, Google's tokens and the PKCE verifier must hold an encrypted value (they start `gAAAAA`, as every Fernet value does) or nothing. The API encrypts them; the check catches any path that forgets (D-057).
+- **Encrypted at rest:** avoided-ingredient reasons, product notes, never-together notes, a plan's wishes and their reading, Google's tokens and the PKCE verifier must hold an encrypted value (they start `gAAAAA`, as every Fernet value does) or nothing. The API encrypts them; the check catches any path that forgets (D-057).
 - **Plans:** an approved plan has an approval time and nothing else does; a plan out of drafting says who planned it; a question is answered with a time of answering or not at all; one session per morning or evening of a plan.
 
 The matcher's character n-gram vectors are not stored in the database. They are built in memory from the ingredient names in under half a second, and rebuilt whenever the table changes (DECISION_LOG.md D-027).

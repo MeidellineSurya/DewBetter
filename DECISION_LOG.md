@@ -956,3 +956,62 @@ Every non-trivial architecture decision, the alternatives rejected, and why. Ent
   - **A macOS runner for the end-to-end flows on every push:** see above. A nightly run that doesn't block pushes is worth adding once the flows wait on what the screen shows, never on fixed times.
   - **Third-party actions for gitleaks or Python audits:** a pinned download and a checksum do the same with less to trust.
   - **One job doing everything:** slower, and one failure would hide the others' results.
+
+## D-062 — Wishes in the person's own words: a model reads them, code checks and applies them
+
+- **Date / phase:** 2026-12-07 · after Phase 12 · **Accepted**
+- **Why:** D-055 found the rules planner as good as the model or better. The model's only extra was the order it worked in and when it asked. Reading what a person writes is something rules can't do. So the model gets that one narrow job.
+- **What the person does:** before planning, they can write what to plan around, up to 500 characters: "I'm away Thursday to Saturday. Keep weekends light. Vitamin C in the mornings." Before approving, they see:
+  - what was planned around
+  - what couldn't be kept this week, and why
+  - what couldn't be used, in their own words
+- **How it works** (`backend/app/agent/wishes.py`):
+  1. **Read.** One call to the planning model, with Ollama given a JSON schema. The reply is a list of wishes, each one of four kinds:
+     - away days
+     - light days
+     - a product in the mornings or the evenings
+     - days to keep a product off
+  2. **Check.** Each wish quotes the words it came from. Code keeps it only if three things hold:
+     - the quote is really in the person's text
+     - a product wish's words name that product
+     - a day wish's words name a day
+
+     Weekday names become this plan's dates, which is unique in 7 days. Anything else is shown back as "couldn't use".
+  3. **Apply.** Away days are closed, so nothing is due then. The other kinds are preferences:
+     - They rank the suggestions (`wish_cost`).
+     - `finish` is refused while a wish is unkept that another valid option would keep. The refusal gives the exact `unschedule` and `schedule` calls that would keep it.
+     - A wish the rules don't allow is explained instead of blocking. For example, a toner due on Mondays can't be kept off Monday.
+     - The rules planner keeps wishes the same way. The loop's model sees them through `get_routines`.
+- **Without the model** (`PLANNER=rules`, or Ollama down), the whole text is shown as not used. Nothing is guessed. End-to-end flow 06 checks this.
+- **Stored:** the text and the reading are stored encrypted, in `plans.wishes` and `plans.wishes_read`, under the database check of D-057. Both are in the export (D-060).
+- **Measured** (`make evaluate-wishes`, the M5, `docs/benchmarks/wishes-2026-12-07.json`):
+  - The test set has 18 sentences holding 27 wishes. Some sentences contain nothing usable: "No fragrance please", "Make it a calm week", "I'll be away next week", and a product whose routine already fixes its time.
+  - Results:
+
+    | Model | Sentences read exactly | Wishes missed | Wishes invented | Stopped by the checks | Time, 18 sentences |
+    |---|---|---|---|---|---|
+    | **qwen2.5:7b** (the default) | **18 of 18** | 0 of 27 | 0 | 4 | 68 s |
+    | qwen2.5:3b | 15 of 18 | 4 of 27 | 0 | 9 | 35 s |
+    | llama3.2:3b | 14 of 18 | 11 of 27 | 0 | 26 | 45 s |
+
+  - **How it got there:**
+    - **The first shape failed.** It had one list per kind, and the reply had to include all four. On qwen2.5:7b it read 3 of 18 sentences exactly and invented 62 wishes. "No fragrance please" came back with away days, light days and a morning product. Taking the examples out of the prompt made it worse: 1 of 18, with 137 invented. The models filled every list they were made to write. The results are in `wishes-2026-12-07-first-round.json`.
+    - **One list of quoted wishes fixed most of it:**
+      - 14 of 18 with no example in the prompt
+      - 16 of 18 with one example, which uses products and days of its own so a copy of it fails the quote check
+    - **The checks fixed the two errors left:**
+      - "no retinol" was read as the night serum
+      - "away next week" was read as this week's days
+  - **What the numbers don't show:**
+    - **"Invented 0" holds only with the checks.** "Stopped by the checks" also counts correct refusals, such as a morning wish for an evening-only product. So it's an upper bound on what would otherwise have been invented. Most of the 3B models' errors were stopped, and turned into misses, which the person sees.
+    - **The test set is small.** It's 18 sentences, written by the developer and not by users, for one week and one set of products. A misread that passes the checks would be planned on. That's why the person sees the reading before approving.
+    - **The checks are cheap, so they can be wrong too:**
+      - "vit c" doesn't name Vitamin C, so it's shown as not used.
+      - With two serums, "the serum" goes to whichever one the model named.
+  - **Time:** reading adds about 4 seconds to a plan on qwen2.5:7b.
+- **Rejected:**
+  - **The loop's model reading the text as it plans:** the reading would be invisible and untested. One call, one JSON reply, checked and shown, is something a person and a test can both look at.
+  - **A list per kind:** measured above.
+  - **A keyword parser:** it would read the simplest sentences, but phrasing varies ("at a wedding all weekend", "the 10th", "evenings for the vitamin C"). It would need endless cases. Instead, the checks take what a parser does well, matching words to products and days, and apply it to the model's reading.
+  - **Light days as hard rules:** turns would be left out for a preference. A light day that can't be kept is explained instead.
+  - **Filling in last week's wishes:** away days rarely repeat, so last week's text is offered behind a link instead.

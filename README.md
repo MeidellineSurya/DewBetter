@@ -192,6 +192,23 @@ What this shows, honestly:
 
 The agent is real and inspectable, but on weeks this size its value is in its trace and in showing what a small local model can and can't be trusted with.
 
+**Wishes in your own words** (DECISION_LOG.md D-062) give the model a job the rules can't do. Before planning, you can write what to plan around: "I'm away Thursday to Saturday. Keep weekends light. Vitamin C in the mornings."
+
+- **One call reads it.** The model lists each wish as one of four kinds (away days, light days, a product in the mornings or evenings, days to keep a product off), quoting the words it came from.
+- **Code checks every wish.** It keeps one only if the quote is really in your text and its words name that product or day. Anything else is shown back as "couldn't use", never guessed.
+- **Away days get no sessions.** The rest are preferences: the planner may not finish while one it could keep isn't kept. One the rules don't allow, like a toner due on Mondays, is explained instead.
+- **You see what was understood before approving.** Without the model, the wishes are shown as not used.
+
+Measured on 18 sentences holding 27 wishes (`make evaluate-wishes`):
+
+| Model | Sentences read exactly | Wishes missed | Wishes invented | Stopped by the checks |
+|---|---|---|---|---|
+| **qwen2.5:7b** | **18 of 18** | 0 | 0 | 4 |
+| qwen2.5:3b | 15 of 18 | 4 | 0 | 9 |
+| llama3.2:3b | 14 of 18 | 11 | 0 | 26 |
+
+"Invented 0" holds because of the checks. The first version, without them, had the 7B model inventing 62 wishes, for example away days for "no fragrance please". The sentences were written by the developer, not by users, so this is a small test, not proof.
+
 ## Security
 
 What's protected, how, and what isn't done yet is in `docs/security.md`. In short:
@@ -245,7 +262,7 @@ Interactive docs with request and response schemas are at `/docs` while the API 
 | `GET /calendar/busy` | When your main Google calendar is busy: time ranges only, at most 31 days. |
 | `GET /ingredients/{id}` | One ingredient: other names with their sources, CosIng functions, DewBetter groups with sources, and the flags (for your profile) and never-together rules it's part of. |
 | `DELETE /conflicts/{id}` | Remove a mark you declared. Derived marks change with the products' ingredients. |
-| `POST /plans` | Start a draft for 7 days from a date (today by default). Answers 202 at once; the planner runs in the background. |
+| `POST /plans` | Start a draft for 7 days from a date (today by default), with any wishes in your own words. Answers 202 at once; the planner runs in the background. |
 | `GET /plans/{id}`, `GET /plans/current` | A plan: its days, sessions, busy times and questions, and the planner's progress while drafting. Or the approved plan in force today. |
 | `POST /plans/{id}/answers` | Answer one of the plan's questions. |
 | `POST /plans/{id}/approve`, `POST /plans/{id}/copy` | Approve the week; it's copied to Google Calendar in the background if connected. Copy again after a failure. |
