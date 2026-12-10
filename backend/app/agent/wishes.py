@@ -137,8 +137,13 @@ def check(reply: dict, problem: Problem, text: str) -> ReadWishes:
     """Keep each wish that traces back to the person's words and fits this plan; say what didn't."""
     by_weekday = {WEEKDAY_NAMES[day.weekday()]: day for day in problem.days}
     either = {r.product_id for r in problem.rules if r.when == TimeOfDay.EITHER}
-    unread: list[str] = [str(item) for item in _list(reply.get("not_understood"))]
+    unread: list[str] = []
     ignored: list[str] = []
+    # What the model couldn't fit is shown back as the person's words, so it must be their
+    # words: a model once copied the prompt's list of dates here.
+    for item in _list(reply.get("not_understood")):
+        said = str(item).strip()
+        (unread if _quotes(said, text) else ignored).append(said)
     away: set[date] = set()
     light: set[date] = set()
     parts: dict[uuid.UUID, str] = {}

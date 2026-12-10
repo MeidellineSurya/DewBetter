@@ -65,6 +65,18 @@ def test_a_reading_that_isnt_in_their_words_is_dropped() -> None:
     assert len(read.ignored) == 1
 
 
+def test_what_couldnt_be_fitted_is_shown_only_if_they_wrote_it() -> None:
+    # Found in the demo recording: the model copied the prompt's dates into not_understood,
+    # and the review listed them under "Couldn't use".
+    reply = {
+        "wishes": [],
+        "not_understood": ["no fragrance", "Thursday 10 Dec, Friday 11 Dec, Monday 14 Dec"],
+    }
+    read = wishes.check(reply, WEEK, "Keep Wednesday light. No fragrance, please")
+    assert read.unread == ("no fragrance",)
+    assert read.ignored == ("Thursday 10 Dec, Friday 11 Dec, Monday 14 Dec",)
+
+
 def test_quotes_are_matched_ignoring_case_and_punctuation() -> None:
     reply = {"wishes": [wish("keep weekends light", "light", days=("Saturday", "Sunday"))]}
     assert wishes.check(reply, WEEK, "Please: KEEP weekends   light!").wishes.light
