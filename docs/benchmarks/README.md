@@ -1,4 +1,8 @@
-# Scan latency benchmarks
+# Benchmarks
+
+Scan latency, the planner evaluation and the wishes evaluation, each with its raw JSON.
+
+# Scan latency
 
 Measured with `backend/scripts/benchmark_scans.py`, which drives the real API in one process. It uses Postgres, Tesseract and Ollama on the same machine, and the 60 real Open Beauty Facts label photos from `ml/data/real/photos/`. Requests run one at a time, so these figures are latency for one user, not throughput under load. Raw numbers are in the JSON file for each run. The decisions they led to are in DECISION_LOG.md D-038.
 
@@ -78,3 +82,35 @@ Measured with `backend/scripts/evaluate_planner.py` (`make evaluate-planner`). I
 - **Turns left out** are turns the plan's questions ask the person to give up. Seven of the rules planner's eight come from the week where two daily products can't share a day.
 - **qwen2.5:7b** took 14 seconds for a typical week and 61 seconds for the slowest, the six-product week. A model reply takes about 1 to 3 seconds, plus about 6 seconds to load the model the first time.
 - **`planner-2026-12-03-first-round.json`** is the first round, before the tools were changed for small models. It's kept for comparison.
+
+## 2026-12-08: run again, and sampled (DECISION_LOG.md D-063)
+
+```bash
+cd backend && .venv/bin/python scripts/evaluate_planner.py                              # as the app runs
+cd backend && .venv/bin/python scripts/evaluate_planner.py --temperature 0.7 --runs 5   # seeds 1 to 5
+```
+
+- **`planner-2026-12-08.json`, temperature 0:** every planner made exactly the same choices on every week as on 4 December. Only the times differ: 276 s for qwen2.5:7b's 9 weeks, against 195 s.
+- **`planner-2026-12-08-t0.7-x5.json`, temperature 0.7, five seeds:** how much a result depends on the one path temperature 0 takes. The rules planner has no randomness, so it runs once.
+
+| Planner | Week-runs finished | Weeks finished in all 5 runs | Questions | Turns left out | Model replies | Refused calls | Time |
+|---|---|---|---|---|---|---|---|
+| Rules planner | 9 of 9 | 9 of 9 | 5 | 8 | none | 0 | 0.9 s |
+| qwen2.5:7b | 43 of 45 | 7 of 9 | 31 | 61 | 541 | 25 | 1,557 s |
+| qwen2.5:3b | 40 of 45 | 6 of 9 | 29 | 67 | 551 | 14 | 1,780 s |
+| llama3.2:3b | 4 of 45 | 0 of 9 | 1 | 4 | 1,259 | 258 | 1,457 s |
+
+Questions and turns left out count only the runs that finished. qwen2.5:7b's two unfinished runs ran out of its 40 replies on the two busiest weeks.
+
+# Wishes evaluation
+
+Measured with `backend/scripts/evaluate_wishes.py` (`make evaluate-wishes`). Each model reads the same 18 sentences, written by the developer, holding 27 wishes, with the app's own checks. Decisions: DECISION_LOG.md D-062 and D-063.
+
+| File | qwen2.5:7b | qwen2.5:3b | llama3.2:3b |
+|---|---|---|---|
+| `wishes-2026-12-07-first-round.json`: four lists, no checks | 3 of 18 exact, 62 wishes invented | 5 of 18, 60 invented | 1 of 18, 126 invented |
+| `wishes-2026-12-07.json`: one quoted list, checked | 18 of 18 exact | 15 of 18, 4 missed | 14 of 18, 11 missed |
+| `wishes-2026-12-10.json`: and only quoted text shown back | 18 of 18 exact | 15 of 18, 4 missed | 14 of 18, 11 missed |
+
+- With the checks, no model invented a wish. "Stopped by the checks" was 4, 9 and 26 readings, then 4, 9 and 27.
+- **Sentences from other people** run with `--cases FILE`, once, and only if `backend/app/agent/wishes.py` matches the tag `wishes-reader-v1`. They're saved as `wishes-outside-<date>.json`.

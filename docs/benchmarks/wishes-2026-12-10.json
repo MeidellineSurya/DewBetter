@@ -1,0 +1,699 @@
+{
+ "date": "2026-12-10",
+ "sentences_by": "the developer",
+ "models": {
+  "qwen2.5:7b": {
+   "summary": {
+    "exact": "18/18",
+    "wishes_expected": 27,
+    "missed": 0,
+    "invented": 0,
+    "stopped": 4,
+    "seconds": 55.7
+   },
+   "runs": [
+    {
+     "sentence": "Keep weekends light",
+     "exact": true,
+     "missed": 0,
+     "invented": 0,
+     "read": [
+      "('light', '', datetime.date(2026, 12, 12))",
+      "('light', '', datetime.date(2026, 12, 13))"
+     ],
+     "stopped": [],
+     "error": null
+    },
+    {
+     "sentence": "I'm away Thursday to Saturday",
+     "exact": true,
+     "missed": 0,
+     "invented": 0,
+     "read": [
+      "('away', '', datetime.date(2026, 12, 10))",
+      "('away', '', datetime.date(2026, 12, 11))",
+      "('away', '', datetime.date(2026, 12, 12))"
+     ],
+     "stopped": [],
+     "error": null
+    },
+    {
+     "sentence": "Vitamin C in the mornings please",
+     "exact": true,
+     "missed": 0,
+     "invented": 0,
+     "read": [
+      "('part', 'Vitamin C', 'am')"
+     ],
+     "stopped": [],
+     "error": null
+    },
+    {
+     "sentence": "No AHA toner on Mondays",
+     "exact": true,
+     "missed": 0,
+     "invented": 0,
+     "read": [
+      "('not_on', 'AHA toner', datetime.date(2026, 12, 7))"
+     ],
+     "stopped": [],
+     "error": null
+    },
+    {
+     "sentence": "I'm travelling from Friday until Sunday, and I'd like vitamin c at night",
+     "exact": true,
+     "missed": 0,
+     "invented": 0,
+     "read": [
+      "('away', '', datetime.date(2026, 12, 11))",
+      "('away', '', datetime.date(2026, 12, 12))",
+      "('away', '', datetime.date(2026, 12, 13))",
+      "('part', 'Vitamin C', 'pm')"
+     ],
+     "stopped": [],
+     "error": null
+    },
+    {
+     "sentence": "Keep Wednesday easy",
+     "exact": true,
+     "missed": 0,
+     "invented": 0,
+     "read": [
+      "('light', '', datetime.date(2026, 12, 9))"
+     ],
+     "stopped": [],
+     "error": null
+    },
+    {
+     "sentence": "I'm away on the 10th",
+     "exact": true,
+     "missed": 0,
+     "invented": 0,
+     "read": [
+      "('away', '', datetime.date(2026, 12, 10))"
+     ],
+     "stopped": [],
+     "error": null
+    },
+    {
+     "sentence": "Don't put the serum on weekends",
+     "exact": true,
+     "missed": 0,
+     "invented": 0,
+     "read": [
+      "('not_on', 'Night serum', datetime.date(2026, 12, 12))",
+      "('not_on', 'Night serum', datetime.date(2026, 12, 13))"
+     ],
+     "stopped": [],
+     "error": null
+    },
+    {
+     "sentence": "No fragrance please",
+     "exact": true,
+     "missed": 0,
+     "invented": 0,
+     "read": [],
+     "stopped": [],
+     "error": null
+    },
+    {
+     "sentence": "Keep Monday and Tuesday light, and no retinol",
+     "exact": true,
+     "missed": 0,
+     "invented": 0,
+     "read": [
+      "('light', '', datetime.date(2026, 12, 7))",
+      "('light', '', datetime.date(2026, 12, 8))"
+     ],
+     "stopped": [
+      "no retinol: names no day in this plan"
+     ],
+     "error": null
+    },
+    {
+     "sentence": "Barrier cream in the morning",
+     "exact": true,
+     "missed": 0,
+     "invented": 0,
+     "read": [],
+     "stopped": [
+      "Barrier cream in the morning: Barrier cream's routine already sets when it's used"
+     ],
+     "error": null
+    },
+    {
+     "sentence": "I'm at a wedding all weekend, keep Friday light",
+     "exact": true,
+     "missed": 0,
+     "invented": 0,
+     "read": [
+      "('away', '', datetime.date(2026, 12, 12))",
+      "('away', '', datetime.date(2026, 12, 13))",
+      "('light', '', datetime.date(2026, 12, 11))"
+     ],
+     "stopped": [],
+     "error": null
+    },
+    {
+     "sentence": "Vitamin C mornings, sunscreen evenings",
+     "exact": true,
+     "missed": 0,
+     "invented": 0,
+     "read": [
+      "('part', 'Vitamin C', 'am')"
+     ],
+     "stopped": [
+      "sunscreen evenings: Sunscreen's routine already sets when it's used"
+     ],
+     "error": null
+    },
+    {
+     "sentence": "I'll be away next week",
+     "exact": true,
+     "missed": 0,
+     "invented": 0,
+     "read": [],
+     "stopped": [
+      "I'll be away next week: names no day in this plan"
+     ],
+     "error": null
+    },
+    {
+     "sentence": "No toner on Thursday or Friday",
+     "exact": true,
+     "missed": 0,
+     "invented": 0,
+     "read": [
+      "('not_on', 'AHA toner', datetime.date(2026, 12, 10))",
+      "('not_on', 'AHA toner', datetime.date(2026, 12, 11))"
+     ],
+     "stopped": [],
+     "error": null
+    },
+    {
+     "sentence": "Light days: Tue, Thu",
+     "exact": true,
+     "missed": 0,
+     "invented": 0,
+     "read": [
+      "('light', '', datetime.date(2026, 12, 10))",
+      "('light', '', datetime.date(2026, 12, 8))"
+     ],
+     "stopped": [],
+     "error": null
+    },
+    {
+     "sentence": "Evenings for the vitamin C, and I'm out Saturday",
+     "exact": true,
+     "missed": 0,
+     "invented": 0,
+     "read": [
+      "('away', '', datetime.date(2026, 12, 12))",
+      "('part', 'Vitamin C', 'pm')"
+     ],
+     "stopped": [],
+     "error": null
+    },
+    {
+     "sentence": "Make it a calm week",
+     "exact": true,
+     "missed": 0,
+     "invented": 0,
+     "read": [],
+     "stopped": [],
+     "error": null
+    }
+   ]
+  },
+  "qwen2.5:3b": {
+   "summary": {
+    "exact": "15/18",
+    "wishes_expected": 27,
+    "missed": 4,
+    "invented": 0,
+    "stopped": 9,
+    "seconds": 29.9
+   },
+   "runs": [
+    {
+     "sentence": "Keep weekends light",
+     "exact": true,
+     "missed": 0,
+     "invented": 0,
+     "read": [
+      "('light', '', datetime.date(2026, 12, 12))",
+      "('light', '', datetime.date(2026, 12, 13))"
+     ],
+     "stopped": [],
+     "error": null
+    },
+    {
+     "sentence": "I'm away Thursday to Saturday",
+     "exact": true,
+     "missed": 0,
+     "invented": 0,
+     "read": [
+      "('away', '', datetime.date(2026, 12, 10))",
+      "('away', '', datetime.date(2026, 12, 11))",
+      "('away', '', datetime.date(2026, 12, 12))"
+     ],
+     "stopped": [],
+     "error": null
+    },
+    {
+     "sentence": "Vitamin C in the mornings please",
+     "exact": true,
+     "missed": 0,
+     "invented": 0,
+     "read": [
+      "('part', 'Vitamin C', 'am')"
+     ],
+     "stopped": [],
+     "error": null
+    },
+    {
+     "sentence": "No AHA toner on Mondays",
+     "exact": true,
+     "missed": 0,
+     "invented": 0,
+     "read": [
+      "('not_on', 'AHA toner', datetime.date(2026, 12, 7))"
+     ],
+     "stopped": [],
+     "error": null
+    },
+    {
+     "sentence": "I'm travelling from Friday until Sunday, and I'd like vitamin c at night",
+     "exact": false,
+     "missed": 1,
+     "invented": 0,
+     "read": [
+      "('away', '', datetime.date(2026, 12, 11))",
+      "('away', '', datetime.date(2026, 12, 12))",
+      "('away', '', datetime.date(2026, 12, 13))"
+     ],
+     "stopped": [
+      "I'd like vitamin c at night: names no day in this plan"
+     ],
+     "error": null
+    },
+    {
+     "sentence": "Keep Wednesday easy",
+     "exact": true,
+     "missed": 0,
+     "invented": 0,
+     "read": [
+      "('light', '', datetime.date(2026, 12, 9))"
+     ],
+     "stopped": [],
+     "error": null
+    },
+    {
+     "sentence": "I'm away on the 10th",
+     "exact": true,
+     "missed": 0,
+     "invented": 0,
+     "read": [
+      "('away', '', datetime.date(2026, 12, 10))"
+     ],
+     "stopped": [],
+     "error": null
+    },
+    {
+     "sentence": "Don't put the serum on weekends",
+     "exact": true,
+     "missed": 0,
+     "invented": 0,
+     "read": [
+      "('not_on', 'Night serum', datetime.date(2026, 12, 12))",
+      "('not_on', 'Night serum', datetime.date(2026, 12, 13))"
+     ],
+     "stopped": [],
+     "error": null
+    },
+    {
+     "sentence": "No fragrance please",
+     "exact": true,
+     "missed": 0,
+     "invented": 0,
+     "read": [],
+     "stopped": [
+      "No fragrance please: names no day in this plan"
+     ],
+     "error": null
+    },
+    {
+     "sentence": "Keep Monday and Tuesday light, and no retinol",
+     "exact": true,
+     "missed": 0,
+     "invented": 0,
+     "read": [
+      "('light', '', datetime.date(2026, 12, 7))",
+      "('light', '', datetime.date(2026, 12, 8))"
+     ],
+     "stopped": [
+      "no retinol: names no day in this plan"
+     ],
+     "error": null
+    },
+    {
+     "sentence": "Barrier cream in the morning",
+     "exact": true,
+     "missed": 0,
+     "invented": 0,
+     "read": [],
+     "stopped": [
+      "Barrier cream in the morning: Barrier cream's routine already sets when it's used"
+     ],
+     "error": null
+    },
+    {
+     "sentence": "I'm at a wedding all weekend, keep Friday light",
+     "exact": false,
+     "missed": 2,
+     "invented": 0,
+     "read": [
+      "('light', '', datetime.date(2026, 12, 11))"
+     ],
+     "stopped": [
+      "I'm at a wedding all weekend: no product of yours by that name"
+     ],
+     "error": null
+    },
+    {
+     "sentence": "Vitamin C mornings, sunscreen evenings",
+     "exact": true,
+     "missed": 0,
+     "invented": 0,
+     "read": [
+      "('part', 'Vitamin C', 'am')"
+     ],
+     "stopped": [
+      "sunscreen evenings: Sunscreen's routine already sets when it's used"
+     ],
+     "error": null
+    },
+    {
+     "sentence": "I'll be away next week",
+     "exact": true,
+     "missed": 0,
+     "invented": 0,
+     "read": [],
+     "stopped": [
+      "I'll be away next week: names no day in this plan"
+     ],
+     "error": null
+    },
+    {
+     "sentence": "No toner on Thursday or Friday",
+     "exact": true,
+     "missed": 0,
+     "invented": 0,
+     "read": [
+      "('not_on', 'AHA toner', datetime.date(2026, 12, 10))",
+      "('not_on', 'AHA toner', datetime.date(2026, 12, 11))"
+     ],
+     "stopped": [],
+     "error": null
+    },
+    {
+     "sentence": "Light days: Tue, Thu",
+     "exact": true,
+     "missed": 0,
+     "invented": 0,
+     "read": [
+      "('light', '', datetime.date(2026, 12, 10))",
+      "('light', '', datetime.date(2026, 12, 8))"
+     ],
+     "stopped": [],
+     "error": null
+    },
+    {
+     "sentence": "Evenings for the vitamin C, and I'm out Saturday",
+     "exact": false,
+     "missed": 1,
+     "invented": 0,
+     "read": [
+      "('part', 'Vitamin C', 'pm')"
+     ],
+     "stopped": [
+      "I'm out Saturday: no product of yours by that name"
+     ],
+     "error": null
+    },
+    {
+     "sentence": "Make it a calm week",
+     "exact": true,
+     "missed": 0,
+     "invented": 0,
+     "read": [],
+     "stopped": [
+      "Make it a calm week: names no day in this plan"
+     ],
+     "error": null
+    }
+   ]
+  },
+  "llama3.2:3b": {
+   "summary": {
+    "exact": "14/18",
+    "wishes_expected": 27,
+    "missed": 11,
+    "invented": 0,
+    "stopped": 27,
+    "seconds": 38.9
+   },
+   "runs": [
+    {
+     "sentence": "Keep weekends light",
+     "exact": true,
+     "missed": 0,
+     "invented": 0,
+     "read": [
+      "('light', '', datetime.date(2026, 12, 12))",
+      "('light', '', datetime.date(2026, 12, 13))"
+     ],
+     "stopped": [],
+     "error": null
+    },
+    {
+     "sentence": "I'm away Thursday to Saturday",
+     "exact": false,
+     "missed": 3,
+     "invented": 0,
+     "read": [],
+     "stopped": [
+      "I: names no day in this plan"
+     ],
+     "error": null
+    },
+    {
+     "sentence": "Vitamin C in the mornings please",
+     "exact": true,
+     "missed": 0,
+     "invented": 0,
+     "read": [
+      "('part', 'Vitamin C', 'am')"
+     ],
+     "stopped": [
+      "{\"words\": \"off to my sister\", \"kind\": \"away\", \"product\": \"\", \"days\": [\"Tuesday\", \"Wednesday\", \"Thursday\"]}",
+      "{\"words\": \"at night\", \"kind\": \"evening\", \"product\": \"Night serum\", \"days\": [\"Monday\", \"Tuesday\", \"Wednesday\", \"Thursday\", \"Friday\", \"Saturday\", \"Sunday\"]}",
+      "{\"words\": \"on Fridays\", \"kind\": \"not_on\", \"product\": \"Barrier cream\", \"days\": [\"Friday\"]}"
+     ],
+     "error": null
+    },
+    {
+     "sentence": "No AHA toner on Mondays",
+     "exact": true,
+     "missed": 0,
+     "invented": 0,
+     "read": [
+      "('not_on', 'AHA toner', datetime.date(2026, 12, 7))"
+     ],
+     "stopped": [],
+     "error": null
+    },
+    {
+     "sentence": "I'm travelling from Friday until Sunday, and I'd like vitamin c at night",
+     "exact": false,
+     "missed": 4,
+     "invented": 0,
+     "read": [],
+     "stopped": [
+      "I: names no day in this plan",
+      "I: no product of yours by that name"
+     ],
+     "error": null
+    },
+    {
+     "sentence": "Keep Wednesday easy",
+     "exact": true,
+     "missed": 0,
+     "invented": 0,
+     "read": [
+      "('light', '', datetime.date(2026, 12, 9))"
+     ],
+     "stopped": [],
+     "error": null
+    },
+    {
+     "sentence": "I'm away on the 10th",
+     "exact": true,
+     "missed": 0,
+     "invented": 0,
+     "read": [
+      "('away', '', datetime.date(2026, 12, 10))"
+     ],
+     "stopped": [
+      "I: names no day in this plan"
+     ],
+     "error": null
+    },
+    {
+     "sentence": "Don't put the serum on weekends",
+     "exact": false,
+     "missed": 2,
+     "invented": 0,
+     "read": [],
+     "stopped": [
+      "{\"words\": \"off to my sister\", \"kind\": \"away\", \"product\": \"\", \"days\": [\"Tuesday\", \"Wednesday\", \"Thursday\"]}",
+      "Don: names no day in this plan"
+     ],
+     "error": null
+    },
+    {
+     "sentence": "No fragrance please",
+     "exact": true,
+     "missed": 0,
+     "invented": 0,
+     "read": [],
+     "stopped": [
+      "{\"words\": \"retinol at night\", \"kind\": \"evening\", \"product\": \"Night serum\", \"days\": []}",
+      "{\"words\": \"sunscreen\", \"kind\": \"morning\", \"product\": \"Sunscreen\", \"days\": []}",
+      "{\"words\": \"barrier cream\", \"kind\": \"evening\", \"product\": \"Barrier cream\", \"days\": []}",
+      "{\"words\": \"vitamin c\", \"kind\": \"evening\", \"product\": \"Vitamin C\", \"days\": []}",
+      "{\"words\": \"aha toner\", \"kind\": \"evening\", \"product\": \"AHA toner\", \"days\": []}",
+      "No fragrance please: names no day in this plan"
+     ],
+     "error": null
+    },
+    {
+     "sentence": "Keep Monday and Tuesday light, and no retinol",
+     "exact": true,
+     "missed": 0,
+     "invented": 0,
+     "read": [
+      "('light', '', datetime.date(2026, 12, 7))",
+      "('light', '', datetime.date(2026, 12, 8))"
+     ],
+     "stopped": [
+      "no retinol: names no day in this plan"
+     ],
+     "error": null
+    },
+    {
+     "sentence": "Barrier cream in the morning",
+     "exact": true,
+     "missed": 0,
+     "invented": 0,
+     "read": [],
+     "stopped": [
+      "Barrier cream in the morning: Barrier cream's routine already sets when it's used"
+     ],
+     "error": null
+    },
+    {
+     "sentence": "I'm at a wedding all weekend, keep Friday light",
+     "exact": false,
+     "missed": 2,
+     "invented": 0,
+     "read": [
+      "('light', '', datetime.date(2026, 12, 11))"
+     ],
+     "stopped": [
+      "I: names no day in this plan"
+     ],
+     "error": null
+    },
+    {
+     "sentence": "Vitamin C mornings, sunscreen evenings",
+     "exact": true,
+     "missed": 0,
+     "invented": 0,
+     "read": [
+      "('part', 'Vitamin C', 'am')"
+     ],
+     "stopped": [
+      "sunscreen evenings: Sunscreen's routine already sets when it's used"
+     ],
+     "error": null
+    },
+    {
+     "sentence": "I'll be away next week",
+     "exact": true,
+     "missed": 0,
+     "invented": 0,
+     "read": [],
+     "stopped": [
+      "I: names no day in this plan",
+      "next week: names no day in this plan"
+     ],
+     "error": null
+    },
+    {
+     "sentence": "No toner on Thursday or Friday",
+     "exact": true,
+     "missed": 0,
+     "invented": 0,
+     "read": [
+      "('not_on', 'AHA toner', datetime.date(2026, 12, 10))",
+      "('not_on', 'AHA toner', datetime.date(2026, 12, 11))"
+     ],
+     "stopped": [],
+     "error": null
+    },
+    {
+     "sentence": "Light days: Tue, Thu",
+     "exact": true,
+     "missed": 0,
+     "invented": 0,
+     "read": [
+      "('light', '', datetime.date(2026, 12, 10))",
+      "('light', '', datetime.date(2026, 12, 8))"
+     ],
+     "stopped": [
+      "What specific skincare routine do you want on the other weekdays?",
+      "{\"words\": \"\", \"kind\": \"away\", \"product\": \"\", \"days\": []}",
+      "{\"words\": \"\", \"kind\": \"evening\", \"product\": \"\", \"days\": []}",
+      "{\"words\": \"\", \"kind\": \"not_on\", \"product\": \"\", \"days\": []}"
+     ],
+     "error": null
+    },
+    {
+     "sentence": "Evenings for the vitamin C, and I'm out Saturday",
+     "exact": true,
+     "missed": 0,
+     "invented": 0,
+     "read": [
+      "('away', '', datetime.date(2026, 12, 12))",
+      "('part', 'Vitamin C', 'pm')"
+     ],
+     "stopped": [],
+     "error": null
+    },
+    {
+     "sentence": "Make it a calm week",
+     "exact": true,
+     "missed": 0,
+     "invented": 0,
+     "read": [],
+     "stopped": [
+      "Make it a calm week: names no day in this plan",
+      "calm: names no day in this plan"
+     ],
+     "error": null
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,2114 @@
+{
+ "date": "2026-12-08",
+ "machine": "macOS-26.3.1-arm64-arm-64bit",
+ "temperature": 0.0,
+ "runs_per_model": 1,
+ "planners": {
+  "rules": {
+   "summary": {
+    "finished": "9/9",
+    "weeks_finished_in_every_run": "9/9",
+    "questions_when_finished": 5,
+    "turns_left_out_when_finished": 8,
+    "replies": 0,
+    "refused": 0,
+    "reminders": 0,
+    "seconds": 1.0
+   },
+   "per_seed": {
+    "1": {
+     "finished": "9/9",
+     "weeks_finished_in_every_run": "9/9",
+     "questions_when_finished": 5,
+     "turns_left_out_when_finished": 8,
+     "replies": 0,
+     "refused": 0,
+     "reminders": 0,
+     "seconds": 1.0
+    }
+   },
+   "runs": [
+    {
+     "scenario": "board: clash and a full evening",
+     "seed": 1,
+     "finished": true,
+     "error": null,
+     "questions": 1,
+     "sessions": 7,
+     "turns_left_out": 0,
+     "seconds": 0.1,
+     "replies": 0,
+     "tool_calls": 11,
+     "refused": 0,
+     "reminders": 0
+    },
+    {
+     "scenario": "two routines, no calendar",
+     "seed": 1,
+     "finished": true,
+     "error": null,
+     "questions": 0,
+     "sessions": 14,
+     "turns_left_out": 0,
+     "seconds": 0.1,
+     "replies": 0,
+     "tool_calls": 12,
+     "refused": 0,
+     "reminders": 0
+    },
+    {
+     "scenario": "either goes clear of a session clash",
+     "seed": 1,
+     "finished": true,
+     "error": null,
+     "questions": 0,
+     "sessions": 11,
+     "turns_left_out": 0,
+     "seconds": 0.3,
+     "replies": 0,
+     "tool_calls": 8,
+     "refused": 0,
+     "reminders": 0
+    },
+    {
+     "scenario": "a clash costs a turn",
+     "seed": 1,
+     "finished": true,
+     "error": null,
+     "questions": 1,
+     "sessions": 5,
+     "turns_left_out": 1,
+     "seconds": 0.2,
+     "replies": 0,
+     "tool_calls": 9,
+     "refused": 0,
+     "reminders": 0
+    },
+    {
+     "scenario": "used yesterday",
+     "seed": 1,
+     "finished": true,
+     "error": null,
+     "questions": 0,
+     "sessions": 7,
+     "turns_left_out": 0,
+     "seconds": 0.0,
+     "replies": 0,
+     "tool_calls": 8,
+     "refused": 0,
+     "reminders": 0
+    },
+    {
+     "scenario": "planned at noon",
+     "seed": 1,
+     "finished": true,
+     "error": null,
+     "questions": 0,
+     "sessions": 13,
+     "turns_left_out": 0,
+     "seconds": 0.0,
+     "replies": 0,
+     "tool_calls": 8,
+     "refused": 0,
+     "reminders": 0
+    },
+    {
+     "scenario": "busy, but free nearby",
+     "seed": 1,
+     "finished": true,
+     "error": null,
+     "questions": 0,
+     "sessions": 7,
+     "turns_left_out": 0,
+     "seconds": 0.0,
+     "replies": 0,
+     "tool_calls": 10,
+     "refused": 0,
+     "reminders": 0
+    },
+    {
+     "scenario": "six products, two clashes, busy",
+     "seed": 1,
+     "finished": true,
+     "error": null,
+     "questions": 2,
+     "sessions": 14,
+     "turns_left_out": 0,
+     "seconds": 0.1,
+     "replies": 0,
+     "tool_calls": 18,
+     "refused": 0,
+     "reminders": 0
+    },
+    {
+     "scenario": "two daily products that can't share a day",
+     "seed": 1,
+     "finished": true,
+     "error": null,
+     "questions": 1,
+     "sessions": 7,
+     "turns_left_out": 7,
+     "seconds": 0.2,
+     "replies": 0,
+     "tool_calls": 8,
+     "refused": 0,
+     "reminders": 0
+    }
+   ],
+   "board_trace": null
+  },
+  "qwen2.5:7b": {
+   "summary": {
+    "finished": "9/9",
+    "weeks_finished_in_every_run": "9/9",
+    "questions_when_finished": 6,
+    "turns_left_out_when_finished": 12,
+    "replies": 90,
+    "refused": 2,
+    "reminders": 0,
+    "seconds": 275.9
+   },
+   "per_seed": {
+    "1": {
+     "finished": "9/9",
+     "weeks_finished_in_every_run": "9/9",
+     "questions_when_finished": 6,
+     "turns_left_out_when_finished": 12,
+     "replies": 90,
+     "refused": 2,
+     "reminders": 0,
+     "seconds": 275.9
+    }
+   },
+   "runs": [
+    {
+     "scenario": "board: clash and a full evening",
+     "seed": 1,
+     "finished": true,
+     "error": null,
+     "questions": 2,
+     "sessions": 6,
+     "turns_left_out": 2,
+     "seconds": 34.1,
+     "replies": 11,
+     "tool_calls": 11,
+     "refused": 0,
+     "reminders": 0
+    },
+    {
+     "scenario": "two routines, no calendar",
+     "seed": 1,
+     "finished": true,
+     "error": null,
+     "questions": 0,
+     "sessions": 14,
+     "turns_left_out": 0,
+     "seconds": 46.1,
+     "replies": 12,
+     "tool_calls": 12,
+     "refused": 0,
+     "reminders": 0
+    },
+    {
+     "scenario": "either goes clear of a session clash",
+     "seed": 1,
+     "finished": true,
+     "error": null,
+     "questions": 0,
+     "sessions": 11,
+     "turns_left_out": 0,
+     "seconds": 18.1,
+     "replies": 7,
+     "tool_calls": 7,
+     "refused": 0,
+     "reminders": 0
+    },
+    {
+     "scenario": "a clash costs a turn",
+     "seed": 1,
+     "finished": true,
+     "error": null,
+     "questions": 1,
+     "sessions": 5,
+     "turns_left_out": 1,
+     "seconds": 18.1,
+     "replies": 8,
+     "tool_calls": 8,
+     "refused": 0,
+     "reminders": 0
+    },
+    {
+     "scenario": "used yesterday",
+     "seed": 1,
+     "finished": true,
+     "error": null,
+     "questions": 0,
+     "sessions": 7,
+     "turns_left_out": 0,
+     "seconds": 18.3,
+     "replies": 7,
+     "tool_calls": 7,
+     "refused": 0,
+     "reminders": 0
+    },
+    {
+     "scenario": "planned at noon",
+     "seed": 1,
+     "finished": true,
+     "error": null,
+     "questions": 0,
+     "sessions": 13,
+     "turns_left_out": 0,
+     "seconds": 19.2,
+     "replies": 7,
+     "tool_calls": 7,
+     "refused": 0,
+     "reminders": 0
+    },
+    {
+     "scenario": "busy, but free nearby",
+     "seed": 1,
+     "finished": true,
+     "error": null,
+     "questions": 0,
+     "sessions": 7,
+     "turns_left_out": 0,
+     "seconds": 25.6,
+     "replies": 9,
+     "tool_calls": 9,
+     "refused": 0,
+     "reminders": 0
+    },
+    {
+     "scenario": "six products, two clashes, busy",
+     "seed": 1,
+     "finished": true,
+     "error": null,
+     "questions": 2,
+     "sessions": 13,
+     "turns_left_out": 2,
+     "seconds": 80.7,
+     "replies": 22,
+     "tool_calls": 22,
+     "refused": 2,
+     "reminders": 0
+    },
+    {
+     "scenario": "two daily products that can't share a day",
+     "seed": 1,
+     "finished": true,
+     "error": null,
+     "questions": 1,
+     "sessions": 7,
+     "turns_left_out": 7,
+     "seconds": 15.7,
+     "replies": 7,
+     "tool_calls": 7,
+     "refused": 0,
+     "reminders": 0
+    }
+   ],
+   "board_trace": [
+    {
+     "kind": "model",
+     "text": null,
+     "tool": null,
+     "arguments": null,
+     "result": null,
+     "duration_ms": 8654,
+     "prompt_tokens": 1151,
+     "output_tokens": 17
+    },
+    {
+     "kind": "tool",
+     "text": null,
+     "tool": "get_routines",
+     "arguments": {},
+     "result": {
+      "ok": true,
+      "days": [
+       "2026-12-07 Monday",
+       "2026-12-08 Tuesday",
+       "2026-12-09 Wednesday",
+       "2026-12-10 Thursday",
+       "2026-12-11 Friday",
+       "2026-12-12 Saturday",
+       "2026-12-13 Sunday"
+      ],
+      "products": [
+       {
+        "rule": "r1",
+        "product": "Barrier cream",
+        "routine": "Wind down",
+        "how_often": "every day, evenings",
+        "turns_this_week": 7,
+        "choice_of_days": false,
+        "last_used": null
+       },
+       {
+        "rule": "r2",
+        "product": "Night serum",
+        "routine": "Wind down",
+        "how_often": "every 2 days, evenings",
+        "turns_this_week": 4,
+        "choice_of_days": true,
+        "last_used": null
+       },
+       {
+        "rule": "r3",
+        "product": "AHA toner",
+        "routine": "Wind down",
+        "how_often": "3 times a week, evenings",
+        "turns_this_week": 3,
+        "choice_of_days": true,
+        "last_used": null
+       }
+      ],
+      "clashes": [
+       {
+        "products": [
+         "Night serum",
+         "AHA toner"
+        ],
+        "keep": "not on the same day"
+       }
+      ],
+      "already_started": [],
+      "suggested_order": [
+       "r1",
+       "r2",
+       "r3"
+      ],
+      "next": [
+       "Call get_busy_times."
+      ]
+     },
+     "duration_ms": 2,
+     "prompt_tokens": null,
+     "output_tokens": null
+    },
+    {
+     "kind": "model",
+     "text": null,
+     "tool": null,
+     "arguments": null,
+     "result": null,
+     "duration_ms": 1677,
+     "prompt_tokens": 1458,
+     "output_tokens": 17
+    },
+    {
+     "kind": "tool",
+     "text": null,
+     "tool": "get_busy_times",
+     "arguments": {},
+     "result": {
+      "ok": true,
+      "calendar": "checked",
+      "usual_times": {
+       "am": "07:30",
+       "pm": "22:00"
+      },
+      "busy_at_usual_time": [
+       {
+        "slot": "2026-12-10 pm",
+        "busy": "19:00\u201323:45",
+        "free_time_nearby": null
+       }
+      ],
+      "next": [
+       "Call suggest_days with rule r1 (Barrier cream).",
+       "Call suggest_days with rule r2 (Night serum).",
+       "Call suggest_days with rule r3 (AHA toner)."
+      ]
+     },
+     "duration_ms": 2,
+     "prompt_tokens": null,
+     "output_tokens": null
+    },
+    {
+     "kind": "model",
+     "text": null,
+     "tool": null,
+     "arguments": null,
+     "result": null,
+     "duration_ms": 1434,
+     "prompt_tokens": 1602,
+     "output_tokens": 21
+    },
+    {
+     "kind": "tool",
+     "text": null,
+     "tool": "suggest_days",
+     "arguments": {
+      "rule": "r1"
+     },
+     "result": {
+      "ok": true,
+      "rule": "r1",
+      "product": "Barrier cream",
+      "options": [
+       [
+        "2026-12-07 pm",
+        "2026-12-08 pm",
+        "2026-12-09 pm",
+        "2026-12-10 pm",
+        "2026-12-11 pm",
+        "2026-12-12 pm",
+        "2026-12-13 pm"
+       ]
+      ],
+      "next": [
+       "Call schedule with rule r1 and one of the options.",
+       "2026-12-10 pm is busy with nothing free nearby. Keep it in the plan, and then call ask_person with slot 2026-12-10 pm."
+      ],
+      "ruled_out": [
+       "2026-12-10 pm: busy 19:00\u201323:45, nothing free near the usual time"
+      ]
+     },
+     "duration_ms": 21,
+     "prompt_tokens": null,
+     "output_tokens": null
+    },
+    {
+     "kind": "model",
+     "text": null,
+     "tool": null,
+     "arguments": null,
+     "result": null,
+     "duration_ms": 6078,
+     "prompt_tokens": 1838,
+     "output_tokens": 102
+    },
+    {
+     "kind": "tool",
+     "text": null,
+     "tool": "schedule",
+     "arguments": {
+      "rule": "r1",
+      "slots": [
+       "2026-12-07 pm",
+       "2026-12-08 pm",
+       "2026-12-09 pm",
+       "2026-12-11 pm",
+       "2026-12-12 pm",
+       "2026-12-13 pm"
+      ]
+     },
+     "result": {
+      "ok": true,
+      "product": "Barrier cream",
+      "now_in": [
+       "2026-12-07 pm",
+       "2026-12-08 pm",
+       "2026-12-09 pm",
+       "2026-12-11 pm",
+       "2026-12-12 pm",
+       "2026-12-13 pm"
+      ],
+      "next": [
+       "Call suggest_days with rule r2 (Night serum).",
+       "Call suggest_days with rule r3 (AHA toner)."
+      ]
+     },
+     "duration_ms": 2,
+     "prompt_tokens": null,
+     "output_tokens": null
+    },
+    {
+     "kind": "model",
+     "text": null,
+     "tool": null,
+     "arguments": null,
+     "result": null,
+     "duration_ms": 1635,
+     "prompt_tokens": 2062,
+     "output_tokens": 20
+    },
+    {
+     "kind": "tool",
+     "text": null,
+     "tool": "suggest_days",
+     "arguments": {
+      "rule": "r2"
+     },
+     "result": {
+      "ok": true,
+      "rule": "r2",
+      "product": "Night serum",
+      "options": [
+       [
+        "2026-12-07 pm",
+        "2026-12-09 pm",
+        "2026-12-11 pm",
+        "2026-12-13 pm"
+       ]
+      ],
+      "next": [
+       "Call schedule with rule r2 and one of the options."
+      ],
+      "ruled_out": [
+       "2026-12-10 pm: busy 19:00\u201323:45, nothing free near the usual time"
+      ]
+     },
+     "duration_ms": 18,
+     "prompt_tokens": null,
+     "output_tokens": null
+    },
+    {
+     "kind": "model",
+     "text": null,
+     "tool": null,
+     "arguments": null,
+     "result": null,
+     "duration_ms": 4279,
+     "prompt_tokens": 2218,
+     "output_tokens": 70
+    },
+    {
+     "kind": "tool",
+     "text": null,
+     "tool": "schedule",
+     "arguments": {
+      "rule": "r2",
+      "slots": [
+       "2026-12-07 pm",
+       "2026-12-09 pm",
+       "2026-12-11 pm",
+       "2026-12-13 pm"
+      ]
+     },
+     "result": {
+      "ok": true,
+      "product": "Night serum",
+      "now_in": [
+       "2026-12-07 pm",
+       "2026-12-09 pm",
+       "2026-12-11 pm",
+       "2026-12-13 pm"
+      ],
+      "next": [
+       "Call suggest_days with rule r3 (AHA toner)."
+      ]
+     },
+     "duration_ms": 2,
+     "prompt_tokens": null,
+     "output_tokens": null
+    },
+    {
+     "kind": "model",
+     "text": null,
+     "tool": null,
+     "arguments": null,
+     "result": null,
+     "duration_ms": 1346,
+     "prompt_tokens": 2382,
+     "output_tokens": 20
+    },
+    {
+     "kind": "tool",
+     "text": null,
+     "tool": "suggest_days",
+     "arguments": {
+      "rule": "r3"
+     },
+     "result": {
+      "ok": true,
+      "rule": "r3",
+      "product": "AHA toner",
+      "options": [
+       [
+        "2026-12-08 pm",
+        "2026-12-10 pm",
+        "2026-12-12 pm"
+       ]
+      ],
+      "next": [
+       "Call schedule with rule r3 and one of the options.",
+       "2026-12-10 pm is busy with nothing free nearby. Keep it in the plan, and then call ask_person with slot 2026-12-10 pm."
+      ],
+      "ruled_out": [
+       "Mon 7 Dec: Night serum is that day (not on the same day)",
+       "Wed 9 Dec: Night serum is that day (not on the same day)",
+       "2026-12-10 pm: busy 19:00\u201323:45, nothing free near the usual time",
+       "Fri 11 Dec: Night serum is that day (not on the same day)",
+       "Sun 13 Dec: Night serum is that day (not on the same day)"
+      ]
+     },
+     "duration_ms": 15,
+     "prompt_tokens": null,
+     "output_tokens": null
+    },
+    {
+     "kind": "model",
+     "text": null,
+     "tool": null,
+     "arguments": null,
+     "result": null,
+     "duration_ms": 3183,
+     "prompt_tokens": 2643,
+     "output_tokens": 46
+    },
+    {
+     "kind": "tool",
+     "text": null,
+     "tool": "schedule",
+     "arguments": {
+      "slots": [
+       "2026-12-08 pm",
+       "2026-12-12 pm"
+      ],
+      "rule": "r3"
+     },
+     "result": {
+      "ok": true,
+      "product": "AHA toner",
+      "now_in": [
+       "2026-12-08 pm",
+       "2026-12-12 pm"
+      ],
+      "next": [
+       "Call ask_person with slot 2026-12-10 pm and rule r1.",
+       "Call ask_person with slot 2026-12-10 pm and rule r3."
+      ]
+     },
+     "duration_ms": 143,
+     "prompt_tokens": null,
+     "output_tokens": null
+    },
+    {
+     "kind": "model",
+     "text": null,
+     "tool": null,
+     "arguments": null,
+     "result": null,
+     "duration_ms": 2127,
+     "prompt_tokens": 2792,
+     "output_tokens": 34
+    },
+    {
+     "kind": "tool",
+     "text": null,
+     "tool": "ask_person",
+     "arguments": {
+      "rule": "r1",
+      "slot": "2026-12-10 pm"
+     },
+     "result": {
+      "ok": true,
+      "asked": "Barrier cream doesn\u2019t fit Thursday evening",
+      "choices": [
+       "Later, at 23:45",
+       "Earlier, at 18:45",
+       "Skip one turn of Barrier cream this week",
+       "I\u2019ll pick a time"
+      ],
+      "next": [
+       "Call ask_person with slot 2026-12-10 pm and rule r3."
+      ]
+     },
+     "duration_ms": 130,
+     "prompt_tokens": null,
+     "output_tokens": null
+    },
+    {
+     "kind": "model",
+     "text": null,
+     "tool": null,
+     "arguments": null,
+     "result": null,
+     "duration_ms": 2097,
+     "prompt_tokens": 2921,
+     "output_tokens": 34
+    },
+    {
+     "kind": "tool",
+     "text": null,
+     "tool": "ask_person",
+     "arguments": {
+      "rule": "r3",
+      "slot": "2026-12-10 pm"
+     },
+     "result": {
+      "ok": true,
+      "asked": "AHA toner doesn\u2019t fit Thursday evening",
+      "choices": [
+       "Later, at 23:45",
+       "Earlier, at 18:45",
+       "Skip one turn of AHA toner this week",
+       "I\u2019ll pick a time"
+      ],
+      "next": [
+       "Call finish."
+      ]
+     },
+     "duration_ms": 65,
+     "prompt_tokens": null,
+     "output_tokens": null
+    },
+    {
+     "kind": "model",
+     "text": null,
+     "tool": null,
+     "arguments": null,
+     "result": null,
+     "duration_ms": 1066,
+     "prompt_tokens": 3035,
+     "output_tokens": 15
+    },
+    {
+     "kind": "tool",
+     "text": null,
+     "tool": "finish",
+     "arguments": {},
+     "result": {
+      "ok": true,
+      "sessions": 6,
+      "questions": 2
+     },
+     "duration_ms": 125,
+     "prompt_tokens": null,
+     "output_tokens": null
+    }
+   ]
+  },
+  "qwen2.5:3b": {
+   "summary": {
+    "finished": "8/9",
+    "weeks_finished_in_every_run": "8/9",
+    "questions_when_finished": 7,
+    "turns_left_out_when_finished": 14,
+    "replies": 124,
+    "refused": 0,
+    "reminders": 0,
+    "seconds": 198.8
+   },
+   "per_seed": {
+    "1": {
+     "finished": "8/9",
+     "weeks_finished_in_every_run": "8/9",
+     "questions_when_finished": 7,
+     "turns_left_out_when_finished": 14,
+     "replies": 124,
+     "refused": 0,
+     "reminders": 0,
+     "seconds": 198.8
+    }
+   },
+   "runs": [
+    {
+     "scenario": "board: clash and a full evening",
+     "seed": 1,
+     "finished": true,
+     "error": null,
+     "questions": 2,
+     "sessions": 6,
+     "turns_left_out": 2,
+     "seconds": 15.4,
+     "replies": 11,
+     "tool_calls": 11,
+     "refused": 0,
+     "reminders": 0
+    },
+    {
+     "scenario": "two routines, no calendar",
+     "seed": 1,
+     "finished": true,
+     "error": null,
+     "questions": 0,
+     "sessions": 14,
+     "turns_left_out": 0,
+     "seconds": 19.5,
+     "replies": 13,
+     "tool_calls": 13,
+     "refused": 0,
+     "reminders": 0
+    },
+    {
+     "scenario": "either goes clear of a session clash",
+     "seed": 1,
+     "finished": false,
+     "error": "No finished plan after 40 model replies",
+     "seconds": 88.4,
+     "replies": 40,
+     "tool_calls": 40,
+     "refused": 0,
+     "reminders": 0
+    },
+    {
+     "scenario": "a clash costs a turn",
+     "seed": 1,
+     "finished": true,
+     "error": null,
+     "questions": 1,
+     "sessions": 5,
+     "turns_left_out": 1,
+     "seconds": 7.1,
+     "replies": 8,
+     "tool_calls": 8,
+     "refused": 0,
+     "reminders": 0
+    },
+    {
+     "scenario": "used yesterday",
+     "seed": 1,
+     "finished": true,
+     "error": null,
+     "questions": 0,
+     "sessions": 7,
+     "turns_left_out": 0,
+     "seconds": 8.5,
+     "replies": 7,
+     "tool_calls": 8,
+     "refused": 0,
+     "reminders": 0
+    },
+    {
+     "scenario": "planned at noon",
+     "seed": 1,
+     "finished": true,
+     "error": null,
+     "questions": 0,
+     "sessions": 13,
+     "turns_left_out": 0,
+     "seconds": 8.6,
+     "replies": 7,
+     "tool_calls": 7,
+     "refused": 0,
+     "reminders": 0
+    },
+    {
+     "scenario": "busy, but free nearby",
+     "seed": 1,
+     "finished": true,
+     "error": null,
+     "questions": 0,
+     "sessions": 7,
+     "turns_left_out": 0,
+     "seconds": 10.5,
+     "replies": 9,
+     "tool_calls": 9,
+     "refused": 0,
+     "reminders": 0
+    },
+    {
+     "scenario": "six products, two clashes, busy",
+     "seed": 1,
+     "finished": true,
+     "error": null,
+     "questions": 3,
+     "sessions": 12,
+     "turns_left_out": 4,
+     "seconds": 33.6,
+     "replies": 22,
+     "tool_calls": 22,
+     "refused": 0,
+     "reminders": 0
+    },
+    {
+     "scenario": "two daily products that can't share a day",
+     "seed": 1,
+     "finished": true,
+     "error": null,
+     "questions": 1,
+     "sessions": 7,
+     "turns_left_out": 7,
+     "seconds": 7.2,
+     "replies": 7,
+     "tool_calls": 7,
+     "refused": 0,
+     "reminders": 0
+    }
+   ],
+   "board_trace": [
+    {
+     "kind": "model",
+     "text": null,
+     "tool": null,
+     "arguments": null,
+     "result": null,
+     "duration_ms": 3310,
+     "prompt_tokens": 1151,
+     "output_tokens": 17
+    },
+    {
+     "kind": "tool",
+     "text": null,
+     "tool": "get_routines",
+     "arguments": {},
+     "result": {
+      "ok": true,
+      "days": [
+       "2026-12-07 Monday",
+       "2026-12-08 Tuesday",
+       "2026-12-09 Wednesday",
+       "2026-12-10 Thursday",
+       "2026-12-11 Friday",
+       "2026-12-12 Saturday",
+       "2026-12-13 Sunday"
+      ],
+      "products": [
+       {
+        "rule": "r1",
+        "product": "Barrier cream",
+        "routine": "Wind down",
+        "how_often": "every day, evenings",
+        "turns_this_week": 7,
+        "choice_of_days": false,
+        "last_used": null
+       },
+       {
+        "rule": "r2",
+        "product": "Night serum",
+        "routine": "Wind down",
+        "how_often": "every 2 days, evenings",
+        "turns_this_week": 4,
+        "choice_of_days": true,
+        "last_used": null
+       },
+       {
+        "rule": "r3",
+        "product": "AHA toner",
+        "routine": "Wind down",
+        "how_often": "3 times a week, evenings",
+        "turns_this_week": 3,
+        "choice_of_days": true,
+        "last_used": null
+       }
+      ],
+      "clashes": [
+       {
+        "products": [
+         "Night serum",
+         "AHA toner"
+        ],
+        "keep": "not on the same day"
+       }
+      ],
+      "already_started": [],
+      "suggested_order": [
+       "r1",
+       "r2",
+       "r3"
+      ],
+      "next": [
+       "Call get_busy_times."
+      ]
+     },
+     "duration_ms": 0,
+     "prompt_tokens": null,
+     "output_tokens": null
+    },
+    {
+     "kind": "model",
+     "text": null,
+     "tool": null,
+     "arguments": null,
+     "result": null,
+     "duration_ms": 792,
+     "prompt_tokens": 1458,
+     "output_tokens": 17
+    },
+    {
+     "kind": "tool",
+     "text": null,
+     "tool": "get_busy_times",
+     "arguments": {},
+     "result": {
+      "ok": true,
+      "calendar": "checked",
+      "usual_times": {
+       "am": "07:30",
+       "pm": "22:00"
+      },
+      "busy_at_usual_time": [
+       {
+        "slot": "2026-12-10 pm",
+        "busy": "19:00\u201323:45",
+        "free_time_nearby": null
+       }
+      ],
+      "next": [
+       "Call suggest_days with rule r1 (Barrier cream).",
+       "Call suggest_days with rule r2 (Night serum).",
+       "Call suggest_days with rule r3 (AHA toner)."
+      ]
+     },
+     "duration_ms": 0,
+     "prompt_tokens": null,
+     "output_tokens": null
+    },
+    {
+     "kind": "model",
+     "text": null,
+     "tool": null,
+     "arguments": null,
+     "result": null,
+     "duration_ms": 657,
+     "prompt_tokens": 1602,
+     "output_tokens": 21
+    },
+    {
+     "kind": "tool",
+     "text": null,
+     "tool": "suggest_days",
+     "arguments": {
+      "rule": "r1"
+     },
+     "result": {
+      "ok": true,
+      "rule": "r1",
+      "product": "Barrier cream",
+      "options": [
+       [
+        "2026-12-07 pm",
+        "2026-12-08 pm",
+        "2026-12-09 pm",
+        "2026-12-10 pm",
+        "2026-12-11 pm",
+        "2026-12-12 pm",
+        "2026-12-13 pm"
+       ]
+      ],
+      "next": [
+       "Call schedule with rule r1 and one of the options.",
+       "2026-12-10 pm is busy with nothing free nearby. Keep it in the plan, and then call ask_person with slot 2026-12-10 pm."
+      ],
+      "ruled_out": [
+       "2026-12-10 pm: busy 19:00\u201323:45, nothing free near the usual time"
+      ]
+     },
+     "duration_ms": 21,
+     "prompt_tokens": null,
+     "output_tokens": null
+    },
+    {
+     "kind": "model",
+     "text": null,
+     "tool": null,
+     "arguments": null,
+     "result": null,
+     "duration_ms": 2662,
+     "prompt_tokens": 1838,
+     "output_tokens": 95
+    },
+    {
+     "kind": "tool",
+     "text": null,
+     "tool": "schedule",
+     "arguments": {
+      "rule": "r1",
+      "slots": [
+       "2026-12-07 pm",
+       "2026-12-08 pm",
+       "2026-12-09 pm",
+       "2026-12-11 pm",
+       "2026-12-12 pm",
+       "2026-12-13 pm"
+      ]
+     },
+     "result": {
+      "ok": true,
+      "product": "Barrier cream",
+      "now_in": [
+       "2026-12-07 pm",
+       "2026-12-08 pm",
+       "2026-12-09 pm",
+       "2026-12-11 pm",
+       "2026-12-12 pm",
+       "2026-12-13 pm"
+      ],
+      "next": [
+       "Call suggest_days with rule r2 (Night serum).",
+       "Call suggest_days with rule r3 (AHA toner)."
+      ]
+     },
+     "duration_ms": 1,
+     "prompt_tokens": null,
+     "output_tokens": null
+    },
+    {
+     "kind": "model",
+     "text": null,
+     "tool": null,
+     "arguments": null,
+     "result": null,
+     "duration_ms": 790,
+     "prompt_tokens": 2062,
+     "output_tokens": 20
+    },
+    {
+     "kind": "tool",
+     "text": null,
+     "tool": "suggest_days",
+     "arguments": {
+      "rule": "r2"
+     },
+     "result": {
+      "ok": true,
+      "rule": "r2",
+      "product": "Night serum",
+      "options": [
+       [
+        "2026-12-07 pm",
+        "2026-12-09 pm",
+        "2026-12-11 pm",
+        "2026-12-13 pm"
+       ]
+      ],
+      "next": [
+       "Call schedule with rule r2 and one of the options."
+      ],
+      "ruled_out": [
+       "2026-12-10 pm: busy 19:00\u201323:45, nothing free near the usual time"
+      ]
+     },
+     "duration_ms": 17,
+     "prompt_tokens": null,
+     "output_tokens": null
+    },
+    {
+     "kind": "model",
+     "text": null,
+     "tool": null,
+     "arguments": null,
+     "result": null,
+     "duration_ms": 1997,
+     "prompt_tokens": 2218,
+     "output_tokens": 70
+    },
+    {
+     "kind": "tool",
+     "text": null,
+     "tool": "schedule",
+     "arguments": {
+      "rule": "r2",
+      "slots": [
+       "2026-12-07 pm",
+       "2026-12-09 pm",
+       "2026-12-11 pm",
+       "2026-12-13 pm"
+      ]
+     },
+     "result": {
+      "ok": true,
+      "product": "Night serum",
+      "now_in": [
+       "2026-12-07 pm",
+       "2026-12-09 pm",
+       "2026-12-11 pm",
+       "2026-12-13 pm"
+      ],
+      "next": [
+       "Call suggest_days with rule r3 (AHA toner)."
+      ]
+     },
+     "duration_ms": 1,
+     "prompt_tokens": null,
+     "output_tokens": null
+    },
+    {
+     "kind": "model",
+     "text": null,
+     "tool": null,
+     "arguments": null,
+     "result": null,
+     "duration_ms": 646,
+     "prompt_tokens": 2382,
+     "output_tokens": 20
+    },
+    {
+     "kind": "tool",
+     "text": null,
+     "tool": "suggest_days",
+     "arguments": {
+      "rule": "r3"
+     },
+     "result": {
+      "ok": true,
+      "rule": "r3",
+      "product": "AHA toner",
+      "options": [
+       [
+        "2026-12-08 pm",
+        "2026-12-10 pm",
+        "2026-12-12 pm"
+       ]
+      ],
+      "next": [
+       "Call schedule with rule r3 and one of the options.",
+       "2026-12-10 pm is busy with nothing free nearby. Keep it in the plan, and then call ask_person with slot 2026-12-10 pm."
+      ],
+      "ruled_out": [
+       "Mon 7 Dec: Night serum is that day (not on the same day)",
+       "Wed 9 Dec: Night serum is that day (not on the same day)",
+       "2026-12-10 pm: busy 19:00\u201323:45, nothing free near the usual time",
+       "Fri 11 Dec: Night serum is that day (not on the same day)",
+       "Sun 13 Dec: Night serum is that day (not on the same day)"
+      ]
+     },
+     "duration_ms": 16,
+     "prompt_tokens": null,
+     "output_tokens": null
+    },
+    {
+     "kind": "model",
+     "text": null,
+     "tool": null,
+     "arguments": null,
+     "result": null,
+     "duration_ms": 1491,
+     "prompt_tokens": 2643,
+     "output_tokens": 46
+    },
+    {
+     "kind": "tool",
+     "text": null,
+     "tool": "schedule",
+     "arguments": {
+      "rule": "r3",
+      "slots": [
+       "2026-12-08 pm",
+       "2026-12-12 pm"
+      ]
+     },
+     "result": {
+      "ok": true,
+      "product": "AHA toner",
+      "now_in": [
+       "2026-12-08 pm",
+       "2026-12-12 pm"
+      ],
+      "next": [
+       "Call ask_person with slot 2026-12-10 pm and rule r1.",
+       "Call ask_person with slot 2026-12-10 pm and rule r3."
+      ]
+     },
+     "duration_ms": 144,
+     "prompt_tokens": null,
+     "output_tokens": null
+    },
+    {
+     "kind": "model",
+     "text": null,
+     "tool": null,
+     "arguments": null,
+     "result": null,
+     "duration_ms": 1007,
+     "prompt_tokens": 2792,
+     "output_tokens": 34
+    },
+    {
+     "kind": "tool",
+     "text": null,
+     "tool": "ask_person",
+     "arguments": {
+      "slot": "2026-12-10 pm",
+      "rule": "r1"
+     },
+     "result": {
+      "ok": true,
+      "asked": "Barrier cream doesn\u2019t fit Thursday evening",
+      "choices": [
+       "Later, at 23:45",
+       "Earlier, at 18:45",
+       "Skip one turn of Barrier cream this week",
+       "I\u2019ll pick a time"
+      ],
+      "next": [
+       "Call ask_person with slot 2026-12-10 pm and rule r3."
+      ]
+     },
+     "duration_ms": 130,
+     "prompt_tokens": null,
+     "output_tokens": null
+    },
+    {
+     "kind": "model",
+     "text": null,
+     "tool": null,
+     "arguments": null,
+     "result": null,
+     "duration_ms": 1019,
+     "prompt_tokens": 2921,
+     "output_tokens": 34
+    },
+    {
+     "kind": "tool",
+     "text": null,
+     "tool": "ask_person",
+     "arguments": {
+      "rule": "r3",
+      "slot": "2026-12-10 pm"
+     },
+     "result": {
+      "ok": true,
+      "asked": "AHA toner doesn\u2019t fit Thursday evening",
+      "choices": [
+       "Later, at 23:45",
+       "Earlier, at 18:45",
+       "Skip one turn of AHA toner this week",
+       "I\u2019ll pick a time"
+      ],
+      "next": [
+       "Call finish."
+      ]
+     },
+     "duration_ms": 70,
+     "prompt_tokens": null,
+     "output_tokens": null
+    },
+    {
+     "kind": "model",
+     "text": null,
+     "tool": null,
+     "arguments": null,
+     "result": null,
+     "duration_ms": 504,
+     "prompt_tokens": 3035,
+     "output_tokens": 15
+    },
+    {
+     "kind": "tool",
+     "text": null,
+     "tool": "finish",
+     "arguments": {},
+     "result": {
+      "ok": true,
+      "sessions": 6,
+      "questions": 2
+     },
+     "duration_ms": 122,
+     "prompt_tokens": null,
+     "output_tokens": null
+    }
+   ]
+  },
+  "llama3.2:3b": {
+   "summary": {
+    "finished": "3/9",
+    "weeks_finished_in_every_run": "3/9",
+    "questions_when_finished": 1,
+    "turns_left_out_when_finished": 7,
+    "replies": 143,
+    "refused": 72,
+    "reminders": 6,
+    "seconds": 181.9
+   },
+   "per_seed": {
+    "1": {
+     "finished": "3/9",
+     "weeks_finished_in_every_run": "3/9",
+     "questions_when_finished": 1,
+     "turns_left_out_when_finished": 7,
+     "replies": 143,
+     "refused": 72,
+     "reminders": 6,
+     "seconds": 181.9
+    }
+   },
+   "runs": [
+    {
+     "scenario": "board: clash and a full evening",
+     "seed": 1,
+     "finished": false,
+     "error": "6 tool calls in a row were refused",
+     "seconds": 21.3,
+     "replies": 16,
+     "tool_calls": 16,
+     "refused": 10,
+     "reminders": 0
+    },
+    {
+     "scenario": "two routines, no calendar",
+     "seed": 1,
+     "finished": false,
+     "error": "No finished plan after 40 model replies",
+     "seconds": 53.3,
+     "replies": 40,
+     "tool_calls": 34,
+     "refused": 16,
+     "reminders": 6
+    },
+    {
+     "scenario": "either goes clear of a session clash",
+     "seed": 1,
+     "finished": false,
+     "error": "6 tool calls in a row were refused",
+     "seconds": 8.0,
+     "replies": 8,
+     "tool_calls": 8,
+     "refused": 6,
+     "reminders": 0
+    },
+    {
+     "scenario": "a clash costs a turn",
+     "seed": 1,
+     "finished": false,
+     "error": "6 tool calls in a row were refused",
+     "seconds": 12.0,
+     "replies": 10,
+     "tool_calls": 10,
+     "refused": 7,
+     "reminders": 0
+    },
+    {
+     "scenario": "used yesterday",
+     "seed": 1,
+     "finished": true,
+     "error": null,
+     "questions": 0,
+     "sessions": 7,
+     "turns_left_out": 0,
+     "seconds": 28.5,
+     "replies": 23,
+     "tool_calls": 23,
+     "refused": 12,
+     "reminders": 0
+    },
+    {
+     "scenario": "planned at noon",
+     "seed": 1,
+     "finished": false,
+     "error": "6 tool calls in a row were refused",
+     "seconds": 19.9,
+     "replies": 17,
+     "tool_calls": 17,
+     "refused": 11,
+     "reminders": 0
+    },
+    {
+     "scenario": "busy, but free nearby",
+     "seed": 1,
+     "finished": true,
+     "error": null,
+     "questions": 0,
+     "sessions": 7,
+     "turns_left_out": 0,
+     "seconds": 12.7,
+     "replies": 10,
+     "tool_calls": 10,
+     "refused": 1,
+     "reminders": 0
+    },
+    {
+     "scenario": "six products, two clashes, busy",
+     "seed": 1,
+     "finished": false,
+     "error": "6 tool calls in a row were refused",
+     "seconds": 11.5,
+     "replies": 9,
+     "tool_calls": 9,
+     "refused": 6,
+     "reminders": 0
+    },
+    {
+     "scenario": "two daily products that can't share a day",
+     "seed": 1,
+     "finished": true,
+     "error": null,
+     "questions": 1,
+     "sessions": 7,
+     "turns_left_out": 7,
+     "seconds": 14.7,
+     "replies": 10,
+     "tool_calls": 10,
+     "refused": 3,
+     "reminders": 0
+    }
+   ],
+   "board_trace": [
+    {
+     "kind": "model",
+     "text": null,
+     "tool": null,
+     "arguments": null,
+     "result": null,
+     "duration_ms": 3584,
+     "prompt_tokens": 1156,
+     "output_tokens": 29
+    },
+    {
+     "kind": "tool",
+     "text": null,
+     "tool": "get_routines",
+     "arguments": {
+      "why": "Plan 2026-12-07 to 2026-12-13"
+     },
+     "result": {
+      "ok": true,
+      "days": [
+       "2026-12-07 Monday",
+       "2026-12-08 Tuesday",
+       "2026-12-09 Wednesday",
+       "2026-12-10 Thursday",
+       "2026-12-11 Friday",
+       "2026-12-12 Saturday",
+       "2026-12-13 Sunday"
+      ],
+      "products": [
+       {
+        "rule": "r1",
+        "product": "Barrier cream",
+        "routine": "Wind down",
+        "how_often": "every day, evenings",
+        "turns_this_week": 7,
+        "choice_of_days": false,
+        "last_used": null
+       },
+       {
+        "rule": "r2",
+        "product": "Night serum",
+        "routine": "Wind down",
+        "how_often": "every 2 days, evenings",
+        "turns_this_week": 4,
+        "choice_of_days": true,
+        "last_used": null
+       },
+       {
+        "rule": "r3",
+        "product": "AHA toner",
+        "routine": "Wind down",
+        "how_often": "3 times a week, evenings",
+        "turns_this_week": 3,
+        "choice_of_days": true,
+        "last_used": null
+       }
+      ],
+      "clashes": [
+       {
+        "products": [
+         "Night serum",
+         "AHA toner"
+        ],
+        "keep": "not on the same day"
+       }
+      ],
+      "already_started": [],
+      "suggested_order": [
+       "r1",
+       "r2",
+       "r3"
+      ],
+      "next": [
+       "Call get_busy_times."
+      ]
+     },
+     "duration_ms": 0,
+     "prompt_tokens": null,
+     "output_tokens": null
+    },
+    {
+     "kind": "model",
+     "text": null,
+     "tool": null,
+     "arguments": null,
+     "result": null,
+     "duration_ms": 945,
+     "prompt_tokens": 618,
+     "output_tokens": 23
+    },
+    {
+     "kind": "tool",
+     "text": null,
+     "tool": "get_busy_times",
+     "arguments": {
+      "why": "Check for busy times for the week"
+     },
+     "result": {
+      "ok": true,
+      "calendar": "checked",
+      "usual_times": {
+       "am": "07:30",
+       "pm": "22:00"
+      },
+      "busy_at_usual_time": [
+       {
+        "slot": "2026-12-10 pm",
+        "busy": "19:00\u201323:45",
+        "free_time_nearby": null
+       }
+      ],
+      "next": [
+       "Call suggest_days with rule r1 (Barrier cream).",
+       "Call suggest_days with rule r2 (Night serum).",
+       "Call suggest_days with rule r3 (AHA toner)."
+      ]
+     },
+     "duration_ms": 0,
+     "prompt_tokens": null,
+     "output_tokens": null
+    },
+    {
+     "kind": "model",
+     "text": null,
+     "tool": null,
+     "arguments": null,
+     "result": null,
+     "duration_ms": 809,
+     "prompt_tokens": 749,
+     "output_tokens": 26
+    },
+    {
+     "kind": "tool",
+     "text": null,
+     "tool": "suggest_days",
+     "arguments": {
+      "why": "Schedule Barrier cream",
+      "rule": "r1"
+     },
+     "result": {
+      "ok": true,
+      "rule": "r1",
+      "product": "Barrier cream",
+      "options": [
+       [
+        "2026-12-07 pm",
+        "2026-12-08 pm",
+        "2026-12-09 pm",
+        "2026-12-10 pm",
+        "2026-12-11 pm",
+        "2026-12-12 pm",
+        "2026-12-13 pm"
+       ]
+      ],
+      "next": [
+       "Call schedule with rule r1 and one of the options.",
+       "2026-12-10 pm is busy with nothing free nearby. Keep it in the plan, and then call ask_person with slot 2026-12-10 pm."
+      ],
+      "ruled_out": [
+       "2026-12-10 pm: busy 19:00\u201323:45, nothing free near the usual time"
+      ]
+     },
+     "duration_ms": 22,
+     "prompt_tokens": null,
+     "output_tokens": null
+    },
+    {
+     "kind": "model",
+     "text": null,
+     "tool": null,
+     "arguments": null,
+     "result": null,
+     "duration_ms": 1411,
+     "prompt_tokens": 937,
+     "output_tokens": 46
+    },
+    {
+     "kind": "tool",
+     "text": null,
+     "tool": "schedule",
+     "arguments": {
+      "rule": "r1",
+      "product": "Barrier cream",
+      "option": "2026-12-07 pm",
+      "why": "Schedule Barrier cream for 2026-12-07 pm"
+     },
+     "result": {
+      "ok": false,
+      "error": "schedule needs slots (rule, slots)."
+     },
+     "duration_ms": 0,
+     "prompt_tokens": null,
+     "output_tokens": null
+    },
+    {
+     "kind": "model",
+     "text": null,
+     "tool": null,
+     "arguments": null,
+     "result": null,
+     "duration_ms": 693,
+     "prompt_tokens": 1009,
+     "output_tokens": 23
+    },
+    {
+     "kind": "tool",
+     "text": null,
+     "tool": "suggest_days",
+     "arguments": {
+      "rule": "r2",
+      "why": "Schedule Night serum"
+     },
+     "result": {
+      "ok": true,
+      "rule": "r2",
+      "product": "Night serum",
+      "options": [
+       [
+        "2026-12-07 pm",
+        "2026-12-09 pm",
+        "2026-12-11 pm",
+        "2026-12-13 pm"
+       ]
+      ],
+      "next": [
+       "Call schedule with rule r2 and one of the options."
+      ],
+      "ruled_out": [
+       "2026-12-10 pm: busy 19:00\u201323:45, nothing free near the usual time"
+      ]
+     },
+     "duration_ms": 18,
+     "prompt_tokens": null,
+     "output_tokens": null
+    },
+    {
+     "kind": "model",
+     "text": null,
+     "tool": null,
+     "arguments": null,
+     "result": null,
+     "duration_ms": 1319,
+     "prompt_tokens": 1137,
+     "output_tokens": 46
+    },
+    {
+     "kind": "tool",
+     "text": null,
+     "tool": "schedule",
+     "arguments": {
+      "option": "2026-12-07 pm",
+      "product": "Night serum",
+      "rule": "r2",
+      "why": "Schedule Night serum for 2026-12-07 pm"
+     },
+     "result": {
+      "ok": false,
+      "error": "schedule needs slots (rule, slots)."
+     },
+     "duration_ms": 0,
+     "prompt_tokens": null,
+     "output_tokens": null
+    },
+    {
+     "kind": "model",
+     "text": null,
+     "tool": null,
+     "arguments": null,
+     "result": null,
+     "duration_ms": 773,
+     "prompt_tokens": 1209,
+     "output_tokens": 25
+    },
+    {
+     "kind": "tool",
+     "text": null,
+     "tool": "suggest_days",
+     "arguments": {
+      "rule": "r3",
+      "why": "Schedule AHA toner"
+     },
+     "result": {
+      "ok": true,
+      "rule": "r3",
+      "product": "AHA toner",
+      "options": [
+       [
+        "2026-12-07 pm",
+        "2026-12-09 pm",
+        "2026-12-11 pm"
+       ],
+       [
+        "2026-12-07 pm",
+        "2026-12-09 pm",
+        "2026-12-12 pm"
+       ],
+       [
+        "2026-12-07 pm",
+        "2026-12-09 pm",
+        "2026-12-13 pm"
+       ]
+      ],
+      "next": [
+       "Call schedule with rule r3 and one of the options."
+      ],
+      "ruled_out": [
+       "2026-12-10 pm: busy 19:00\u201323:45, nothing free near the usual time"
+      ]
+     },
+     "duration_ms": 14,
+     "prompt_tokens": null,
+     "output_tokens": null
+    },
+    {
+     "kind": "model",
+     "text": null,
+     "tool": null,
+     "arguments": null,
+     "result": null,
+     "duration_ms": 1525,
+     "prompt_tokens": 1381,
+     "output_tokens": 50
+    },
+    {
+     "kind": "tool",
+     "text": null,
+     "tool": "schedule",
+     "arguments": {
+      "option": "2026-12-07 pm",
+      "product": "AHA toner",
+      "rule": "r3",
+      "why": "Schedule AHA toner for 2026-12-07 pm"
+     },
+     "result": {
+      "ok": false,
+      "error": "schedule needs slots (rule, slots)."
+     },
+     "duration_ms": 0,
+     "prompt_tokens": null,
+     "output_tokens": null
+    },
+    {
+     "kind": "model",
+     "text": null,
+     "tool": null,
+     "arguments": null,
+     "result": null,
+     "duration_ms": 1188,
+     "prompt_tokens": 1457,
+     "output_tokens": 42
+    },
+    {
+     "kind": "tool",
+     "text": null,
+     "tool": "ask_person",
+     "arguments": {
+      "why": "No free time nearby for Night serum",
+      "slot": "2026-12-10 pm",
+      "product": "Night serum",
+      "rule": "r2"
+     },
+     "result": {
+      "ok": false,
+      "error": "Night serum can have all its turns: schedule one of suggest_days' options, such as 2026-12-07 pm 2026-12-09 pm 2026-12-11 pm 2026-12-13 pm",
+      "next": [
+       "Call suggest_days with rule r1 (Barrier cream).",
+       "Call suggest_days with rule r2 (Night serum).",
+       "Call suggest_days with rule r3 (AHA toner)."
+      ],
+      "ignored_arguments": [
+       "product"
+      ]
+     },
+     "duration_ms": 18,
+     "prompt_tokens": null,
+     "output_tokens": null
+    },
+    {
+     "kind": "model",
+     "text": null,
+     "tool": null,
+     "arguments": null,
+     "result": null,
+     "duration_ms": 858,
+     "prompt_tokens": 1612,
+     "output_tokens": 23
+    },
+    {
+     "kind": "tool",
+     "text": null,
+     "tool": "suggest_days",
+     "arguments": {
+      "rule": "r1",
+      "why": "Schedule Barrier cream"
+     },
+     "result": {
+      "ok": true,
+      "rule": "r1",
+      "product": "Barrier cream",
+      "options": [
+       [
+        "2026-12-07 pm",
+        "2026-12-08 pm",
+        "2026-12-09 pm",
+        "2026-12-10 pm",
+        "2026-12-11 pm",
+        "2026-12-12 pm",
+        "2026-12-13 pm"
+       ]
+      ],
+      "next": [
+       "Call schedule with rule r1 and one of the options.",
+       "2026-12-10 pm is busy with nothing free nearby. Keep it in the plan, and then call ask_person with slot 2026-12-10 pm."
+      ],
+      "ruled_out": [
+       "2026-12-10 pm: busy 19:00\u201323:45, nothing free near the usual time"
+      ]
+     },
+     "duration_ms": 21,
+     "prompt_tokens": null,
+     "output_tokens": null
+    },
+    {
+     "kind": "model",
+     "text": null,
+     "tool": null,
+     "arguments": null,
+     "result": null,
+     "duration_ms": 1481,
+     "prompt_tokens": 1800,
+     "output_tokens": 46
+    },
+    {
+     "kind": "tool",
+     "text": null,
+     "tool": "schedule",
+     "arguments": {
+      "product": "Barrier cream",
+      "rule": "r1",
+      "why": "Schedule Barrier cream for 2026-12-07 pm",
+      "option": "2026-12-07 pm"
+     },
+     "result": {
+      "ok": false,
+      "error": "schedule needs slots (rule, slots)."
+     },
+     "duration_ms": 0,
+     "prompt_tokens": null,
+     "output_tokens": null
+    },
+    {
+     "kind": "model",
+     "text": null,
+     "tool": null,
+     "arguments": null,
+     "result": null,
+     "duration_ms": 1343,
+     "prompt_tokens": 1872,
+     "output_tokens": 46
+    },
+    {
+     "kind": "tool",
+     "text": null,
+     "tool": "schedule",
+     "arguments": {
+      "option": "2026-12-07 pm",
+      "product": "Barrier cream",
+      "rule": "r1",
+      "why": "Schedule Barrier cream for 2026-12-07 pm"
+     },
+     "result": {
+      "ok": false,
+      "error": "schedule needs slots (rule, slots)."
+     },
+     "duration_ms": 0,
+     "prompt_tokens": null,
+     "output_tokens": null
+    },
+    {
+     "kind": "model",
+     "text": null,
+     "tool": null,
+     "arguments": null,
+     "result": null,
+     "duration_ms": 1312,
+     "prompt_tokens": 1944,
+     "output_tokens": 46
+    },
+    {
+     "kind": "tool",
+     "text": null,
+     "tool": "schedule",
+     "arguments": {
+      "option": "2026-12-07 pm",
+      "product": "Barrier cream",
+      "rule": "r1",
+      "why": "Schedule Barrier cream for 2026-12-07 pm"
+     },
+     "result": {
+      "ok": false,
+      "error": "schedule needs slots (rule, slots)."
+     },
+     "duration_ms": 0,
+     "prompt_tokens": null,
+     "output_tokens": null
+    },
+    {
+     "kind": "model",
+     "text": null,
+     "tool": null,
+     "arguments": null,
+     "result": null,
+     "duration_ms": 1339,
+     "prompt_tokens": 2016,
+     "output_tokens": 46
+    },
+    {
+     "kind": "tool",
+     "text": null,
+     "tool": "schedule",
+     "arguments": {
+      "option": "2026-12-07 pm",
+      "product": "Barrier cream",
+      "rule": "r1",
+      "why": "Schedule Barrier cream for 2026-12-07 pm"
+     },
+     "result": {
+      "ok": false,
+      "error": "schedule needs slots (rule, slots)."
+     },
+     "duration_ms": 0,
+     "prompt_tokens": null,
+     "output_tokens": null
+    },
+    {
+     "kind": "model",
+     "text": null,
+     "tool": null,
+     "arguments": null,
+     "result": null,
+     "duration_ms": 1340,
+     "prompt_tokens": 2088,
+     "output_tokens": 46
+    },
+    {
+     "kind": "tool",
+     "text": null,
+     "tool": "schedule",
+     "arguments": {
+      "option": "2026-12-07 pm",
+      "product": "Barrier cream",
+      "rule": "r1",
+      "why": "Schedule Barrier cream for 2026-12-07 pm"
+     },
+     "result": {
+      "ok": false,
+      "error": "schedule needs slots (rule, slots)."
+     },
+     "duration_ms": 0,
+     "prompt_tokens": null,
+     "output_tokens": null
+    },
+    {
+     "kind": "model",
+     "text": null,
+     "tool": null,
+     "arguments": null,
+     "result": null,
+     "duration_ms": 1329,
+     "prompt_tokens": 2160,
+     "output_tokens": 46
+    },
+    {
+     "kind": "tool",
+     "text": null,
+     "tool": "schedule",
+     "arguments": {
+      "product": "Barrier cream",
+      "rule": "r1",
+      "why": "Schedule Barrier cream for 2026-12-07 pm",
+      "option": "2026-12-07 pm"
+     },
+     "result": {
+      "ok": false,
+      "error": "schedule needs slots (rule, slots)."
+     },
+     "duration_ms": 0,
+     "prompt_tokens": null,
+     "output_tokens": null
+    }
+   ]
+  }
+ }
+}

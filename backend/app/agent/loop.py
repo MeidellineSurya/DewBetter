@@ -29,6 +29,10 @@ transport: httpx.BaseTransport | None = None
 
 MAX_NUDGES = 3  # replies in a row with no tool call before giving up
 MAX_REFUSALS_IN_A_ROW = 6  # refused tool calls in a row before giving up
+# Temperature 0: the same week gives the same plan, which makes it testable. The planner
+# evaluation raises it, with several seeds, to see how much a result depends on that one path.
+TEMPERATURE = 0.0
+SEED = 1
 TOOLS = [{"type": "function", "function": spec} for spec in SPECS]
 
 
@@ -125,8 +129,8 @@ def _chat(messages: list[dict], model: str) -> dict:
         "stream": False,
         "keep_alive": settings.planner_keep_alive,
         "options": {
-            "temperature": 0,  # the same week gives the same plan, which makes it testable
-            "seed": 1,
+            "temperature": TEMPERATURE,
+            "seed": SEED,
             "num_ctx": settings.planner_context_tokens,
             "num_predict": settings.planner_max_reply_tokens,
         },

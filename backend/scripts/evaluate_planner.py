@@ -2,10 +2,14 @@
 
 Run from backend/, with Ollama running and the models pulled:
     .venv/bin/python scripts/evaluate_planner.py [--models qwen2.5:7b qwen2.5:3b llama3.2:3b]
+    .venv/bin/python scripts/evaluate_planner.py --temperature 0.7 --runs 5
 
 Each scenario is one week built to test one thing (a clash, a busy evening, history, a week
-that can't fit). Every planner gets the same weeks, and the model runs at temperature 0, so
-a run is repeatable. For each run it records:
+that can't fit). Every planner gets the same weeks. By default the model runs at temperature
+0, as the app does, so a run is repeatable: running it again gives the same plans. With
+--temperature above 0 and --runs N, each run samples with its own seed (1 to N), which shows
+how much a result depends on the one path temperature 0 takes. The rules planner has no
+randomness, so it runs once. For each run it records:
 
     finished     the planner called finish and every problem left is covered by a question
     questions    how many questions the person must answer (fewer is better, if finished)
@@ -147,6 +151,7 @@ def summary(runs: list[dict]) -> dict:
     finished = [r for r in runs if r["finished"]]
     return {
         "finished": f"{len(finished)}/{len(runs)}",
+        "weeks_finished_in_every_run": _finished_every_time(runs),
         "questions_when_finished": sum(r["questions"] for r in finished),
         "turns_left_out_when_finished": sum(r["turns_left_out"] for r in finished),
         "replies": sum(r["replies"] for r in runs),
@@ -156,38 +161,62 @@ def summary(runs: list[dict]) -> dict:
     }
 
 
+def _finished_every_time(runs: list[dict]) -> str:
+    """How many weeks were finished in every run they had: "8/9"."""
+    names = dict.fromkeys(r["scenario"] for r in runs)
+    every = [n for n in names if all(r["finished"] for r in runs if r["scenario"] == n)]
+    return f"{len(every)}/{len(names)}"
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--models", nargs="*", default=["qwen2.5:7b", "qwen2.5:3b", "llama3.2:3b"])
+    parser.add_argument("--temperature", type=float, default=0.0)
+    parser.add_argument("--runs", type=int, default=1)
     args = parser.parse_args()
 
     weeks = scenarios()
-    report = {"date": date.today().isoformat(), "machine": platform.platform(), "planners": {}}
+    loop.TEMPERATURE = args.temperature
+    report = {
+        "date": date.today().isoformat(),
+        "machine": platform.platform(),
+        "temperature": args.temperature,
+        "runs_per_model": args.runs,
+        "planners": {},
+    }
     for planner in ["rules", *args.models]:
         runs, board_trace = [], None
-        for name, week in weeks.items():
-            outcome, steps = run_once(planner, week)
-            runs.append({"scenario": name, **outcome})
-            print(f"{planner:12} {name:45} {json.dumps(outcome)}", flush=True)
-            if name.startswith("board") and planner != "rules":
-                board_trace = [asdict(step) for step in steps]
+        seeds = [1] if planner == "rules" else range(1, args.runs + 1)
+        for seed in seeds:
+            loop.SEED = seed
+            for name, week in weeks.items():
+                outcome, steps = run_once(planner, week)
+                runs.append({"scenario": name, "seed": seed, **outcome})
+                print(f"{planner:12} seed {seed} {name:45} {json.dumps(outcome)}", flush=True)
+                if name.startswith("board") and planner != "rules" and board_trace is None:
+                    board_trace = [asdict(step) for step in steps]
         report["planners"][planner] = {
             "summary": summary(runs),
+            "per_seed": {seed: summary([r for r in runs if r["seed"] == seed]) for seed in seeds},
             "runs": runs,
             "board_trace": board_trace,
         }
 
     print()
-    print("| planner | finished | questions | turns left out | replies | refused | seconds |")
-    print("|---|---|---|---|---|---|---|")
+    print(
+        "| planner | weeks finished, all runs | finished in every run | questions "
+        "| turns left out | replies | refused | seconds |"
+    )
+    print("|---|---|---|---|---|---|---|---|")
     for planner, result in report["planners"].items():
         s = result["summary"]
         print(
-            f"| {planner} | {s['finished']} | {s['questions_when_finished']} "
-            f"| {s['turns_left_out_when_finished']} | {s['replies']} | {s['refused']} "
-            f"| {s['seconds']} |"
+            f"| {planner} | {s['finished']} | {s['weeks_finished_in_every_run']} "
+            f"| {s['questions_when_finished']} | {s['turns_left_out_when_finished']} "
+            f"| {s['replies']} | {s['refused']} | {s['seconds']} |"
         )
-    path = OUT / f"planner-{date.today().isoformat()}.json"
+    sampled = f"-t{args.temperature:g}-x{args.runs}" if args.temperature or args.runs > 1 else ""
+    path = OUT / f"planner-{date.today().isoformat()}{sampled}.json"
     path.write_text(json.dumps(report, indent=1, default=str) + "\n")
     print(f"\nWrote {path}")
 

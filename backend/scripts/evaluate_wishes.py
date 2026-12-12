@@ -2,6 +2,18 @@
 
 Run from backend/, with Ollama running and the models pulled:
     .venv/bin/python scripts/evaluate_wishes.py [--models qwen2.5:7b qwen2.5:3b llama3.2:3b]
+    .venv/bin/python scripts/evaluate_wishes.py --cases ../docs/benchmarks/wishes-outside.json
+
+The sentences below were written by the developer, and the reply shape and checks were changed
+while looking at them, so a score on them measures fit to them. --cases runs sentences other
+people wrote instead (D-063). The rules for that run are set before it:
+  - each sentence's expected reading is written down before any model sees it
+  - the wish-reading code must be exactly as tagged in OUTSIDE_TAG; the script refuses otherwise
+  - it runs once, and the result is published as it comes, with no fixes in between
+
+The file is a JSON list of {"sentence": ..., "expected": {...}}, where expected has any of
+    "away": ["Thu", "Fri"], "light": ["Sun"], "parts": [["Vitamin C", "am"]],
+    "not_on": [["AHA toner", ["Mon"]]]
 
 Each sentence has the reading a careful person would give it, after the code's checks
 (wishes.check): which days are away or light, which products go morning or evening, which
@@ -21,6 +33,7 @@ Barrier cream (every evening) and Sunscreen (mornings).
 
 import argparse
 import json
+import subprocess
 import sys
 from datetime import date
 from pathlib import Path
@@ -33,7 +46,11 @@ import httpx2 as httpx  # noqa: E402
 from app.agent import wishes  # noqa: E402
 from tests.agent.factories import DAY, problem, rule  # noqa: E402
 
-OUT = Path(__file__).resolve().parents[2] / "docs" / "benchmarks"
+REPO = Path(__file__).resolve().parents[2]
+OUT = REPO / "docs" / "benchmarks"
+# The wish-reading code the outside sentences are run against (D-063).
+OUTSIDE_TAG = "wishes-reader-v1"
+READER = "backend/app/agent/wishes.py"
 
 PRODUCTS = (
     rule("r1", "Vitamin C", when="either"),
@@ -83,6 +100,33 @@ CASES = [
 ]
 
 
+def load_cases(path: Path) -> list[tuple[str, dict]]:
+    """Sentences other people wrote, with the readings written down before running."""
+    cases = []
+    for case in json.loads(path.read_text()):
+        wanted = case.get("expected", {})
+        cases.append(
+            (
+                case["sentence"],
+                expect(
+                    away=wanted.get("away", ()),
+                    light=wanted.get("light", ()),
+                    parts=[tuple(p) for p in wanted.get("parts", ())],
+                    not_on=[(product, days) for product, days in wanted.get("not_on", ())],
+                ),
+            )
+        )
+    return cases
+
+
+def reader_is_frozen() -> bool:
+    """The wish-reading code is exactly as tagged, with nothing uncommitted."""
+    changed = subprocess.run(
+        ["git", "diff", "--quiet", OUTSIDE_TAG, "--", READER], cwd=REPO, check=False
+    )
+    return changed.returncode == 0
+
+
 def as_items(read: wishes.ReadWishes) -> set:
     names = {product_id: name for name, product_id in ID.items()}
     w = read.wishes
@@ -92,9 +136,9 @@ def as_items(read: wishes.ReadWishes) -> set:
     return items
 
 
-def run(model: str) -> dict:
+def run(model: str, cases: list[tuple[str, dict]]) -> dict:
     runs, started = [], perf_counter()
-    for sentence, wanted in CASES:
+    for sentence, wanted in cases:
         try:
             reply = wishes.ask_model(sentence, WEEK, model)
             read = wishes.check(reply, WEEK, sentence)
@@ -119,7 +163,7 @@ def run(model: str) -> dict:
     return {
         "summary": {
             "exact": f"{sum(r['exact'] for r in runs)}/{len(runs)}",
-            "wishes_expected": sum(len(w["items"]) for _, w in CASES),
+            "wishes_expected": sum(len(w["items"]) for _, w in cases),
             "missed": sum(r["missed"] for r in runs),
             "invented": sum(r["invented"] for r in runs),
             "stopped": sum(len(r["stopped"]) for r in runs),
@@ -132,10 +176,20 @@ def run(model: str) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--models", nargs="+", default=["qwen2.5:7b", "qwen2.5:3b", "llama3.2:3b"])
+    parser.add_argument("--cases", type=Path, help="sentences other people wrote (D-063)")
     args = parser.parse_args()
-    report = {"date": date.today().isoformat(), "models": {}}
+    cases, written_by = CASES, "the developer"
+    if args.cases:
+        if not reader_is_frozen():
+            sys.exit(
+                f"{READER} differs from {OUTSIDE_TAG}: outside sentences run on that code only"
+            )
+        cases, written_by = load_cases(args.cases), f"other people ({args.cases.name})"
+    report = {"date": date.today().isoformat(), "sentences_by": written_by, "models": {}}
+    if args.cases:
+        report["reader"] = OUTSIDE_TAG
     for model in args.models:
-        report["models"][model] = run(model)
+        report["models"][model] = run(model, cases)
     print()
     print("| model | sentences read exactly | missed | invented | stopped by checks | seconds |")
     print("|---|---|---|---|---|---|")
@@ -147,7 +201,8 @@ def main() -> None:
             f"| {model} | {s['exact']} | {missed} | {s['invented']} | {s['stopped']} "
             f"| {s['seconds']} |"
         )
-    path = OUT / f"wishes-{date.today().isoformat()}.json"
+    name = "wishes-outside" if args.cases else "wishes"
+    path = OUT / f"{name}-{date.today().isoformat()}.json"
     path.write_text(json.dumps(report, indent=1, default=str) + "\n")
     print(f"\nWrote {path}")
 
