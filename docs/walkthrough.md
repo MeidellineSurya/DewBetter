@@ -68,6 +68,8 @@ flowchart LR
 
 ## A five-minute demo
 
+A one-minute recording of steps 2, 4 and 5 is in `docs/media/demo.mp4`.
+
 1. **Account and profile (1 min).**
    - Create an account and answer the three skin questions: say sensitive skin and acne.
    - Add "Fragrance" to the avoid list with a reason.
@@ -113,9 +115,11 @@ flowchart LR
   - The rules planner asked one question fewer, left out fewer turns, and is instant. The model took 14 seconds for a typical week.
   - On busy evenings the model tends to ask about leaving a product out, where the rules keep it in and offer a later time.
 - **What the model does:** it chooses the order of work and when to ask. On weeks this small, a fixed order does as well.
+- **Not one lucky run** (D-063): run again at temperature 0, every planner made the same choices. Sampled at 0.7 with five seeds, qwen2.5:7b finished 43 of 45 week-runs, failing only on the two busiest weeks.
 - **Why keep it:** it's what the brief set out to explore, its trace shows real planning steps, and the measurement shows exactly what a small local model can be trusted with.
 - **Where it does add something: wishes in the person's own words** (D-062). "I'm at a wedding all weekend, keep Friday light" becomes away Saturday and Sunday, and Friday light.
   - On 18 test sentences, qwen2.5:7b read all 18 exactly. The 3B models missed 4 and 11 of 27 wishes.
+  - Those sentences were written by the developer. The next test uses sentences other people write, run once on frozen code (D-063).
   - No model invented a wish, but only because code checks each one against the person's words. The first version, without the checks, invented 62.
   - The model reads; code checks the reading and plans with it; the person sees it before approving.
 
@@ -153,6 +157,9 @@ flowchart LR
 - **A test that removed a schema limit on purpose:** it showed the input audit test really catches a missing limit (D-059).
 - **The trial runs of the CI commands here,** before the first push: two `ml/` tests crashed instead of skipping without the training libraries (D-061).
 - **The wishes evaluation:** the first reply shape had the 7B model inventing 62 wishes, so the shape changed and code now checks every wish against the person's words (D-062).
+- **Recording the demo** (D-063):
+  - **Fixed:** the model copied the prompt's list of dates into what it couldn't understand, and the review showed those dates as the person's words. Now only text the person wrote is shown back.
+  - **Logged, not fixed:** when two clashing products can't both get every turn, the tools offer the second all of its turns or none, so a free evening can stay empty. It's the first fix after v1.0.
 
 ## Where to read more
 
@@ -160,9 +167,9 @@ flowchart LR
 - **`DECISION_LOG.md`:** every decision, with the alternatives rejected and why.
 - **`docs/schema.md`:** the 21 tables and the rules the database enforces.
 - **`docs/security.md`:** what's protected and how, the limits, and the audit.
-- **`docs/benchmarks/`:** scan latency on the M5, the planner evaluation with full traces, and how each model reads wishes.
+- **`docs/benchmarks/`:** scan latency on the M5, the planner evaluation with full traces (once, and sampled over five seeds), and how each model reads wishes.
 - **Tests:**
-  - backend: 617 tests, 2 of which need the cleanup model
+  - backend: 618 tests, 2 of which need the cleanup model
   - app: 46 tests
   - `ml/`: 28 tests
   - 7 end-to-end flows in `mobile/e2e/`

@@ -2,7 +2,31 @@
 
 [![CI](https://github.com/MeidellineSurya/DewBetter/actions/workflows/ci.yml/badge.svg)](https://github.com/MeidellineSurya/DewBetter/actions/workflows/ci.yml)
 
-A mobile app that reads a skincare product's ingredient label, flags ingredients that are risky for *your* skin profile, and plans your week with a local agent that works through spacing and interaction rules, then copies the plan to Google Calendar once you approve it. For example: retinol every other night, never on the same day as an exfoliant, vitamin C mornings only.
+**Photograph a skincare label: DewBetter tells you which ingredients are wrong for your skin, with the source for each. Then it plans your week of routines around your calendar and what you tell it in your own words.**
+
+<p>
+  <img src="docs/media/flag.png" width="250" alt="Scan results for a label photo: fragrance flagged for sensitive skin, with its sources">
+  <img src="docs/media/week.png" width="250" alt="A proposed week planned around &quot;I'm away Sunday. Keep Wednesday light.&quot;">
+  <img src="docs/media/trace.png" width="250" alt="How the week was planned: the model's reading of the wishes, then each tool call">
+</p>
+
+▶ **[Watch the demo](docs/media/demo.mp4)** (about a minute): a label photo scanned and flagged, a week planned around "I'm away Sunday. Keep Wednesday light.", approved, and every step of how it was planned. Waits are sped up: planning took 24 s on the M5. It was recorded in the iOS simulator, which has no camera, so the label photo was imported into its photo library. The photo is from Open Beauty Facts (CC BY-SA).
+
+## Does the AI earn its place?
+
+Local models do three jobs here, and each was measured against something simpler:
+
+- **Planning the week: mostly not.**
+  - A ReAct agent (qwen2.5:7b, nine tools, a loop of about 150 lines) was measured against a plain rules planner on 9 test weeks. The rules matched or beat it on every week, and they're instant.
+  - Run again at the app's settings, every plan came out the same. Sampled five times per week, the 7B finished 43 of 45 runs.
+  - Code checks every rule, so the agent's plans are valid only because nothing else gets through. Details: [Routine planner](#routine-planner).
+- **Reading what people write: yes, once code checks it.**
+  - "I'm away Sunday, keep Wednesday light" becomes wishes the planner keeps. One model call reads them, and code keeps a wish only if it traces back to the person's words.
+  - On 18 test sentences, the first version invented 62 wishes. The final one reads all 18 exactly and invents none, because the checks stop what the model makes up.
+  - The developer wrote those sentences. Sentences from other people come next, run once on frozen code (D-063).
+- **Cleaning up OCR text: yes.** A 0.5B model fine-tuned with QLoRA turns Tesseract's output into an ingredient list. On 60 real label photos checked by hand, it scores F1 0.752, against 0.646 for the rule-based splitter. A whole scan takes 1.17 s at p50 on an M5.
+
+Anything that decides what's safe or allowed is plain code: ingredient matching, the flags and their sources, the planner's rules, and what's written to Google Calendar. Nothing reaches your calendar until you approve the week.
 
 Everything runs on free tools: local Postgres, a local LLM via Ollama, free-tier GPUs for fine-tuning, and Google's free Calendar API quota. No paid API keys.
 
@@ -189,6 +213,11 @@ What this shows, honestly:
 - **The model's choices are sensible but not better.** It tends to ask about leaving a product out of a busy evening, where the rules planner keeps the product in and offers a later time.
 - **It got here only after the tools were changed for it.** Every result now says what to do next, and arguments are read leniently. Before those changes, the same models finished 7 of 9 weeks at best, and a loophole let one ask a question instead of placing turns that fit. The checks now refuse that, and a test covers it.
 - **Smaller models do worse.** qwen2.5:3b is faster but loops more; llama3.2:3b mostly sends calls that are refused.
+- **It isn't the luck of one run** (D-063):
+  - Run again at temperature 0, as the app runs, every planner made exactly the same choices on every week.
+  - Sampled at temperature 0.7 with five seeds, qwen2.5:7b finished 43 of the 45 week-runs. Both failures ran out of replies on the two busiest weeks, where the app would fall back to the rules planner.
+  - qwen2.5:3b finished 40 of 45, and llama3.2:3b 4 of 45.
+- **A gap the demo recording found** (D-063): when two clashing products can't both get every turn, the tools offer the second product all of its turns or none. So a free evening can stay empty while the question offers only skipping the product. The gap is in the code, not the model, and it's the first fix after v1.0.
 
 The agent is real and inspectable, but on weeks this size its value is in its trace and in showing what a small local model can and can't be trusted with.
 
@@ -205,9 +234,9 @@ Measured on 18 sentences holding 27 wishes (`make evaluate-wishes`):
 |---|---|---|---|---|
 | **qwen2.5:7b** | **18 of 18** | 0 | 0 | 4 |
 | qwen2.5:3b | 15 of 18 | 4 | 0 | 9 |
-| llama3.2:3b | 14 of 18 | 11 | 0 | 26 |
+| llama3.2:3b | 14 of 18 | 11 | 0 | 27 |
 
-"Invented 0" holds because of the checks. The first version, without them, had the 7B model inventing 62 wishes, for example away days for "no fragrance please". The sentences were written by the developer, not by users, so this is a small test, not proof.
+"Invented 0" holds because of the checks. The first version, without them, had the 7B model inventing 62 wishes, for example away days for "no fragrance please". The sentences were written by the developer, not by users, so this is a small test, not proof. The next test uses sentences other people write, run once on frozen code and published as it comes (`--cases`, D-063).
 
 ## Security
 

@@ -1015,3 +1015,46 @@ Every non-trivial architecture decision, the alternatives rejected, and why. Ent
   - **A keyword parser:** it would read the simplest sentences, but phrasing varies ("at a wedding all weekend", "the 10th", "evenings for the vitamin C"). It would need endless cases. Instead, the checks take what a parser does well, matching words to products and days, and apply it to the model's reading.
   - **Light days as hard rules:** turns would be left out for a preference. A light day that can't be kept is explained instead.
   - **Filling in last week's wishes:** away days rarely repeat, so last week's text is offered behind a link instead.
+
+## D-063 — Testing the two claims harder: other people's wish sentences, and repeated planner runs
+
+- **Date / phase:** 2026-12-10 · after Phase 12 · **Accepted**
+- **Why:** both of the README's AI claims rested on tests the developer wrote and ran once:
+  - "The rules planner matched or beat the model" came from 9 test weeks, each run once.
+  - "qwen2.5:7b read 18 of 18 wish sentences" came from sentences the developer wrote. The reply shape and checks were also changed while looking at those same sentences (D-062), so the score measures how well the code fits them.
+- **The planner, run again** (`scripts/evaluate_planner.py`, `--temperature`, `--runs`):
+  - **At temperature 0, as the app runs:** every planner made exactly the same choices on every week as on 4 December (`planner-2026-12-08.json`). So the D-055 table is reproducible. It isn't the luck of one run.
+  - **Sampled at temperature 0.7, with seeds 1 to 5** (`planner-2026-12-08-t0.7-x5.json`). This asks how much a result depends on the one path temperature 0 takes:
+
+    | Planner | Week-runs finished | Weeks finished in all 5 runs | Questions, finished runs | Turns left out, finished runs |
+    |---|---|---|---|---|
+    | Rules planner (no randomness, 1 run) | 9 of 9 | 9 of 9 | 5 | 8 |
+    | qwen2.5:7b | 43 of 45 | 7 of 9 | 31 | 61 |
+    | qwen2.5:3b | 40 of 45 | 6 of 9 | 29 | 67 |
+    | llama3.2:3b | 4 of 45 | 0 of 9 | 1 | 4 |
+
+  - **What it shows:**
+    - With sampling, the 7B still finishes almost every week. Both failures ran out of its 40 replies, on the two busiest weeks. In the app, the rules planner would then take over, and the plan says so.
+    - Per finished week, the 7B asks a little more than the rules planner (0.72 questions against 0.56) and leaves out more turns (1.4 against 0.9).
+    - The finding stands: on these weeks the rules planner is as good or better.
+- **Other people's wish sentences** (`scripts/evaluate_wishes.py --cases`):
+  - The code that reads wishes is tagged `wishes-reader-v1`. The script refuses to run outside sentences unless `app/agent/wishes.py` matches that tag.
+  - **The rules, set before any sentence is collected:**
+    - People who aren't developers write the sentences.
+    - Each sentence's expected reading is written down before any model sees it.
+    - The run happens once, and the result is published as it comes. No fixes come in between, and none before job applications go out.
+  - Each sentence is published only with its writer's agreement, and without their name.
+- **A bug the demo recording found, fixed before the tag:**
+  - **What happened:** the model copied the prompt's list of the week's dates into "not understood". The review then listed those dates under "Couldn't use", as if the person had written them. The checks applied to wishes, but not to that list.
+  - **The fix:** anything shown back as the person's words must now be in their text. Otherwise it goes to the trace only.
+  - **Re-measured:** on the developer's 18 sentences the scores are unchanged (`wishes-2026-12-10.json`); llama3.2:3b has one more stopped reading.
+  - **Timing:** this happened before any outside sentence was collected. The tag is on the fixed code.
+- **A planner gap the demo found, not fixed before v1.0:**
+  - **What happened:** two clashing products, both every other evening and both first due on Friday 11 December, with "I'm away Saturday and Sunday. Keep Wednesday light." The serum took Friday, Monday and Thursday. `suggest_days` then had no full set of turns left for the toner, so it offered none. The question's only choice was to skip all 3 of the toner's turns, though Tuesday was free for one.
+  - **Whose fault:** the code's, not the model's. The model followed every hint. `suggest_days` and the question's choices only offer every turn or none, so they never offer to place the turns that still fit.
+  - **Why it isn't fixed now:** the fix changes the planner tools, so the planner evaluation above would no longer describe the code. It is the first thing to fix after applications go out, with the evaluation run again.
+  - **The demo** uses "I'm away Sunday. Keep Wednesday light." For that week, the products alternate and one turn is skipped, the case the tools handle.
+- **Rejected:**
+  - **More planner weeks written by the developer:** they would add to the sample, but they wouldn't fix the doubt about who wrote the tests.
+  - **Tuning on the outside sentences:** that would turn them into a second set the code fits, the problem this entry is about.
+  - **Blog posts and publishing the models first:** worth doing only after applications go out. Posting 9 test weeks invites the small-sample criticism this entry tries to answer.
