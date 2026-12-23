@@ -1,6 +1,7 @@
 import io
 import struct
 import zlib
+from pathlib import Path
 
 import pytest
 from PIL import Image
@@ -108,3 +109,16 @@ def test_a_tiny_file_claiming_200_megapixels_is_rejected_without_decoding() -> N
 
     with pytest.raises(ImageTooLargeError):
         prepare_image(bomb)
+
+
+def test_pillow_imagemath_is_never_used() -> None:
+    """CI skips CVE-2026-137940, a crash in Pillow's ImageMath divide and modulo, because
+    DewBetter never calls ImageMath (docs/security.md, "Scanners"). This keeps that true."""
+    backend = Path(__file__).resolve().parents[1]
+    users = [
+        path.relative_to(backend)
+        for folder in ("app", "scripts")
+        for path in (backend / folder).rglob("*.py")
+        if "ImageMath" in path.read_text()
+    ]
+    assert users == []

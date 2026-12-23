@@ -70,8 +70,10 @@ jobs:
         run: pytest -q
       - name: The migrations match the models
         run: alembic upgrade head && alembic check
+      # CVE-2026-137940: a crash in Pillow's ImageMath divide, which DewBetter never calls
+      # (test_pillow_imagemath_is_never_used). No fixed Pillow yet; see docs/security.md.
       - name: Known vulnerabilities in the pinned packages
-        run: pip-audit -r requirements.txt -r requirements-dev.txt
+        run: pip-audit -r requirements.txt -r requirements-dev.txt --ignore-vuln CVE-2026-137940
 
   ml:
     name: ml
@@ -128,8 +130,10 @@ jobs:
       # module or file that typechecking alone doesn't.
       - name: Build check
         run: npx expo export --platform ios --output-dir dist
+      # npm audit, failing on high or critical advisories except the few listed, with reasons,
+      # in scripts/audit.mjs.
       - name: Known vulnerabilities in the shipped packages
-        run: npm audit --omit=dev --audit-level=high
+        run: node scripts/audit.mjs
 
   secrets:
     name: Secrets

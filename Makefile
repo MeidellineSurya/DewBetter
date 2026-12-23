@@ -75,10 +75,11 @@ rotate-keys:
 	cd backend && .venv/bin/python scripts/rotate_encryption_keys.py
 
 # Known vulnerabilities in the pinned packages, and secrets in the git history (D-059).
+# The few advisories accepted, with reasons, are in docs/security.md ("Scanners").
 # gitleaks comes from Homebrew: brew install gitleaks
 audit:
-	cd backend && .venv/bin/pip-audit -r requirements.txt -r requirements-dev.txt
-	cd mobile && npm audit --omit=dev --audit-level=high
+	cd backend && .venv/bin/pip-audit -r requirements.txt -r requirements-dev.txt --ignore-vuln CVE-2026-137940
+	cd mobile && node scripts/audit.mjs
 	gitleaks git --no-banner --redact .
 
 # A pretend Google on http://localhost:9009 for trying the calendar screens, and the API using it.
