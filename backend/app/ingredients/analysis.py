@@ -116,36 +116,80 @@ def load_profile(db: Session, user: User) -> tuple[ProfileFacts | None, list[Avo
     return facts, avoided
 
 
-def _interaction_findings(
-    db: Session, user: User, entries: list[Entry], exclude_product_id: uuid.UUID | None
-) -> list[InteractionFinding]:
-    """Rule hits inside this list, then against each of the user's saved products."""
+def _first_names(entries: list[Entry]) -> tuple[dict[uuid.UUID, str], dict[uuid.UUID, int]]:
+    """For each matched ingredient: the first entry name with that match, and its position."""
     here: dict[uuid.UUID, str] = {}  # ingredient ID -> first entry name with that match
     position: dict[uuid.UUID, int] = {}  # ingredient ID -> where that entry is in the list
     for entry in entries:
         if entry.match is not None and entry.match.ingredient_id not in here:
             here[entry.match.ingredient_id] = entry.name
             position[entry.match.ingredient_id] = entry.position
-    interactions = interactions_involving(db, set(here))
-    if not interactions:
-        return []
+    return here, position
 
-    def finding(interaction, name_here: str, name_there: str, other: ProductRef | None):
-        return InteractionFinding(
-            kind=InteractionKind(interaction.kind),
-            reason=interaction.reason,
-            interpretation=interaction.interpretation,
-            source=interaction.source,
-            ingredients=(name_here, name_there),
-            other_product=other,
-        )
 
+def _finding(
+    interaction, name_here: str, name_there: str, other: ProductRef | None
+) -> InteractionFinding:
+    return InteractionFinding(
+        kind=InteractionKind(interaction.kind),
+        reason=interaction.reason,
+        interpretation=interaction.interpretation,
+        source=interaction.source,
+        ingredients=(name_here, name_there),
+        other_product=other,
+    )
+
+
+def _pairs_inside(
+    interactions: list, here: dict[uuid.UUID, str], position: dict[uuid.UUID, int]
+) -> list[InteractionFinding]:
+    """The interactions with both sides in one list, each pair in label order."""
     findings: list[InteractionFinding] = []
     for interaction in interactions:
         a, b = interaction.ingredient_a_id, interaction.ingredient_b_id
         if a in here and b in here:
             first, second = sorted((a, b), key=position.get)  # in label order
-            findings.append(finding(interaction, here[first], here[second], None))
+            findings.append(_finding(interaction, here[first], here[second], None))
+    return findings
+
+
+def findings_within(db: Session, entries: list[Entry]) -> list[InteractionFinding]:
+    """Never-together rule hits inside one ingredient list."""
+    here, position = _first_names(entries)
+    return _pairs_inside(interactions_involving(db, set(here)), here, position)
+
+
+def findings_between(
+    db: Session, first: list[Entry], second: list[Entry]
+) -> list[InteractionFinding]:
+    """Never-together rule hits with one side in each list: one finding per rule hit, as
+    (name in first, name in second), ordered by where they are on the first label, then the
+    second. Pairs inside one list are left out; findings_within covers those."""
+    in_first, first_position = _first_names(first)
+    in_second, second_position = _first_names(second)
+    findings: list[tuple[int, int, InteractionFinding]] = []
+    for interaction in interactions_involving(db, set(in_first)):
+        a, b = interaction.ingredient_a_id, interaction.ingredient_b_id
+        for one, other in ((a, b), (b, a)):
+            if one in in_first and other in in_second:
+                finding = _finding(interaction, in_first[one], in_second[other], None)
+                findings.append((first_position[one], second_position[other], finding))
+                break  # one finding per rule hit, as for saved products below
+    findings.sort(key=lambda item: item[:2])
+    return [finding for _, _, finding in findings]
+
+
+def _interaction_findings(
+    db: Session, user: User, entries: list[Entry], exclude_product_id: uuid.UUID | None
+) -> list[InteractionFinding]:
+    """Rule hits inside this list, then against each of the user's saved products."""
+    here, position = _first_names(entries)
+    interactions = interactions_involving(db, set(here))
+    if not interactions:
+        return []
+
+    # The same as findings_within, without querying the interactions a second time.
+    findings = _pairs_inside(interactions, here, position)
 
     # The other ingredient of each interaction, as written in each saved product.
     others = {
@@ -168,9 +212,9 @@ def _interaction_findings(
         for interaction in interactions:
             a, b = interaction.ingredient_a_id, interaction.ingredient_b_id
             if a in here and b in contents:
-                findings.append(finding(interaction, here[a], contents[b], product))
+                findings.append(_finding(interaction, here[a], contents[b], product))
             elif b in here and a in contents:
-                findings.append(finding(interaction, here[b], contents[a], product))
+                findings.append(_finding(interaction, here[b], contents[a], product))
     return findings
 
 
