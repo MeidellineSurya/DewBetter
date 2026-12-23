@@ -1,0 +1,40 @@
+{
+  "wishes": {
+    "model": "qwen2.5:7b",
+    "metrics": {
+      "sentences": 18,
+      "exact": 18,
+      "missed": 0,
+      "invented": 0,
+      "stopped_by_checks": 4
+    },
+    "tolerance": {
+      "exact": 0,
+      "stopped_by_checks": 0
+    },
+    "recorded": {
+      "date": "2026-12-23",
+      "where": "GitHub Actions, CPU",
+      "ollama": "0.40.18"
+    }
+  },
+  "planner": {
+    "model": "qwen2.5:7b",
+    "metrics": {
+      "weeks": 9,
+      "finished": 9,
+      "questions": 7,
+      "turns_left_out": 14
+    },
+    "tolerance": {
+      "finished": 0,
+      "questions": 0,
+      "turns_left_out": 0
+    },
+    "recorded": {
+      "date": "2026-12-23",
+      "where": "GitHub Actions, CPU",
+      "ollama": "0.40.18"
+    }
+  }
+}
