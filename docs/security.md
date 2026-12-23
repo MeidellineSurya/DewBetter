@@ -97,12 +97,12 @@ Other agents, such as Claude Code or Claude Desktop, can call DewBetter's ingred
 
 ## Scanners
 
-Run with `make audit`. Results on 2026-12-06:
+Run with `make audit`. Results on 2026-12-23. A few advisories are accepted, each with its reason, where the code they affect never runs on people's data and no compatible fix exists yet. Each is removed as soon as a fix ships.
 
 | Scanner | Result |
 |---|---|
-| pip-audit, all pinned Python packages | No known vulnerabilities |
-| npm audit, the app's packages | Six found. Three were fixed by updating within their allowed versions, all in development tools: `ws` (the dev server), `cross-spawn` (a Windows-only bug) and `terser` (the bundler). Three moderate ones remain, in `minimatch` inside Expo's build fingerprint tool; the only fix offered is downgrading to Expo SDK 52, so they're accepted until an Expo update. None of the six is in code that ships in the app. |
+| pip-audit, all pinned Python packages | One advisory, accepted: CVE-2026-137940, a crash in Pillow's `ImageMath` divide and modulo on a crafted TIFF. DewBetter never calls `ImageMath`, and a test keeps it that way (`test_pillow_imagemath_is_never_used`). No fixed Pillow exists yet; 13.0.0 is the latest. CI skips only this ID. |
+| npm audit, the app's packages | Checked by `mobile/scripts/audit.mjs`, which fails on any high or critical advisory not on its short list. The 2026-12-23 advisories:<br>- **Fixed with scoped `overrides` in `package.json`:** `css-select`, `css-what` and `domutils` under `react-native-svg` (its CSS parser, a separate entry the app doesn't import), and `minimatch` under Expo's build fingerprint tool.<br>- **Accepted:** `plist` (GHSA-rwwr-mcmf-whxp), used only by Expo's Xcode tooling on the Mac to read the project's own files. Its fix is ESM-only, and the package that loads it can't, which breaks `expo prebuild`.<br>- **Checked:** the app's JavaScript bundle is byte-identical before and after the overrides, so nothing on the phone changed. `expo prebuild` and Expo's fingerprint tool still run. |
 | gitleaks, the whole git history | One finding, not a secret: the European Commission's public CosIng search key, which their website publishes in its own config. It's listed in `.gitleaksignore` with that reason. |
 
 ## Not done, and why
