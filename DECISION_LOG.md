@@ -1099,3 +1099,27 @@ Every non-trivial architecture decision, the alternatives rejected, and why. Ent
   - **Tools that call a model,** such as OCR cleanup or reading wishes: the calling agent is already a model, and DewBetter's part is the deterministic checks. They would also need Ollama running.
   - **SDK v1's `FastMCP`:** the introductory course uses it, but v2 is current and renamed it `MCPServer`. Starting on v1 would mean starting on an old API.
   - **The MCP Inspector in CI:** it's a web page for calling a server by hand, and `npx` downloads it. The tests check the same things through the SDK's client. `make mcp-inspect` is there for trying it by hand.
+
+## D-065 — The planner's trace text is encrypted at rest
+
+- **Date / phase:** 2026-12-23 · after Phase 12 · **Accepted**
+- **The gap:** D-062 encrypted the wishes and what was read from them (`plans.wishes`, `plans.wishes_read`). But the trace kept a plain-text copy in `plan_steps.text`:
+  - the wishes step saves the model's reply, and every wish in it quotes the person's words
+  - the note after it lists the words the model couldn't use
+  - without the planning model, the note shows the whole text as not used
+
+  So a copy of the database showed what D-062 meant to protect. It was found while answering an interviewer's question about auditability. Only the development database held plans, from tests and the demo.
+- **Decision:** `plan_steps.text` is an encrypted column like the others, with the same CHECK that refuses plain text. It's on the key-rotation list (`ENCRYPTED_COLUMNS`). A hand-written migration encrypts the steps already stored, then adds the check; its downgrade decrypts them.
+- **Why the whole column, not just the wishes steps:** one rule is easier to keep. A future step that quotes the person can't slip through, and the database refuses any plain value, so a forgotten case fails loudly instead of leaking.
+- **What it costs:** the trace text can't be searched in SQL, and nothing did. Reading a trace decrypts up to about 100 short values, well under a millisecond each.
+- **Not encrypted:** the steps' tool arguments and results (`arguments`, `result`). The planning agent never sees the person's words, only labels that code writes, like "Away Tuesday: no sessions then". Those labels say what the plan itself already shows in `plan_sessions`, which isn't encrypted either.
+- **Checked:**
+  - an API test reads the wishes step as written while every stored value starts with Fernet's prefix and holds none of the words
+  - the database refuses a plain step (`test_the_database_refuses_plain_text_in_encrypted_columns`)
+  - a migration test writes a plain step at the revision before, upgrades, checks it's encrypted, then downgrades and gets the words back
+  - in the dev database all 49 stored steps were encrypted and all read back
+- **Rejected:**
+  - **Leaving the model's reply out of the trace:** the trace is the record of what the model said (D-054). Without the reply, a wrong reading couldn't be explained afterwards.
+  - **A second, encrypted column for sensitive steps only:** each new step would have to choose the right column, and a wrong choice would be silent.
+  - **Logging the gap and fixing it later:** the fix is small, and the claim that the person's words are encrypted was already in `docs/security.md`.
+

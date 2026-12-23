@@ -289,7 +289,7 @@ claude mcp add --scope local dewbetter -- /path/to/DewBetter/backend/.venv/bin/p
 ## Security
 
 What's protected, how, and what isn't done yet is in `docs/security.md`. In short:
-- **Hashed or encrypted at rest.** Passwords are hashed with argon2id and DewBetter's refresh tokens with SHA-256. Google's tokens and the notes people write about themselves are encrypted with keys kept outside the database, and the database refuses unencrypted values in those columns.
+- **Hashed or encrypted at rest.** Passwords are hashed with argon2id and DewBetter's refresh tokens with SHA-256. Google's tokens, the notes people write about themselves, and their wishes for the planner, with the trace that quotes them, are encrypted with keys kept outside the database, and the database refuses unencrypted values in those columns.
 - **Rate-limited and size-capped.** Requests are rate-limited, per account for signing in, and request bodies have a maximum size.
 - **Bounded input.** A test checks that every field a request can send has a maximum size.
 - **Your data.** You can download it all, or delete the account (the password is asked again).
