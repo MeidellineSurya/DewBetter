@@ -175,23 +175,27 @@ def main(argv: list[str] | None = None) -> int:
     if args.write_baseline:
         write_baseline(args.baseline, args.suite, args.model, ollama, metrics)
         print(f"Recorded the {args.suite} baseline in {args.baseline}: {metrics}")
-        return 0
+        passed, broken = None, []  # nothing to compare with: this run is the baseline
+    else:
+        broken = broken_rules(args.suite, metrics, recorded)
+        passed = not broken
+        summary = table(args.suite, metrics, recorded, broken)
+        if mutant is not None:
+            summary = f"Mutant `{mutant.name}`: {mutant.what}\n\n{summary}"
+        print("\n" + summary)
+        if os.environ.get("GITHUB_STEP_SUMMARY"):
+            with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
+                out.write(summary + "\n")
 
-    broken = broken_rules(args.suite, metrics, recorded)
-    summary = table(args.suite, metrics, recorded, broken)
-    if mutant is not None:
-        summary = f"Mutant `{mutant.name}`: {mutant.what}\n\n{summary}"
-    print("\n" + summary)
-    if os.environ.get("GITHUB_STEP_SUMMARY"):
-        with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
-            out.write(summary + "\n")
+    # Written for a recorded baseline too, so its sentence-by-sentence outcome can be checked.
     if args.report:
         report = {
             "suite": args.suite,
             "model": args.model,
             "ollama": ollama,
             "mutant": args.mutant,
-            "passed": not broken,
+            "wrote_baseline": args.write_baseline,
+            "passed": passed,
             "broken": broken,
             **result,
         }

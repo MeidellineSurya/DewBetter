@@ -118,8 +118,13 @@ def test_record_a_baseline_then_pass_against_it(
     baseline = tmp_path / "baseline.json"
     baseline.write_text(json.dumps({"wishes": {"tolerance": {"exact": 1}}}))  # set by hand earlier
 
+    report = tmp_path / "report.json"
+
     args = ["--suite", "wishes", "--model", MODEL, "--baseline", str(baseline)]
-    assert gate.main([*args, "--write-baseline"]) == 0
+    assert gate.main([*args, "--write-baseline", "--report", str(report)]) == 0
+    written = json.loads(report.read_text())
+    assert written["wrote_baseline"] and written["passed"] is None
+    assert len(written["runs"]) == 18  # each sentence's outcome, to check the baseline by
     recorded = json.loads(baseline.read_text())["wishes"]
     nothing_to_read = sum(1 for _, wanted in CASES if not wanted["items"])
     assert recorded["metrics"] == {
