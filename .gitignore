@@ -42,3 +42,6 @@ htmlcov/
 
 # Interrupted CosIng download, resumed by backend/scripts/fetch_cosing.py
 *.partial.jsonl
+
+# Local AI quality gate and mutant reports (backend/evals/, D-066)
+backend/evals/out/

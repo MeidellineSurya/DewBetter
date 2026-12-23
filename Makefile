@@ -1,6 +1,6 @@
 # Common commands. Each target is a plain shell line or two, so you can also run them by hand.
 
-.PHONY: db-setup backend-install backend-dev backend-test backend-coverage backend-lint migrate load-ingredients evaluate-matching ml-install ml-test ml-data ml-bundle ml-label ml-export benchmark encryption-key rotate-keys audit fake-google backend-fake-google evaluate-planner evaluate-wishes plan-trace mcp-server mcp-inspect mobile-start mobile-ios mobile-check e2e e2e-offline e2e-calendar e2e-plan e2e-data
+.PHONY: db-setup backend-install backend-dev backend-test backend-coverage backend-lint migrate load-ingredients evaluate-matching ml-install ml-test ml-data ml-bundle ml-label ml-export benchmark encryption-key rotate-keys audit fake-google backend-fake-google evaluate-planner evaluate-wishes ai-gate ai-mutants plan-trace mcp-server mcp-inspect mobile-start mobile-ios mobile-check e2e e2e-offline e2e-calendar e2e-plan e2e-data
 
 # Create the dewbetter role and databases in local Postgres 17.
 db-setup:
@@ -98,6 +98,16 @@ evaluate-planner:
 # How well each model reads wishes in people's own words (D-062). About 3 minutes of GPU.
 evaluate-wishes:
 	cd backend && .venv/bin/python scripts/evaluate_wishes.py
+
+# The AI quality gate (D-066): the shipped model on both test sets, against evals/baseline.json,
+# as the AI quality workflow runs it. Needs Ollama with the planning model; about 5 minutes here.
+ai-gate:
+	cd backend && .venv/bin/python -m evals.gate --suite wishes && .venv/bin/python -m evals.gate --suite planner
+
+# Break the prompts on purpose and count how many breaks the gate catches (evals/mutants.py).
+# About 30 minutes here; reports go to backend/evals/out/.
+ai-mutants:
+	cd backend && .venv/bin/python -m evals.mutants --suite wishes && .venv/bin/python -m evals.mutants --suite planner
 
 # How the newest plan was made, step by step. PLAN=<id> for another one.
 plan-trace:
