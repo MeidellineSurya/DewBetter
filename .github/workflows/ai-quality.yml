@@ -1,0 +1,197 @@
+# The AI quality gate (DECISION_LOG.md D-066): the model the app ships, on the AI's test sets,
+# compared with the baseline in backend/evals/baseline.json. It fails if the AI got worse: a wish
+# invented, fewer sentences read exactly, more readings stopped by the app's checks, fewer weeks
+# finished, more questions or turns left out.
+#
+# It runs when the AI's code changes, not on every push, because the model runs on GitHub's CPU
+# runners and takes far longer there than on a Mac. Run it by hand from the Actions tab to:
+#   - record a new baseline (write_baseline), uploaded as an artifact to commit
+#   - run every broken-prompt mutant and count how many the gate catches (mutants)
+name: AI quality
+
+on:
+  pull_request:
+    paths:
+      - backend/app/agent/**
+      - backend/evals/**
+      - backend/app/config.py
+      - backend/requirements.txt
+      - .github/workflows/ai-quality.yml
+  push:
+    branches: [main]
+    paths:
+      - backend/app/agent/**
+      - backend/evals/**
+      - backend/app/config.py
+      - backend/requirements.txt
+      - .github/workflows/ai-quality.yml
+  workflow_dispatch:
+    inputs:
+      write_baseline:
+        description: Record this run as the baseline (an artifact to commit), instead of comparing
+        type: boolean
+        default: false
+      mutants:
+        description: Also run every broken-prompt mutant and count what the gate catches
+        type: boolean
+        default: false
+      noise:
+        description: Run each suite 3 times, to see how much identical runs differ
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ai-quality-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+
+env:
+  # CPU replies are slow; a timeout isn't what the gate tests, so it mustn't fail a week.
+  PLANNER_TIMEOUT_SECONDS: "900"
+
+jobs:
+  gate:
+    name: Gate (${{ matrix.suite }}, run ${{ matrix.run }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [wishes, planner]
+        run: ${{ fromJSON(inputs.noise && '[1, 2, 3]' || '[1]') }}
+    services:
+      ollama:
+        image: ollama/ollama:0.40.18 # the version the benchmarks were measured on
+        ports:
+          - 11434:11434
+        options: >-
+          --health-cmd "ollama list"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Install the pinned packages
+        run: pip install -r requirements.txt
+      - name: Pull the model the app ships
+        run: |
+          model=$(python -c "from app.config import get_settings; print(get_settings().planner_model)")
+          curl --fail --silent --show-error http://localhost:11434/api/pull \
+            -d "{\"model\": \"$model\", \"stream\": false}"
+      - name: Run the gate
+        run: >-
+          python -m evals.gate --suite ${{ matrix.suite }}
+          --report gate-${{ matrix.suite }}-${{ matrix.run }}.json
+          ${{ inputs.write_baseline && '--write-baseline' || '' }}
+      - name: Keep the report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gate-${{ matrix.suite }}-${{ matrix.run }}
+          path: |
+            backend/gate-${{ matrix.suite }}-${{ matrix.run }}.json
+            backend/evals/baseline.json
+          if-no-files-found: ignore
+
+  list-mutants:
+    if: inputs.mutants
+    runs-on: ubuntu-24.04
+    outputs:
+      names: ${{ steps.list.outputs.names }}
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - run: pip install -r requirements.txt
+      - id: list
+        run: |
+          names=$(python -c "import json; from evals.mutants import MUTANTS; \
+          print(json.dumps([{'name': m.name, 'suite': m.suite} for m in MUTANTS.values()]))")
+          echo "names=$names" >> "$GITHUB_OUTPUT"
+
+  mutant:
+    name: Mutant (${{ matrix.mutant.name }})
+    needs: list-mutants
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        mutant: ${{ fromJSON(needs.list-mutants.outputs.names) }}
+    services:
+      ollama:
+        image: ollama/ollama:0.40.18
+        ports:
+          - 11434:11434
+        options: >-
+          --health-cmd "ollama list"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - run: pip install -r requirements.txt
+      - name: Pull the model the app ships
+        run: |
+          model=$(python -c "from app.config import get_settings; print(get_settings().planner_model)")
+          curl --fail --silent --show-error http://localhost:11434/api/pull \
+            -d "{\"model\": \"$model\", \"stream\": false}"
+      # Exit 1 means the gate caught the mutant, which is the point; only 2 (couldn't run) fails.
+      - name: Run the gate on the broken prompt
+        run: |
+          status=0
+          python -m evals.gate --suite ${{ matrix.mutant.suite }} \
+            --mutant ${{ matrix.mutant.name }} --report mutant-${{ matrix.mutant.name }}.json \
+            || status=$?
+          test "$status" -le 1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mutant-${{ matrix.mutant.name }}
+          path: backend/mutant-${{ matrix.mutant.name }}.json
+
+  tally:
+    needs: mutant
+    if: always() && inputs.mutants
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: mutant-*
+          path: backend/reports
+          merge-multiple: true
+      - name: Count what the gate caught
+        run: python -m evals.mutants --tally reports | tee -a "$GITHUB_STEP_SUMMARY"
