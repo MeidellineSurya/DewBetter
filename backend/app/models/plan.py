@@ -188,6 +188,7 @@ class PlanStep(Base):
     __table_args__ = (
         UniqueConstraint("plan_id", "position"),
         CheckConstraint(one_of("kind", PlanStepKind), name="kind_valid"),
+        CheckConstraint(encrypted_check("text"), name="text_encrypted"),
     )
 
     id: Mapped[uuid.UUID] = uuid_primary_key()
@@ -196,7 +197,9 @@ class PlanStep(Base):
     )
     position: Mapped[int]  # 1 for the first step
     kind: Mapped[str] = mapped_column(String(10))
-    text: Mapped[str | None] = mapped_column(Text)  # the model's words, or a note
+    # The model's words, or a note. Encrypted at rest: the wishes step quotes what the person
+    # wrote, and a note can repeat words the model couldn't use (D-065).
+    text: Mapped[str | None] = mapped_column(EncryptedText)
     tool: Mapped[str | None] = mapped_column(String(50))
     arguments: Mapped[dict | None] = mapped_column(JSONB)
     result: Mapped[dict | None] = mapped_column(JSONB)

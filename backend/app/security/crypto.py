@@ -5,8 +5,9 @@ package. The keys live in the environment, so a copy of the database alone is us
 
 What is encrypted: Google tokens and the PKCE verifier (D-051), and the free text people write
 about themselves: why they avoid an ingredient, their notes on a product, and their own
-never-together notes (D-057). Passwords and DewBetter's refresh tokens are hashed instead,
-because they never need to be read back.
+never-together notes (D-057), the wishes they give the planner and what was read from them
+(D-062), and the planner's trace text, which can quote those wishes (D-065). Passwords and
+DewBetter's refresh tokens are hashed instead, because they never need to be read back.
 
 Every encrypted value starts "gAAAAA" (Fernet's version byte and a timestamp), and the database
 refuses anything else in these columns, so a code path that forgot to encrypt fails loudly.
@@ -35,6 +36,7 @@ ENCRYPTED_COLUMNS = (
     ("google_connect_attempts", "id", "code_verifier"),
     ("plans", "id", "wishes"),
     ("plans", "id", "wishes_read"),
+    ("plan_steps", "id", "text"),
 )
 UNREADABLE = "(This can’t be read: it was saved with an encryption key this server no longer has.)"
 

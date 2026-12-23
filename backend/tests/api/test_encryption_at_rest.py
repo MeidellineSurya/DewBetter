@@ -1,6 +1,8 @@
-"""People's notes and Google's tokens are stored encrypted, and nothing else gets in (D-057)."""
+"""People's notes, wishes and Google's tokens are stored encrypted, and nothing else gets in
+(D-057, D-065)."""
 
 import sys
+from datetime import date, time
 from pathlib import Path
 
 import pytest
@@ -12,7 +14,8 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
-from app.models import AvoidedIngredient, GoogleConnection, Product, SkinProfile
+from app.models import AvoidedIngredient, GoogleConnection, Plan, Product, SkinProfile
+from app.models.choices import PlanStatus
 from app.security.crypto import UNREADABLE
 from tests.schema.helpers import make_product, make_user
 
@@ -71,6 +74,28 @@ def test_the_database_refuses_plain_text_in_encrypted_columns(db: Session) -> No
         )
     savepoint.rollback()
     assert info.value.orig.diag.constraint_name == "ck_google_connections_refresh_token_encrypted"
+
+    plan = Plan(
+        user_id=user.id,
+        first_day=date(2026, 12, 28),
+        status=PlanStatus.DRAFTING,
+        time_zone="Europe/Paris",
+        morning_time=time(7),
+        evening_time=time(21),
+    )
+    db.add(plan)
+    db.flush()
+    savepoint = db.begin_nested()
+    with pytest.raises(IntegrityError) as info:
+        db.execute(
+            text(
+                "INSERT INTO plan_steps (plan_id, position, kind, text) "
+                "VALUES (:plan, 1, 'note', 'Read the wishes: away on Tuesday')"
+            ),
+            {"plan": plan.id},
+        )
+    savepoint.rollback()
+    assert info.value.orig.diag.constraint_name == "ck_plan_steps_text_encrypted"
 
 
 def test_a_note_saved_with_a_retired_key_reads_as_unreadable(

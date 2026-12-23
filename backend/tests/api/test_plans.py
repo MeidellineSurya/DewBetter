@@ -356,6 +356,15 @@ def test_wishes_are_read_applied_and_shown(
     stored = db.execute(text_sql("SELECT wishes, wishes_read FROM plans")).one()
     assert all(value.startswith("gAAAAA") for value in stored)  # encrypted (D-057)
 
+    # The trace quotes the wishes too, so its text is encrypted as well (D-065), and the app
+    # still shows it as written.
+    trace = api.get(f"/plans/{plan_id}/trace", headers=alice).json()
+    shown = " ".join(step["text"] or "" for step in trace)
+    assert f"I'm away on {weekday(away)}" in shown and "no fragrance please" in shown
+    steps = db.scalars(text_sql("SELECT text FROM plan_steps WHERE text IS NOT NULL")).all()
+    assert steps and all(value.startswith("gAAAAA") for value in steps)
+    assert not any("fragrance" in value or weekday(away) in value for value in steps)
+
 
 def test_without_the_model_wishes_are_shown_as_not_used(
     api: TestClient, alice: dict, week: dict
