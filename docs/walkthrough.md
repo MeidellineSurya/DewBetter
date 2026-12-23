@@ -23,8 +23,9 @@ flowchart LR
 
 - **Everything runs free and locally.** Both models run in Ollama on the same Mac as the API; no paid API is called.
 - **The app keeps a read-only copy for offline use** (D-041).
+- **Other agents can use the ingredient checks** through a local MCP server (`backend/app/mcp_server/`, D-064). Claude Code or Claude Desktop can check a label or a pair of products, with the same flags and sources as the app. The server can't change anything: Postgres refuses writes from its connection, and no tool reads people's data.
 - **Code layout:**
-  - The backend is `backend/app/`: `api/` routes, `ingredients/` matching and flags, `ocr/`, `agent/` the planner, `calendar/` Google, `security/`.
+  - The backend is `backend/app/`: `api/` routes, `ingredients/` matching and flags, `ocr/`, `agent/` the planner, `calendar/` Google, `security/`, `mcp_server/` the MCP server.
   - The fine-tuning is in `ml/`.
 
 ## Following a photo scan
@@ -169,7 +170,7 @@ A one-minute recording of steps 2, 4 and 5 is in `docs/media/demo.mp4`.
 - **`docs/security.md`:** what's protected and how, the limits, and the audit.
 - **`docs/benchmarks/`:** scan latency on the M5, the planner evaluation with full traces (once, and sampled over five seeds), and how each model reads wishes.
 - **Tests:**
-  - backend: 618 tests, 2 of which need the cleanup model
+  - backend: 666 tests, 2 of which need the cleanup model
   - app: 46 tests
   - `ml/`: 28 tests
   - 7 end-to-end flows in `mobile/e2e/`

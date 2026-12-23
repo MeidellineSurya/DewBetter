@@ -1,6 +1,6 @@
 # Security
 
-What DewBetter protects, how, and what it doesn't do yet. Phase 11 ("security pass") checked every item here; the decisions behind them are DECISION_LOG.md D-057 to D-060. Each claim below has a test, named in brackets.
+What DewBetter protects, how, and what it doesn't do yet. Phase 11 ("security pass") checked every item here; the decisions behind them are DECISION_LOG.md D-057 to D-060, and D-064 for the MCP server. Each claim below has a test, named in brackets.
 
 ## What's stored, and how it's protected
 
@@ -82,6 +82,18 @@ Both are under You → Your data in the app (D-060):
   It never includes a password hash, a token, or other people's data (`test_account.py`).
 - **`DELETE /account`:** asks for the password again. Google comes first: the DewBetter calendar is removed if you choose, and Google's access is ended. Then every row you own is deleted. If Google can't remove the calendar, nothing is deleted, so you can try again.
 
+## The MCP server
+
+Other agents, such as Claude Code or Claude Desktop, can call DewBetter's ingredient checks through a local MCP server (`backend/app/mcp_server/`, D-064). The risk is the agent itself: a model that may be wrong, or misled by text it read somewhere else. So the server is built to be safe whatever the agent asks.
+
+- **What it can reach:** the ingredient tables and the cited rules, nothing else. No tool takes an account, an email or an ID, so it never queries people's profiles, products, scans, plans or tokens. It doesn't call Ollama or Google.
+- **Read-only, enforced by Postgres:** the tools are annotated read-only, but annotations are hints a client may ignore. The server's connection sets `default_transaction_read_only=on`, so Postgres refuses any write from it (a test in `backend/tests/mcp_server/` tries an insert).
+- **How it's reached:** over stdio, as a child process of the client on the same machine. It opens no network port, so nothing else can connect to it.
+- **Bounded input:** the API's limits apply. A list is at most 10,000 characters, with at most 20 concerns and 100 names to avoid; an ingredient name is at most 200 characters. The SDK refuses anything larger before the tool runs. A test checks that every argument has a description and a limit.
+- **Errors:** written by DewBetter, saying what to do next. They never repeat what the caller sent or an exception's text. An unexpected failure reaches the client only as "Error executing tool" and the tool's name; the traceback stays on the server's stderr.
+- **Logs:** stderr only, one line per call: the tool, the outcome, the time and counts. Never the ingredient text, names or the profile that was passed in.
+- **No secrets in `.mcp.json`:** it's committed. The server reads `DATABASE_URL` from `backend/.env`, like the API. Claude Code asks before starting a project's server for the first time.
+
 ## Scanners
 
 Run with `make audit`. Results on 2026-12-06:
@@ -100,3 +112,5 @@ Run with `make audit`. Results on 2026-12-06:
 - **`/metrics` is open.** In a deployment, keep it on a private network or behind the proxy.
 - **The development setup has no HTTPS.** It runs on this Mac only (`localhost`). A deployment needs HTTPS in front, and Google requires it for connecting on a real phone.
 - **No security event log**, such as failed sign-ins over time, beyond the access log.
+- **The MCP server's read-only setting is on its connection, not a separate database role.** Code in the server could turn it off; a caller can't, because no tool runs SQL it's sent. A role with only `SELECT` on the ingredient tables would be stronger, and is the next step if the server is ever run for other people.
+- **The MCP server has no sign-in.** It holds no one's data and runs only as a local child process of its client. Serving it over HTTP would need OAuth first.

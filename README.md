@@ -65,7 +65,8 @@ The cleanup model is the bottleneck. Its slowest scans are repetition loops that
 
 ```
 backend/   FastAPI API, SQLAlchemy + Alembic, latency metrics. app/ingredients/ is the matching engine;
-           data/cosing/ holds the ingredient data snapshot; app/agent/ is the routine planner.
+           data/cosing/ holds the ingredient data snapshot; app/agent/ is the routine planner;
+           app/mcp_server/ is the read-only MCP server.
 mobile/    Expo (React Native, TypeScript) app
 ml/        OCR-cleanup model: training data, QLoRA script, Colab notebook, evaluation. Own environment.
 infra/     Local setup scripts
@@ -238,6 +239,53 @@ Measured on 18 sentences holding 27 wishes (`make evaluate-wishes`):
 
 "Invented 0" holds because of the checks. The first version, without them, had the 7B model inventing 62 wishes, for example away days for "no fragrance please". The sentences were written by the developer, not by users, so this is a small test, not proof. The next test uses sentences other people write, run once on frozen code and published as it comes (`--cases`, D-063).
 
+## MCP server
+
+Other agents can use DewBetter's ingredient checks through a small [MCP](https://modelcontextprotocol.io) server (`backend/app/mcp_server/`, DECISION_LOG.md D-064). Claude Code or Claude Desktop can then check a label in a conversation, with the same matching, flags and sources as the app. It needs no account: the skin profile is passed in each call, not read from anyone's data.
+
+| | Name | What it answers |
+|---|---|---|
+| Tool | `check_ingredients` | Which entries in a list are recognised, the flags for a skin profile (sensitive, skin type, concerns, ingredients to avoid), and never-together pairs inside the list |
+| Tool | `check_pair` | Never-together pairs between two products' lists |
+| Tool | `lookup_ingredient` | One ingredient: other names, CosIng functions, DewBetter groups, flags for the profile given, and never-together rules |
+| Resource | `dewbetter://rules` | Every group, flag and never-together rule, with its sources, as JSON |
+| Prompt | `review_label` | Asks Claude to check the list you paste next and explain each finding with its source |
+
+Every finding comes with its sources. As in the app, it's information, not medical advice.
+
+**Why it can't change anything:**
+- The tools only read the ingredient data and rules. There's no tool for accounts, saved products, plans or the calendar, and none calls a model.
+- Each tool is annotated read-only, but annotations are only hints to the client. So the server's own database connection is opened read-only (`default_transaction_read_only=on`), and Postgres refuses any write from it. A test checks that an insert is refused.
+- Inputs have the API's limits, and errors never pass on an exception's text. More in `docs/security.md`.
+
+**Running it.** It needs Postgres, migrated, with `make load-ingredients` done. It doesn't need Ollama. A client starts it over stdio. `make mcp-server` starts it by hand; it then waits for a client on stdin and logs to stderr.
+
+**Claude Code.** `.mcp.json` in the repo root registers it, with paths relative to the repo. It holds no secrets: the server reads `DATABASE_URL` from `backend/.env`, like the API.
+1. Start Claude Code in the repo root. The first time, it asks whether to use the project's `dewbetter` server. Approve it.
+2. `/mcp` shows whether it's connected, with its tools. `claude mcp get dewbetter` shows the configuration.
+3. If you declined, `claude mcp reset-project-choices` makes it ask again.
+
+If it can't start the server, add it with absolute paths instead:
+
+```bash
+claude mcp add --scope local dewbetter -- /path/to/DewBetter/backend/.venv/bin/python /path/to/DewBetter/backend/scripts/mcp_server.py
+```
+
+**Claude Desktop.** Add this to `~/Library/Application Support/Claude/claude_desktop_config.json`, with your own path to the repo, then restart Claude Desktop:
+
+```json
+{
+  "mcpServers": {
+    "dewbetter": {
+      "command": "/path/to/DewBetter/backend/.venv/bin/python",
+      "args": ["/path/to/DewBetter/backend/scripts/mcp_server.py"]
+    }
+  }
+}
+```
+
+**MCP Inspector.** `make mcp-inspect` opens the server in the Inspector, the MCP project's web page for calling a server's tools by hand. It needs Node, and `npx` downloads the Inspector the first time. It isn't part of the tests or CI: `backend/tests/mcp_server/` talks to the server through the SDK's own in-process client.
+
 ## Security
 
 What's protected, how, and what isn't done yet is in `docs/security.md`. In short:
@@ -245,6 +293,7 @@ What's protected, how, and what isn't done yet is in `docs/security.md`. In shor
 - **Rate-limited and size-capped.** Requests are rate-limited, per account for signing in, and request bodies have a maximum size.
 - **Bounded input.** A test checks that every field a request can send has a maximum size.
 - **Your data.** You can download it all, or delete the account (the password is asked again).
+- **Read-only to other agents.** The MCP server's database connection refuses writes, and its tools never read people's data (D-064).
 - **Audited.** `make audit` checks the packages for known vulnerabilities and the git history for secrets.
 
 ## CI

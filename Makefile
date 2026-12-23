@@ -1,6 +1,6 @@
 # Common commands. Each target is a plain shell line or two, so you can also run them by hand.
 
-.PHONY: db-setup backend-install backend-dev backend-test backend-coverage backend-lint migrate load-ingredients evaluate-matching ml-install ml-test ml-data ml-bundle ml-label ml-export benchmark encryption-key rotate-keys audit fake-google backend-fake-google evaluate-planner evaluate-wishes plan-trace mobile-start mobile-ios mobile-check e2e e2e-offline e2e-calendar e2e-plan e2e-data
+.PHONY: db-setup backend-install backend-dev backend-test backend-coverage backend-lint migrate load-ingredients evaluate-matching ml-install ml-test ml-data ml-bundle ml-label ml-export benchmark encryption-key rotate-keys audit fake-google backend-fake-google evaluate-planner evaluate-wishes plan-trace mcp-server mcp-inspect mobile-start mobile-ios mobile-check e2e e2e-offline e2e-calendar e2e-plan e2e-data
 
 # Create the dewbetter role and databases in local Postgres 17.
 db-setup:
@@ -101,6 +101,17 @@ evaluate-wishes:
 # How the newest plan was made, step by step. PLAN=<id> for another one.
 plan-trace:
 	cd backend && .venv/bin/python scripts/show_plan_trace.py $(PLAN)
+
+# The read-only MCP server over stdio (README "MCP server", D-064), started exactly as .mcp.json
+# starts it. A client such as Claude Code normally starts it; run by hand, it waits on stdin.
+# Needs Postgres with make load-ingredients done.
+mcp-server:
+	backend/.venv/bin/python backend/scripts/mcp_server.py
+
+# Call the MCP server's tools by hand in the MCP Inspector, a local web page. Needs Node; npx
+# downloads the Inspector the first time. Not part of the tests or CI.
+mcp-inspect:
+	npx @modelcontextprotocol/inspector backend/.venv/bin/python backend/scripts/mcp_server.py
 
 # Start the Expo dev server. Press i for the iOS simulator, or scan the QR code with Expo Go.
 mobile-start:

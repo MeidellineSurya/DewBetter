@@ -1058,3 +1058,44 @@ Every non-trivial architecture decision, the alternatives rejected, and why. Ent
   - **More planner weeks written by the developer:** they would add to the sample, but they wouldn't fix the doubt about who wrote the tests.
   - **Tuning on the outside sentences:** that would turn them into a second set the code fits, the problem this entry is about.
   - **Blog posts and publishing the models first:** worth doing only after applications go out. Posting 9 test weeks invites the small-sample criticism this entry tries to answer.
+
+## D-064 — An MCP server for the ingredient checks: read-only, local, no one's data
+
+- **Date / phase:** 2026-12-23 · after Phase 12 · **Accepted**
+- **Why:** D-055 and D-063 showed that DewBetter's value is in its deterministic, cited checks, not in the planning agent. MCP lets other agents use those checks: Claude Code or Claude Desktop can check a label in a conversation. It also gives a concrete answer to how DewBetter treats an outside agent's permissions: the agent can ask the checks anything, and can change nothing.
+- **What it exposes** (`backend/app/mcp_server/`, over stdio):
+  - three tools: `check_ingredients`, `check_pair`, `lookup_ingredient`
+  - one resource: `dewbetter://rules`
+  - one prompt: `review_label`
+- **How it's built:**
+  - `checks.py` holds plain functions, testable without MCP. They reuse the scan's code: the splitter, the matcher, `personalized_flags` and the never-together rules.
+  - Two small refactors let the API and the server share code, with the API's behaviour unchanged. An ingredient's detail moved from the `GET /ingredients/{id}` route into `app/ingredients/detail.py`. `analysis.py` gained `findings_within` (pairs inside one list) and `findings_between` (pairs across two).
+  - `server.py` wraps the functions as tools. `backend/scripts/mcp_server.py` starts it, and `.mcp.json` in the repo root registers it for Claude Code.
+  - The SDK is pinned: `mcp==2.4.1`.
+- **What the two Claude Academy courses changed:**
+  - *Introduction to Model Context Protocol:*
+    - Tools are for the model, resources for the app, and prompts for the person. So the checks are tools Claude decides to call, the rules are a resource a person or app attaches, and "review a label" is a prompt the person picks.
+    - Every argument has a description, and the prompt names the tool it expects Claude to call.
+  - *Build an MCP server:*
+    - **One tool per question a person would ask,** not one per internal function. Reading and changing data are never mixed; here nothing changes anything.
+    - **Every argument is described and bounded,** with the API's limits: a list of at most 10,000 characters, 20 concerns, 100 names to avoid, and 200 characters a name.
+    - **Only what Claude needs comes back:** small dicts, which arrive as structured content and as the same JSON in text. No internal IDs, rule codes or match scores.
+    - **Errors are in DewBetter's words, with the next step** (`ToolError`). They never repeat an exception's text. A database failure says to start Postgres and run the migrations.
+    - **Logs go to stderr only,** because on stdio, stdout carries the protocol.
+    - **Annotations are hints the client may ignore,** so the read-only promise is kept by Postgres (below), not by `read_only_hint`.
+    - **Claude Code doesn't take spaces in prompt arguments,** so `review_label` takes none. The person pastes the list after it.
+    - **No secrets in `.mcp.json`:** the server reads `DATABASE_URL` from `backend/.env`, like the API.
+- **Different from the plan:** the course runs slow synchronous work with `asyncio.to_thread` inside async tools. SDK 2.4.1 already runs a plain `def` tool in a worker thread (`mcp/server/mcpserver/utilities/func_metadata.py`), so the tools are plain functions. The matcher's first load, an index of 30,000 names, still doesn't block the server.
+- **Read-only, enforced:** the server's connection sets `default_transaction_read_only=on`, so Postgres refuses any write from it. A test tries an insert. No tool takes an account, so the server never queries people's profiles, products, scans or plans. A skin profile passed to a tool is used for that call only, and isn't stored or logged.
+- **Checked:** `backend/tests/mcp_server/` tests the checks directly, and the server through the SDK's own in-process client. That includes an audit that every tool is annotated read-only and every argument has a description and a limit. Before committing, a script with the SDK's stdio client started the server exactly as `.mcp.json` does.
+- **Limits, honestly:**
+  - It runs locally over stdio, for one person on their own machine.
+  - It has no sign-in, because it holds no one's data and runs only as a child process of its client.
+  - Results are information with cited sources, not medical advice. The server's instructions and tool descriptions say so.
+- **Rejected:**
+  - **Planner and calendar tools:** they would let an outside agent change someone's plan or write to their Google Calendar. The planner adds little over the rules (D-055), and the calendar is written only after the person approves the week (D-054).
+  - **HTTP with OAuth:** needed for a hosted server that many people reach. Nothing here is hosted, and a local stdio server started by its own user needs no sign-in.
+  - **Tools over a signed-in person's saved products, scans and plans:** they would need sign-in, per-person access and an audit trail. The checks are useful without them, with the profile passed in.
+  - **Tools that call a model,** such as OCR cleanup or reading wishes: the calling agent is already a model, and DewBetter's part is the deterministic checks. They would also need Ollama running.
+  - **SDK v1's `FastMCP`:** the introductory course uses it, but v2 is current and renamed it `MCPServer`. Starting on v1 would mean starting on an old API.
+  - **The MCP Inspector in CI:** it's a web page for calling a server by hand, and `npx` downloads it. The tests check the same things through the SDK's client. `make mcp-inspect` is there for trying it by hand.
