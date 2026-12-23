@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "dewbetter": {
+      "type": "stdio",
+      "command": "backend/.venv/bin/python",
+      "args": ["backend/scripts/mcp_server.py"]
+    }
+  }
+}
