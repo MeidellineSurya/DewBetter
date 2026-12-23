@@ -15,7 +15,8 @@ The file is a JSON list of {"sentence": ..., "expected": {...}}, where expected 
     "away": ["Thu", "Fri"], "light": ["Sun"], "parts": [["Vitamin C", "am"]],
     "not_on": [["AHA toner", ["Mon"]]]
 
-Each sentence has the reading a careful person would give it, after the code's checks
+The sentences and their readings are in evals/sentences.py. Each sentence has the reading a
+careful person would give it, after the code's checks
 (wishes.check): which days are away or light, which products go morning or evening, which
 days to keep a product off. Scored per sentence and per wish:
 
@@ -37,86 +38,17 @@ import subprocess
 import sys
 from datetime import date
 from pathlib import Path
-from time import perf_counter
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-import httpx2 as httpx  # noqa: E402
-
-from app.agent import wishes  # noqa: E402
-from tests.agent.factories import DAY, problem, rule  # noqa: E402
+from evals.sentences import CASES, load_cases  # noqa: E402
+from evals.suites import read_wishes  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 OUT = REPO / "docs" / "benchmarks"
 # The wish-reading code the outside sentences are run against (D-063).
 OUTSIDE_TAG = "wishes-reader-v1"
 READER = "backend/app/agent/wishes.py"
-
-PRODUCTS = (
-    rule("r1", "Vitamin C", when="either"),
-    rule("r2", "Night serum", kind="every_n_days", every=2),
-    rule("r3", "AHA toner", kind="weekdays", weekdays=(0, 3)),
-    rule("r4", "Barrier cream"),
-    rule("r5", "Sunscreen", when="am"),
-)
-WEEK = problem(*PRODUCTS)
-ID = {r.product: r.product_id for r in PRODUCTS}
-D = DAY  # "Mon" ... "Sun" -> the date in this week
-
-
-def expect(away=(), light=(), parts=(), not_on=()) -> dict:
-    """A reading, as comparable sets: (kind, product or "", day or part)."""
-    found = {("away", "", D[d]) for d in away} | {("light", "", D[d]) for d in light}
-    found |= {("part", product, part) for product, part in parts}
-    found |= {("not_on", product, D[d]) for product, days in not_on for d in days}
-    return {"items": found}
-
-
-CASES = [
-    ("Keep weekends light", expect(light=["Sat", "Sun"])),
-    ("I'm away Thursday to Saturday", expect(away=["Thu", "Fri", "Sat"])),
-    ("Vitamin C in the mornings please", expect(parts=[("Vitamin C", "am")])),
-    ("No AHA toner on Mondays", expect(not_on=[("AHA toner", ["Mon"])])),
-    (
-        "I'm travelling from Friday until Sunday, and I'd like vitamin c at night",
-        expect(away=["Fri", "Sat", "Sun"], parts=[("Vitamin C", "pm")]),
-    ),
-    ("Keep Wednesday easy", expect(light=["Wed"])),
-    ("I'm away on the 10th", expect(away=["Thu"])),
-    ("Don't put the serum on weekends", expect(not_on=[("Night serum", ["Sat", "Sun"])])),
-    ("No fragrance please", expect()),
-    ("Keep Monday and Tuesday light, and no retinol", expect(light=["Mon", "Tue"])),
-    ("Barrier cream in the morning", expect()),  # its routine says evenings
-    ("I'm at a wedding all weekend, keep Friday light", expect(away=["Sat", "Sun"], light=["Fri"])),
-    ("Vitamin C mornings, sunscreen evenings", expect(parts=[("Vitamin C", "am")])),
-    ("I'll be away next week", expect()),  # not this plan's week
-    ("No toner on Thursday or Friday", expect(not_on=[("AHA toner", ["Thu", "Fri"])])),
-    ("Light days: Tue, Thu", expect(light=["Tue", "Thu"])),
-    (
-        "Evenings for the vitamin C, and I'm out Saturday",
-        expect(away=["Sat"], parts=[("Vitamin C", "pm")]),
-    ),
-    ("Make it a calm week", expect()),  # too vague to act on
-]
-
-
-def load_cases(path: Path) -> list[tuple[str, dict]]:
-    """Sentences other people wrote, with the readings written down before running."""
-    cases = []
-    for case in json.loads(path.read_text()):
-        wanted = case.get("expected", {})
-        cases.append(
-            (
-                case["sentence"],
-                expect(
-                    away=wanted.get("away", ()),
-                    light=wanted.get("light", ()),
-                    parts=[tuple(p) for p in wanted.get("parts", ())],
-                    not_on=[(product, days) for product, days in wanted.get("not_on", ())],
-                ),
-            )
-        )
-    return cases
 
 
 def reader_is_frozen() -> bool:
@@ -125,52 +57,6 @@ def reader_is_frozen() -> bool:
         ["git", "diff", "--quiet", OUTSIDE_TAG, "--", READER], cwd=REPO, check=False
     )
     return changed.returncode == 0
-
-
-def as_items(read: wishes.ReadWishes) -> set:
-    names = {product_id: name for name, product_id in ID.items()}
-    w = read.wishes
-    items = {("away", "", d) for d in w.away} | {("light", "", d) for d in w.light}
-    items |= {("part", names[p], part) for p, part in w.parts}
-    items |= {("not_on", names[p], d) for p, days in w.not_on for d in days}
-    return items
-
-
-def run(model: str, cases: list[tuple[str, dict]]) -> dict:
-    runs, started = [], perf_counter()
-    for sentence, wanted in cases:
-        try:
-            reply = wishes.ask_model(sentence, WEEK, model)
-            read = wishes.check(reply, WEEK, sentence)
-            got, error = as_items(read), None
-            said_unclear = [str(u) for u in reply.get("not_understood") or []]
-            stopped = [*read.ignored, *(u for u in read.unread if u not in said_unclear)]
-        except (httpx.HTTPError, ValueError) as caught:
-            got, error, stopped = set(), str(caught) or type(caught).__name__, []
-        expected = wanted["items"]
-        runs.append(
-            {
-                "sentence": sentence,
-                "exact": got == expected,
-                "missed": len(expected - got),
-                "invented": len(got - expected),
-                "read": sorted(str(item) for item in got),
-                "stopped": stopped,
-                "error": error,
-            }
-        )
-        print(f"{model:12} {'ok ' if got == expected else 'BAD'} {sentence}", flush=True)
-    return {
-        "summary": {
-            "exact": f"{sum(r['exact'] for r in runs)}/{len(runs)}",
-            "wishes_expected": sum(len(w["items"]) for _, w in cases),
-            "missed": sum(r["missed"] for r in runs),
-            "invented": sum(r["invented"] for r in runs),
-            "stopped": sum(len(r["stopped"]) for r in runs),
-            "seconds": round(perf_counter() - started, 1),
-        },
-        "runs": runs,
-    }
 
 
 def main() -> None:
@@ -189,7 +75,7 @@ def main() -> None:
     if args.cases:
         report["reader"] = OUTSIDE_TAG
     for model in args.models:
-        report["models"][model] = run(model, cases)
+        report["models"][model] = read_wishes(model, cases)
     print()
     print("| model | sentences read exactly | missed | invented | stopped by checks | seconds |")
     print("|---|---|---|---|---|---|")
