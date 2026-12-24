@@ -1,6 +1,6 @@
 # Benchmarks
 
-Scan latency, the planner evaluation and the wishes evaluation, each with its raw JSON.
+Scan latency, the planner evaluation, the wishes evaluation and the AI quality gate's runs in CI, each with its raw JSON.
 
 # Scan latency
 
@@ -114,3 +114,16 @@ Measured with `backend/scripts/evaluate_wishes.py` (`make evaluate-wishes`). Eac
 
 - With the checks, no model invented a wish. "Stopped by the checks" was 4, 9 and 26 readings, then 4, 9 and 27.
 - **Sentences from other people** run with `--cases FILE`, once, and only if `backend/app/agent/wishes.py` matches the tag `wishes-reader-v1`. They're saved as `wishes-outside-<date>.json`.
+
+# AI quality gate in CI
+
+The 18 wish sentences and the 9 test weeks, run by `.github/workflows/ai-quality.yml` on GitHub's CPU runners, plus the broken prompts and the controls from `backend/evals/mutants.py`. All runs used qwen2.5:7b with Ollama 0.40.18 at temperature 0. Each report is judged against `backend/evals/baseline.json`. Decisions: DECISION_LOG.md D-066.
+
+| File | llama.cpp's CPU code | Unchanged code | Broken prompts caught | Controls passed |
+|---|---|---|---|---|
+| `ai-gate-2026-12-23.json` | mostly AVX-512, as each runner chose | 3 runs of each test set: all the same | 6 of 10 | 1 of 2 |
+| `ai-gate-2026-12-24.json` | AVX2 on every job | 5 runs of each test set, on 4 processor models in all: all the same, week by week | 6 of 10 | 7 of 7 |
+
+- **The two files differ on unchanged code.** The planner left out 14 turns on the AVX-512 code and 13 on the AVX2 code. That difference is why every job now runs the AVX2 code.
+- **The 2026-12-23 reports are judged with that day's rules:** totals, no tolerance. Those of 2026-12-24 count questions and turns only on the weeks finished in both runs. They allow the planner 1 more turn left out, the most any control moved it.
+- **Each 2026-12-24 entry** records the processor, the planner's outcome for each week, the rules it broke at the final tolerance (`broken`) and at none (`broken_at_tolerance_0`), and the gate's full report.

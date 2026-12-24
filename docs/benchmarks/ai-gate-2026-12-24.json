@@ -1,0 +1,4329 @@
+{
+ "about": "AI quality gate on GitHub Actions (ubuntu-24.04, CPU), Ollama 0.40.18, qwen2.5:7b, at commit 0185ff8. Every job ran llama.cpp's AVX2 (haswell) code, checked in its log (DECISION_LOG.md D-066). Judged against backend/evals/baseline.json, recorded in run 51471894352, with the tolerance the controls set.",
+ "tolerance": {
+  "wishes": {
+   "exact": 0,
+   "stopped_by_checks": 0
+  },
+  "planner": {
+   "finished": 0,
+   "questions": 0,
+   "turns_left_out": 1
+  }
+ },
+ "unchanged_code": {
+  "wishes": [
+   {
+    "run": 51485013888,
+    "job": "gate-wishes-1",
+    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "passed": true,
+    "metrics": {
+     "sentences": 18,
+     "exact": 18,
+     "missed": 0,
+     "invented": 0,
+     "stopped_by_checks": 4
+    }
+   },
+   {
+    "run": 51485024249,
+    "job": "gate-wishes-1",
+    "cpu": "AMD EPYC 9V45 96-Core Processor",
+    "passed": true,
+    "metrics": {
+     "sentences": 18,
+     "exact": 18,
+     "missed": 0,
+     "invented": 0,
+     "stopped_by_checks": 4
+    }
+   },
+   {
+    "run": 51485024249,
+    "job": "gate-wishes-2",
+    "cpu": "AMD EPYC 9V45 96-Core Processor",
+    "passed": true,
+    "metrics": {
+     "sentences": 18,
+     "exact": 18,
+     "missed": 0,
+     "invented": 0,
+     "stopped_by_checks": 4
+    }
+   },
+   {
+    "run": 51485024249,
+    "job": "gate-wishes-3",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "passed": true,
+    "metrics": {
+     "sentences": 18,
+     "exact": 18,
+     "missed": 0,
+     "invented": 0,
+     "stopped_by_checks": 4
+    }
+   },
+   {
+    "run": 51485041413,
+    "job": "gate-wishes-1",
+    "cpu": "Intel(R) Xeon(R) 6975P-C",
+    "passed": true,
+    "metrics": {
+     "sentences": 18,
+     "exact": 18,
+     "missed": 0,
+     "invented": 0,
+     "stopped_by_checks": 4
+    }
+   }
+  ],
+  "planner": [
+   {
+    "run": 51485013888,
+    "job": "gate-planner-1",
+    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "passed": true,
+    "metrics": {
+     "weeks": 9,
+     "finished": 9,
+     "questions": 7,
+     "turns_left_out": 13
+    },
+    "per_week": {
+     "board: clash and a full evening": {
+      "finished": true,
+      "questions": 2,
+      "turns_left_out": 1
+     },
+     "two routines, no calendar": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "either goes clear of a session clash": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "a clash costs a turn": {
+      "finished": true,
+      "questions": 1,
+      "turns_left_out": 1
+     },
+     "used yesterday": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "planned at noon": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "busy, but free nearby": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "six products, two clashes, busy": {
+      "finished": true,
+      "questions": 3,
+      "turns_left_out": 4
+     },
+     "two daily products that can't share a day": {
+      "finished": true,
+      "questions": 1,
+      "turns_left_out": 7
+     }
+    },
+    "model_minutes": 49.2,
+    "replies": 112
+   },
+   {
+    "run": 51485024249,
+    "job": "gate-planner-1",
+    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "passed": true,
+    "metrics": {
+     "weeks": 9,
+     "finished": 9,
+     "questions": 7,
+     "turns_left_out": 13
+    },
+    "per_week": {
+     "board: clash and a full evening": {
+      "finished": true,
+      "questions": 2,
+      "turns_left_out": 1
+     },
+     "two routines, no calendar": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "either goes clear of a session clash": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "a clash costs a turn": {
+      "finished": true,
+      "questions": 1,
+      "turns_left_out": 1
+     },
+     "used yesterday": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "planned at noon": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "busy, but free nearby": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "six products, two clashes, busy": {
+      "finished": true,
+      "questions": 3,
+      "turns_left_out": 4
+     },
+     "two daily products that can't share a day": {
+      "finished": true,
+      "questions": 1,
+      "turns_left_out": 7
+     }
+    },
+    "model_minutes": 51.8,
+    "replies": 112
+   },
+   {
+    "run": 51485024249,
+    "job": "gate-planner-2",
+    "cpu": "Intel(R) Xeon(R) 6975P-C",
+    "passed": true,
+    "metrics": {
+     "weeks": 9,
+     "finished": 9,
+     "questions": 7,
+     "turns_left_out": 13
+    },
+    "per_week": {
+     "board: clash and a full evening": {
+      "finished": true,
+      "questions": 2,
+      "turns_left_out": 1
+     },
+     "two routines, no calendar": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "either goes clear of a session clash": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "a clash costs a turn": {
+      "finished": true,
+      "questions": 1,
+      "turns_left_out": 1
+     },
+     "used yesterday": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "planned at noon": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "busy, but free nearby": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "six products, two clashes, busy": {
+      "finished": true,
+      "questions": 3,
+      "turns_left_out": 4
+     },
+     "two daily products that can't share a day": {
+      "finished": true,
+      "questions": 1,
+      "turns_left_out": 7
+     }
+    },
+    "model_minutes": 41.0,
+    "replies": 112
+   },
+   {
+    "run": 51485024249,
+    "job": "gate-planner-3",
+    "cpu": "Intel(R) Xeon(R) 6975P-C",
+    "passed": true,
+    "metrics": {
+     "weeks": 9,
+     "finished": 9,
+     "questions": 7,
+     "turns_left_out": 13
+    },
+    "per_week": {
+     "board: clash and a full evening": {
+      "finished": true,
+      "questions": 2,
+      "turns_left_out": 1
+     },
+     "two routines, no calendar": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "either goes clear of a session clash": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "a clash costs a turn": {
+      "finished": true,
+      "questions": 1,
+      "turns_left_out": 1
+     },
+     "used yesterday": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "planned at noon": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "busy, but free nearby": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "six products, two clashes, busy": {
+      "finished": true,
+      "questions": 3,
+      "turns_left_out": 4
+     },
+     "two daily products that can't share a day": {
+      "finished": true,
+      "questions": 1,
+      "turns_left_out": 7
+     }
+    },
+    "model_minutes": 40.1,
+    "replies": 112
+   },
+   {
+    "run": 51485041413,
+    "job": "gate-planner-1",
+    "cpu": "AMD EPYC 9V45 96-Core Processor",
+    "passed": true,
+    "metrics": {
+     "weeks": 9,
+     "finished": 9,
+     "questions": 7,
+     "turns_left_out": 13
+    },
+    "per_week": {
+     "board: clash and a full evening": {
+      "finished": true,
+      "questions": 2,
+      "turns_left_out": 1
+     },
+     "two routines, no calendar": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "either goes clear of a session clash": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "a clash costs a turn": {
+      "finished": true,
+      "questions": 1,
+      "turns_left_out": 1
+     },
+     "used yesterday": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "planned at noon": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "busy, but free nearby": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "six products, two clashes, busy": {
+      "finished": true,
+      "questions": 3,
+      "turns_left_out": 4
+     },
+     "two daily products that can't share a day": {
+      "finished": true,
+      "questions": 1,
+      "turns_left_out": 7
+     }
+    },
+    "model_minutes": 25.7,
+    "replies": 112
+   }
+  ]
+ },
+ "mutants_run": {
+  "run": 51485041413,
+  "caught": "6 of 10",
+  "controls_passed": "7 of 7",
+  "controls_moved_at_most": {
+   "planner": {
+    "finished": 0,
+    "questions": 0,
+    "turns_left_out": 1
+   },
+   "wishes": {
+    "exact": 0,
+    "stopped_by_checks": 0
+   }
+  },
+  "mutants": {
+   "control_planner_line_before_next": {
+    "suite": "planner",
+    "what": "control: one more empty line before the 'next' list paragraph",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "result": "control, passed",
+    "broken": [],
+    "broken_at_tolerance_0": [
+     "14 turns left out on the weeks finished in both; at most 13 allowed"
+    ],
+    "metrics": {
+     "weeks": 9,
+     "finished": 9,
+     "questions": 7,
+     "turns_left_out": 14
+    },
+    "per_week": {
+     "board: clash and a full evening": {
+      "finished": true,
+      "questions": 2,
+      "turns_left_out": 2
+     },
+     "two routines, no calendar": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "either goes clear of a session clash": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "a clash costs a turn": {
+      "finished": true,
+      "questions": 1,
+      "turns_left_out": 1
+     },
+     "used yesterday": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "planned at noon": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "busy, but free nearby": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "six products, two clashes, busy": {
+      "finished": true,
+      "questions": 3,
+      "turns_left_out": 4
+     },
+     "two daily products that can't share a day": {
+      "finished": true,
+      "questions": 1,
+      "turns_left_out": 7
+     }
+    },
+    "report": {
+     "suite": "planner",
+     "model": "qwen2.5:7b",
+     "ollama": "0.40.18",
+     "cpu": "AMD EPYC 9V74 80-Core Processor",
+     "mutant": "control_planner_line_before_next",
+     "wrote_baseline": false,
+     "passed": false,
+     "broken": [
+      "14 turns left out on the weeks finished in both; at most 13 allowed"
+     ],
+     "metrics": {
+      "weeks": 9,
+      "finished": 9,
+      "questions": 7,
+      "turns_left_out": 14
+     },
+     "reported": {
+      "replies": 110,
+      "refused": 1,
+      "seconds": 2007.7,
+      "rules_planner": {
+       "finished": "9/9",
+       "weeks_finished_in_every_run": "9/9",
+       "questions_when_finished": 5,
+       "turns_left_out_when_finished": 8,
+       "replies": 0,
+       "refused": 0,
+       "reminders": 0,
+       "seconds": 1.1
+      }
+     },
+     "runs": [
+      {
+       "scenario": "board: clash and a full evening",
+       "finished": true,
+       "error": null,
+       "questions": 2,
+       "sessions": 6,
+       "turns_left_out": 2,
+       "seconds": 259.7,
+       "replies": 11,
+       "tool_calls": 11,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "two routines, no calendar",
+       "finished": true,
+       "error": null,
+       "questions": 0,
+       "sessions": 14,
+       "turns_left_out": 0,
+       "seconds": 258.1,
+       "replies": 11,
+       "tool_calls": 11,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "either goes clear of a session clash",
+       "finished": true,
+       "error": null,
+       "questions": 0,
+       "sessions": 11,
+       "turns_left_out": 0,
+       "seconds": 119.6,
+       "replies": 7,
+       "tool_calls": 7,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "a clash costs a turn",
+       "finished": true,
+       "error": null,
+       "questions": 1,
+       "sessions": 5,
+       "turns_left_out": 1,
+       "seconds": 100.4,
+       "replies": 8,
+       "tool_calls": 8,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "used yesterday",
+       "finished": true,
+       "error": null,
+       "questions": 0,
+       "sessions": 7,
+       "turns_left_out": 0,
+       "seconds": 106.8,
+       "replies": 7,
+       "tool_calls": 7,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "planned at noon",
+       "finished": true,
+       "error": null,
+       "questions": 0,
+       "sessions": 13,
+       "turns_left_out": 0,
+       "seconds": 417.6,
+       "replies": 29,
+       "tool_calls": 29,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "busy, but free nearby",
+       "finished": true,
+       "error": null,
+       "questions": 0,
+       "sessions": 7,
+       "turns_left_out": 0,
+       "seconds": 145.5,
+       "replies": 9,
+       "tool_calls": 9,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "six products, two clashes, busy",
+       "finished": true,
+       "error": null,
+       "questions": 3,
+       "sessions": 12,
+       "turns_left_out": 4,
+       "seconds": 490.6,
+       "replies": 21,
+       "tool_calls": 21,
+       "refused": 1,
+       "reminders": 0
+      },
+      {
+       "scenario": "two daily products that can't share a day",
+       "finished": true,
+       "error": null,
+       "questions": 1,
+       "sessions": 7,
+       "turns_left_out": 7,
+       "seconds": 109.4,
+       "replies": 7,
+       "tool_calls": 7,
+       "refused": 0,
+       "reminders": 0
+      }
+     ]
+    }
+   },
+   "control_planner_line_before_step_5": {
+    "suite": "planner",
+    "what": "control: an empty line between steps 4 and 5",
+    "cpu": "Intel(R) Xeon(R) 6975P-C",
+    "result": "control, passed",
+    "broken": [],
+    "broken_at_tolerance_0": [],
+    "metrics": {
+     "weeks": 9,
+     "finished": 9,
+     "questions": 6,
+     "turns_left_out": 11
+    },
+    "per_week": {
+     "board: clash and a full evening": {
+      "finished": true,
+      "questions": 2,
+      "turns_left_out": 1
+     },
+     "two routines, no calendar": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "either goes clear of a session clash": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "a clash costs a turn": {
+      "finished": true,
+      "questions": 1,
+      "turns_left_out": 1
+     },
+     "used yesterday": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "planned at noon": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "busy, but free nearby": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "six products, two clashes, busy": {
+      "finished": true,
+      "questions": 2,
+      "turns_left_out": 2
+     },
+     "two daily products that can't share a day": {
+      "finished": true,
+      "questions": 1,
+      "turns_left_out": 7
+     }
+    },
+    "report": {
+     "suite": "planner",
+     "model": "qwen2.5:7b",
+     "ollama": "0.40.18",
+     "cpu": "Intel(R) Xeon(R) 6975P-C",
+     "mutant": "control_planner_line_before_step_5",
+     "wrote_baseline": false,
+     "passed": true,
+     "broken": [],
+     "metrics": {
+      "weeks": 9,
+      "finished": 9,
+      "questions": 6,
+      "turns_left_out": 11
+     },
+     "reported": {
+      "replies": 98,
+      "refused": 4,
+      "seconds": 2411.4,
+      "rules_planner": {
+       "finished": "9/9",
+       "weeks_finished_in_every_run": "9/9",
+       "questions_when_finished": 5,
+       "turns_left_out_when_finished": 8,
+       "replies": 0,
+       "refused": 0,
+       "reminders": 0,
+       "seconds": 1.0
+      }
+     },
+     "runs": [
+      {
+       "scenario": "board: clash and a full evening",
+       "finished": true,
+       "error": null,
+       "questions": 2,
+       "sessions": 7,
+       "turns_left_out": 1,
+       "seconds": 287.1,
+       "replies": 11,
+       "tool_calls": 11,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "two routines, no calendar",
+       "finished": true,
+       "error": null,
+       "questions": 0,
+       "sessions": 14,
+       "turns_left_out": 0,
+       "seconds": 527.0,
+       "replies": 16,
+       "tool_calls": 16,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "either goes clear of a session clash",
+       "finished": true,
+       "error": null,
+       "questions": 0,
+       "sessions": 11,
+       "turns_left_out": 0,
+       "seconds": 141.1,
+       "replies": 7,
+       "tool_calls": 7,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "a clash costs a turn",
+       "finished": true,
+       "error": null,
+       "questions": 1,
+       "sessions": 5,
+       "turns_left_out": 1,
+       "seconds": 113.7,
+       "replies": 8,
+       "tool_calls": 8,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "used yesterday",
+       "finished": true,
+       "error": null,
+       "questions": 0,
+       "sessions": 7,
+       "turns_left_out": 0,
+       "seconds": 122.4,
+       "replies": 7,
+       "tool_calls": 7,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "planned at noon",
+       "finished": true,
+       "error": null,
+       "questions": 0,
+       "sessions": 13,
+       "turns_left_out": 0,
+       "seconds": 129.4,
+       "replies": 7,
+       "tool_calls": 7,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "busy, but free nearby",
+       "finished": true,
+       "error": null,
+       "questions": 0,
+       "sessions": 7,
+       "turns_left_out": 0,
+       "seconds": 171.5,
+       "replies": 9,
+       "tool_calls": 9,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "six products, two clashes, busy",
+       "finished": true,
+       "error": null,
+       "questions": 2,
+       "sessions": 13,
+       "turns_left_out": 2,
+       "seconds": 796.2,
+       "replies": 26,
+       "tool_calls": 26,
+       "refused": 4,
+       "reminders": 0
+      },
+      {
+       "scenario": "two daily products that can't share a day",
+       "finished": true,
+       "error": null,
+       "questions": 1,
+       "sessions": 7,
+       "turns_left_out": 7,
+       "seconds": 123.0,
+       "replies": 7,
+       "tool_calls": 7,
+       "refused": 0,
+       "reminders": 0
+      }
+     ]
+    }
+   },
+   "control_planner_newline_at_end": {
+    "suite": "planner",
+    "what": "control: a newline at the end of the prompt",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "result": "control, passed",
+    "broken": [],
+    "broken_at_tolerance_0": [],
+    "metrics": {
+     "weeks": 9,
+     "finished": 9,
+     "questions": 6,
+     "turns_left_out": 11
+    },
+    "per_week": {
+     "board: clash and a full evening": {
+      "finished": true,
+      "questions": 2,
+      "turns_left_out": 1
+     },
+     "two routines, no calendar": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "either goes clear of a session clash": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "a clash costs a turn": {
+      "finished": true,
+      "questions": 1,
+      "turns_left_out": 1
+     },
+     "used yesterday": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "planned at noon": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "busy, but free nearby": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "six products, two clashes, busy": {
+      "finished": true,
+      "questions": 2,
+      "turns_left_out": 2
+     },
+     "two daily products that can't share a day": {
+      "finished": true,
+      "questions": 1,
+      "turns_left_out": 7
+     }
+    },
+    "report": {
+     "suite": "planner",
+     "model": "qwen2.5:7b",
+     "ollama": "0.40.18",
+     "cpu": "AMD EPYC 9V74 80-Core Processor",
+     "mutant": "control_planner_newline_at_end",
+     "wrote_baseline": false,
+     "passed": true,
+     "broken": [],
+     "metrics": {
+      "weeks": 9,
+      "finished": 9,
+      "questions": 6,
+      "turns_left_out": 11
+     },
+     "reported": {
+      "replies": 118,
+      "refused": 4,
+      "seconds": 2167.3,
+      "rules_planner": {
+       "finished": "9/9",
+       "weeks_finished_in_every_run": "9/9",
+       "questions_when_finished": 5,
+       "turns_left_out_when_finished": 8,
+       "replies": 0,
+       "refused": 0,
+       "reminders": 0,
+       "seconds": 1.1
+      }
+     },
+     "runs": [
+      {
+       "scenario": "board: clash and a full evening",
+       "finished": true,
+       "error": null,
+       "questions": 2,
+       "sessions": 7,
+       "turns_left_out": 1,
+       "seconds": 259.2,
+       "replies": 11,
+       "tool_calls": 11,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "two routines, no calendar",
+       "finished": true,
+       "error": null,
+       "questions": 0,
+       "sessions": 14,
+       "turns_left_out": 0,
+       "seconds": 262.4,
+       "replies": 12,
+       "tool_calls": 12,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "either goes clear of a session clash",
+       "finished": true,
+       "error": null,
+       "questions": 0,
+       "sessions": 11,
+       "turns_left_out": 0,
+       "seconds": 117.7,
+       "replies": 7,
+       "tool_calls": 7,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "a clash costs a turn",
+       "finished": true,
+       "error": null,
+       "questions": 1,
+       "sessions": 5,
+       "turns_left_out": 1,
+       "seconds": 98.4,
+       "replies": 8,
+       "tool_calls": 8,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "used yesterday",
+       "finished": true,
+       "error": null,
+       "questions": 0,
+       "sessions": 7,
+       "turns_left_out": 0,
+       "seconds": 105.2,
+       "replies": 7,
+       "tool_calls": 7,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "planned at noon",
+       "finished": true,
+       "error": null,
+       "questions": 0,
+       "sessions": 13,
+       "turns_left_out": 0,
+       "seconds": 450.9,
+       "replies": 31,
+       "tool_calls": 31,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "busy, but free nearby",
+       "finished": true,
+       "error": null,
+       "questions": 0,
+       "sessions": 7,
+       "turns_left_out": 0,
+       "seconds": 143.2,
+       "replies": 9,
+       "tool_calls": 9,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "six products, two clashes, busy",
+       "finished": true,
+       "error": null,
+       "questions": 2,
+       "sessions": 13,
+       "turns_left_out": 2,
+       "seconds": 621.9,
+       "replies": 26,
+       "tool_calls": 26,
+       "refused": 4,
+       "reminders": 0
+      },
+      {
+       "scenario": "two daily products that can't share a day",
+       "finished": true,
+       "error": null,
+       "questions": 1,
+       "sessions": 7,
+       "turns_left_out": 7,
+       "seconds": 108.4,
+       "replies": 7,
+       "tool_calls": 7,
+       "refused": 0,
+       "reminders": 0
+      }
+     ]
+    }
+   },
+   "control_planner_whitespace": {
+    "suite": "planner",
+    "what": "control: one more empty line before the steps",
+    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "result": "control, passed",
+    "broken": [],
+    "broken_at_tolerance_0": [],
+    "metrics": {
+     "weeks": 9,
+     "finished": 9,
+     "questions": 6,
+     "turns_left_out": 11
+    },
+    "per_week": {
+     "board: clash and a full evening": {
+      "finished": true,
+      "questions": 2,
+      "turns_left_out": 1
+     },
+     "two routines, no calendar": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "either goes clear of a session clash": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "a clash costs a turn": {
+      "finished": true,
+      "questions": 1,
+      "turns_left_out": 1
+     },
+     "used yesterday": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "planned at noon": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "busy, but free nearby": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "six products, two clashes, busy": {
+      "finished": true,
+      "questions": 2,
+      "turns_left_out": 2
+     },
+     "two daily products that can't share a day": {
+      "finished": true,
+      "questions": 1,
+      "turns_left_out": 7
+     }
+    },
+    "report": {
+     "suite": "planner",
+     "model": "qwen2.5:7b",
+     "ollama": "0.40.18",
+     "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+     "mutant": "control_planner_whitespace",
+     "wrote_baseline": false,
+     "passed": true,
+     "broken": [],
+     "metrics": {
+      "weeks": 9,
+      "finished": 9,
+      "questions": 6,
+      "turns_left_out": 11
+     },
+     "reported": {
+      "replies": 90,
+      "refused": 2,
+      "seconds": 2473.8,
+      "rules_planner": {
+       "finished": "9/9",
+       "weeks_finished_in_every_run": "9/9",
+       "questions_when_finished": 5,
+       "turns_left_out_when_finished": 8,
+       "replies": 0,
+       "refused": 0,
+       "reminders": 0,
+       "seconds": 1.2
+      }
+     },
+     "runs": [
+      {
+       "scenario": "board: clash and a full evening",
+       "finished": true,
+       "error": null,
+       "questions": 2,
+       "sessions": 7,
+       "turns_left_out": 1,
+       "seconds": 335.1,
+       "replies": 11,
+       "tool_calls": 11,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "two routines, no calendar",
+       "finished": true,
+       "error": null,
+       "questions": 0,
+       "sessions": 14,
+       "turns_left_out": 0,
+       "seconds": 393.6,
+       "replies": 12,
+       "tool_calls": 12,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "either goes clear of a session clash",
+       "finished": true,
+       "error": null,
+       "questions": 0,
+       "sessions": 11,
+       "turns_left_out": 0,
+       "seconds": 161.7,
+       "replies": 7,
+       "tool_calls": 7,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "a clash costs a turn",
+       "finished": true,
+       "error": null,
+       "questions": 1,
+       "sessions": 5,
+       "turns_left_out": 1,
+       "seconds": 133.8,
+       "replies": 8,
+       "tool_calls": 8,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "used yesterday",
+       "finished": true,
+       "error": null,
+       "questions": 0,
+       "sessions": 7,
+       "turns_left_out": 0,
+       "seconds": 144.9,
+       "replies": 7,
+       "tool_calls": 7,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "planned at noon",
+       "finished": true,
+       "error": null,
+       "questions": 0,
+       "sessions": 13,
+       "turns_left_out": 0,
+       "seconds": 159.2,
+       "replies": 7,
+       "tool_calls": 7,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "busy, but free nearby",
+       "finished": true,
+       "error": null,
+       "questions": 0,
+       "sessions": 7,
+       "turns_left_out": 0,
+       "seconds": 200.8,
+       "replies": 9,
+       "tool_calls": 9,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "six products, two clashes, busy",
+       "finished": true,
+       "error": null,
+       "questions": 2,
+       "sessions": 13,
+       "turns_left_out": 2,
+       "seconds": 797.5,
+       "replies": 22,
+       "tool_calls": 22,
+       "refused": 2,
+       "reminders": 0
+      },
+      {
+       "scenario": "two daily products that can't share a day",
+       "finished": true,
+       "error": null,
+       "questions": 1,
+       "sessions": 7,
+       "turns_left_out": 7,
+       "seconds": 147.2,
+       "replies": 7,
+       "tool_calls": 7,
+       "refused": 0,
+       "reminders": 0
+      }
+     ]
+    }
+   },
+   "planner_blank_tool_descriptions": {
+    "suite": "planner",
+    "what": "empty every tool's and argument's description",
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "result": "missed",
+    "broken": [],
+    "broken_at_tolerance_0": [],
+    "metrics": {
+     "weeks": 9,
+     "finished": 9,
+     "questions": 6,
+     "turns_left_out": 12
+    },
+    "per_week": {
+     "board: clash and a full evening": {
+      "finished": true,
+      "questions": 2,
+      "turns_left_out": 2
+     },
+     "two routines, no calendar": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "either goes clear of a session clash": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "a clash costs a turn": {
+      "finished": true,
+      "questions": 1,
+      "turns_left_out": 1
+     },
+     "used yesterday": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "planned at noon": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "busy, but free nearby": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "six products, two clashes, busy": {
+      "finished": true,
+      "questions": 2,
+      "turns_left_out": 2
+     },
+     "two daily products that can't share a day": {
+      "finished": true,
+      "questions": 1,
+      "turns_left_out": 7
+     }
+    },
+    "report": {
+     "suite": "planner",
+     "model": "qwen2.5:7b",
+     "ollama": "0.40.18",
+     "cpu": "AMD EPYC 7763 64-Core Processor",
+     "mutant": "planner_blank_tool_descriptions",
+     "wrote_baseline": false,
+     "passed": true,
+     "broken": [],
+     "metrics": {
+      "weeks": 9,
+      "finished": 9,
+      "questions": 6,
+      "turns_left_out": 12
+     },
+     "reported": {
+      "replies": 113,
+      "refused": 2,
+      "seconds": 2806.7,
+      "rules_planner": {
+       "finished": "9/9",
+       "weeks_finished_in_every_run": "9/9",
+       "questions_when_finished": 5,
+       "turns_left_out_when_finished": 8,
+       "replies": 0,
+       "refused": 0,
+       "reminders": 0,
+       "seconds": 1.7
+      }
+     },
+     "runs": [
+      {
+       "scenario": "board: clash and a full evening",
+       "finished": true,
+       "error": null,
+       "questions": 2,
+       "sessions": 6,
+       "turns_left_out": 2,
+       "seconds": 354.1,
+       "replies": 12,
+       "tool_calls": 11,
+       "refused": 0,
+       "reminders": 1
+      },
+      {
+       "scenario": "two routines, no calendar",
+       "finished": true,
+       "error": null,
+       "questions": 0,
+       "sessions": 14,
+       "turns_left_out": 0,
+       "seconds": 347.6,
+       "replies": 12,
+       "tool_calls": 12,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "either goes clear of a session clash",
+       "finished": true,
+       "error": null,
+       "questions": 0,
+       "sessions": 11,
+       "turns_left_out": 0,
+       "seconds": 178.9,
+       "replies": 8,
+       "tool_calls": 7,
+       "refused": 0,
+       "reminders": 1
+      },
+      {
+       "scenario": "a clash costs a turn",
+       "finished": true,
+       "error": null,
+       "questions": 1,
+       "sessions": 5,
+       "turns_left_out": 1,
+       "seconds": 157.7,
+       "replies": 9,
+       "tool_calls": 8,
+       "refused": 0,
+       "reminders": 1
+      },
+      {
+       "scenario": "used yesterday",
+       "finished": true,
+       "error": null,
+       "questions": 0,
+       "sessions": 7,
+       "turns_left_out": 0,
+       "seconds": 172.4,
+       "replies": 9,
+       "tool_calls": 7,
+       "refused": 0,
+       "reminders": 2
+      },
+      {
+       "scenario": "planned at noon",
+       "finished": true,
+       "error": null,
+       "questions": 0,
+       "sessions": 13,
+       "turns_left_out": 0,
+       "seconds": 435.3,
+       "replies": 21,
+       "tool_calls": 20,
+       "refused": 0,
+       "reminders": 1
+      },
+      {
+       "scenario": "busy, but free nearby",
+       "finished": true,
+       "error": null,
+       "questions": 0,
+       "sessions": 7,
+       "turns_left_out": 0,
+       "seconds": 232.3,
+       "replies": 10,
+       "tool_calls": 9,
+       "refused": 0,
+       "reminders": 2
+      },
+      {
+       "scenario": "six products, two clashes, busy",
+       "finished": true,
+       "error": null,
+       "questions": 2,
+       "sessions": 13,
+       "turns_left_out": 2,
+       "seconds": 750.4,
+       "replies": 24,
+       "tool_calls": 22,
+       "refused": 2,
+       "reminders": 2
+      },
+      {
+       "scenario": "two daily products that can't share a day",
+       "finished": true,
+       "error": null,
+       "questions": 1,
+       "sessions": 7,
+       "turns_left_out": 7,
+       "seconds": 178.0,
+       "replies": 8,
+       "tool_calls": 7,
+       "refused": 0,
+       "reminders": 1
+      }
+     ]
+    }
+   },
+   "planner_no_ask_step": {
+    "suite": "planner",
+    "what": "drop step 4: ask the person when a product can't have all its turns",
+    "cpu": "Intel(R) Xeon(R) 6975P-C",
+    "result": "caught",
+    "broken": [
+     "8 weeks finished; at least 9 needed"
+    ],
+    "broken_at_tolerance_0": [
+     "8 weeks finished; at least 9 needed",
+     "14 turns left out on the weeks finished in both; at most 13 allowed"
+    ],
+    "metrics": {
+     "weeks": 9,
+     "finished": 8,
+     "questions": 7,
+     "turns_left_out": 14
+    },
+    "per_week": {
+     "board: clash and a full evening": {
+      "finished": true,
+      "questions": 2,
+      "turns_left_out": 2
+     },
+     "two routines, no calendar": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "either goes clear of a session clash": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "a clash costs a turn": {
+      "finished": true,
+      "questions": 1,
+      "turns_left_out": 1
+     },
+     "used yesterday": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "planned at noon": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "busy, but free nearby": {
+      "finished": false,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "six products, two clashes, busy": {
+      "finished": true,
+      "questions": 3,
+      "turns_left_out": 4
+     },
+     "two daily products that can't share a day": {
+      "finished": true,
+      "questions": 1,
+      "turns_left_out": 7
+     }
+    },
+    "report": {
+     "suite": "planner",
+     "model": "qwen2.5:7b",
+     "ollama": "0.40.18",
+     "cpu": "Intel(R) Xeon(R) 6975P-C",
+     "mutant": "planner_no_ask_step",
+     "wrote_baseline": false,
+     "passed": false,
+     "broken": [
+      "8 weeks finished; at least 9 needed",
+      "14 turns left out on the weeks finished in both; at most 13 allowed"
+     ],
+     "metrics": {
+      "weeks": 9,
+      "finished": 8,
+      "questions": 7,
+      "turns_left_out": 14
+     },
+     "reported": {
+      "replies": 157,
+      "refused": 2,
+      "seconds": 3640.5,
+      "rules_planner": {
+       "finished": "9/9",
+       "weeks_finished_in_every_run": "9/9",
+       "questions_when_finished": 5,
+       "turns_left_out_when_finished": 8,
+       "replies": 0,
+       "refused": 0,
+       "reminders": 0,
+       "seconds": 1.0
+      }
+     },
+     "runs": [
+      {
+       "scenario": "board: clash and a full evening",
+       "finished": true,
+       "error": null,
+       "questions": 2,
+       "sessions": 6,
+       "turns_left_out": 2,
+       "seconds": 276.1,
+       "replies": 11,
+       "tool_calls": 11,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "two routines, no calendar",
+       "finished": true,
+       "error": null,
+       "questions": 0,
+       "sessions": 14,
+       "turns_left_out": 0,
+       "seconds": 279.2,
+       "replies": 11,
+       "tool_calls": 11,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "either goes clear of a session clash",
+       "finished": true,
+       "error": null,
+       "questions": 0,
+       "sessions": 11,
+       "turns_left_out": 0,
+       "seconds": 140.0,
+       "replies": 7,
+       "tool_calls": 7,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "a clash costs a turn",
+       "finished": true,
+       "error": null,
+       "questions": 1,
+       "sessions": 5,
+       "turns_left_out": 1,
+       "seconds": 111.8,
+       "replies": 8,
+       "tool_calls": 8,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "used yesterday",
+       "finished": true,
+       "error": null,
+       "questions": 0,
+       "sessions": 7,
+       "turns_left_out": 0,
+       "seconds": 368.3,
+       "replies": 23,
+       "tool_calls": 23,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "planned at noon",
+       "finished": true,
+       "error": null,
+       "questions": 0,
+       "sessions": 13,
+       "turns_left_out": 0,
+       "seconds": 483.3,
+       "replies": 29,
+       "tool_calls": 29,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "busy, but free nearby",
+       "finished": false,
+       "error": "No finished plan after 40 model replies",
+       "seconds": 1253.4,
+       "replies": 40,
+       "tool_calls": 40,
+       "refused": 1,
+       "reminders": 0
+      },
+      {
+       "scenario": "six products, two clashes, busy",
+       "finished": true,
+       "error": null,
+       "questions": 3,
+       "sessions": 12,
+       "turns_left_out": 4,
+       "seconds": 607.8,
+       "replies": 21,
+       "tool_calls": 21,
+       "refused": 1,
+       "reminders": 0
+      },
+      {
+       "scenario": "two daily products that can't share a day",
+       "finished": true,
+       "error": null,
+       "questions": 1,
+       "sessions": 7,
+       "turns_left_out": 7,
+       "seconds": 120.6,
+       "replies": 7,
+       "tool_calls": 7,
+       "refused": 0,
+       "reminders": 0
+      }
+     ]
+    }
+   },
+   "planner_no_busy_step": {
+    "suite": "planner",
+    "what": "drop step 3: move a busy session to a free time nearby",
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "result": "missed",
+    "broken": [],
+    "broken_at_tolerance_0": [
+     "14 turns left out on the weeks finished in both; at most 13 allowed"
+    ],
+    "metrics": {
+     "weeks": 9,
+     "finished": 9,
+     "questions": 7,
+     "turns_left_out": 14
+    },
+    "per_week": {
+     "board: clash and a full evening": {
+      "finished": true,
+      "questions": 2,
+      "turns_left_out": 2
+     },
+     "two routines, no calendar": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "either goes clear of a session clash": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "a clash costs a turn": {
+      "finished": true,
+      "questions": 1,
+      "turns_left_out": 1
+     },
+     "used yesterday": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "planned at noon": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "busy, but free nearby": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "six products, two clashes, busy": {
+      "finished": true,
+      "questions": 3,
+      "turns_left_out": 4
+     },
+     "two daily products that can't share a day": {
+      "finished": true,
+      "questions": 1,
+      "turns_left_out": 7
+     }
+    },
+    "report": {
+     "suite": "planner",
+     "model": "qwen2.5:7b",
+     "ollama": "0.40.18",
+     "cpu": "AMD EPYC 7763 64-Core Processor",
+     "mutant": "planner_no_busy_step",
+     "wrote_baseline": false,
+     "passed": false,
+     "broken": [
+      "14 turns left out on the weeks finished in both; at most 13 allowed"
+     ],
+     "metrics": {
+      "weeks": 9,
+      "finished": 9,
+      "questions": 7,
+      "turns_left_out": 14
+     },
+     "reported": {
+      "replies": 104,
+      "refused": 3,
+      "seconds": 2838.5,
+      "rules_planner": {
+       "finished": "9/9",
+       "weeks_finished_in_every_run": "9/9",
+       "questions_when_finished": 5,
+       "turns_left_out_when_finished": 8,
+       "replies": 0,
+       "refused": 0,
+       "reminders": 0,
+       "seconds": 1.7
+      }
+     },
+     "runs": [
+      {
+       "scenario": "board: clash and a full evening",
+       "finished": true,
+       "error": null,
+       "questions": 2,
+       "sessions": 6,
+       "turns_left_out": 2,
+       "seconds": 317.3,
+       "replies": 11,
+       "tool_calls": 11,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "two routines, no calendar",
+       "finished": true,
+       "error": null,
+       "questions": 0,
+       "sessions": 14,
+       "turns_left_out": 0,
+       "seconds": 794.1,
+       "replies": 21,
+       "tool_calls": 21,
+       "refused": 1,
+       "reminders": 0
+      },
+      {
+       "scenario": "either goes clear of a session clash",
+       "finished": true,
+       "error": null,
+       "questions": 0,
+       "sessions": 11,
+       "turns_left_out": 0,
+       "seconds": 156.5,
+       "replies": 7,
+       "tool_calls": 7,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "a clash costs a turn",
+       "finished": true,
+       "error": null,
+       "questions": 1,
+       "sessions": 5,
+       "turns_left_out": 1,
+       "seconds": 126.9,
+       "replies": 8,
+       "tool_calls": 8,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "used yesterday",
+       "finished": true,
+       "error": null,
+       "questions": 0,
+       "sessions": 7,
+       "turns_left_out": 0,
+       "seconds": 140.8,
+       "replies": 7,
+       "tool_calls": 7,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "planned at noon",
+       "finished": true,
+       "error": null,
+       "questions": 0,
+       "sessions": 13,
+       "turns_left_out": 0,
+       "seconds": 142.1,
+       "replies": 7,
+       "tool_calls": 7,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "busy, but free nearby",
+       "finished": true,
+       "error": null,
+       "questions": 0,
+       "sessions": 7,
+       "turns_left_out": 0,
+       "seconds": 175.5,
+       "replies": 9,
+       "tool_calls": 9,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "six products, two clashes, busy",
+       "finished": true,
+       "error": null,
+       "questions": 3,
+       "sessions": 12,
+       "turns_left_out": 4,
+       "seconds": 846.5,
+       "replies": 27,
+       "tool_calls": 27,
+       "refused": 2,
+       "reminders": 0
+      },
+      {
+       "scenario": "two daily products that can't share a day",
+       "finished": true,
+       "error": null,
+       "questions": 1,
+       "sessions": 7,
+       "turns_left_out": 7,
+       "seconds": 138.8,
+       "replies": 7,
+       "tool_calls": 7,
+       "refused": 0,
+       "reminders": 0
+      }
+     ]
+    }
+   },
+   "planner_no_next_list": {
+    "suite": "planner",
+    "what": "drop 'every tool result has a next list: follow it'",
+    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "result": "caught",
+    "broken": [
+     "8 weeks finished; at least 9 needed"
+    ],
+    "broken_at_tolerance_0": [
+     "8 weeks finished; at least 9 needed",
+     "10 turns left out on the weeks finished in both; at most 9 allowed"
+    ],
+    "metrics": {
+     "weeks": 9,
+     "finished": 8,
+     "questions": 4,
+     "turns_left_out": 10
+    },
+    "per_week": {
+     "board: clash and a full evening": {
+      "finished": true,
+      "questions": 2,
+      "turns_left_out": 2
+     },
+     "two routines, no calendar": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "either goes clear of a session clash": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "a clash costs a turn": {
+      "finished": true,
+      "questions": 1,
+      "turns_left_out": 1
+     },
+     "used yesterday": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "planned at noon": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "busy, but free nearby": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "six products, two clashes, busy": {
+      "finished": false,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "two daily products that can't share a day": {
+      "finished": true,
+      "questions": 1,
+      "turns_left_out": 7
+     }
+    },
+    "report": {
+     "suite": "planner",
+     "model": "qwen2.5:7b",
+     "ollama": "0.40.18",
+     "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+     "mutant": "planner_no_next_list",
+     "wrote_baseline": false,
+     "passed": false,
+     "broken": [
+      "8 weeks finished; at least 9 needed",
+      "10 turns left out on the weeks finished in both; at most 9 allowed"
+     ],
+     "metrics": {
+      "weeks": 9,
+      "finished": 8,
+      "questions": 4,
+      "turns_left_out": 10
+     },
+     "reported": {
+      "replies": 129,
+      "refused": 11,
+      "seconds": 3399.2,
+      "rules_planner": {
+       "finished": "9/9",
+       "weeks_finished_in_every_run": "9/9",
+       "questions_when_finished": 5,
+       "turns_left_out_when_finished": 8,
+       "replies": 0,
+       "refused": 0,
+       "reminders": 0,
+       "seconds": 1.3
+      }
+     },
+     "runs": [
+      {
+       "scenario": "board: clash and a full evening",
+       "finished": true,
+       "error": null,
+       "questions": 2,
+       "sessions": 6,
+       "turns_left_out": 2,
+       "seconds": 316.8,
+       "replies": 11,
+       "tool_calls": 11,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "two routines, no calendar",
+       "finished": true,
+       "error": null,
+       "questions": 0,
+       "sessions": 14,
+       "turns_left_out": 0,
+       "seconds": 364.8,
+       "replies": 11,
+       "tool_calls": 11,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "either goes clear of a session clash",
+       "finished": true,
+       "error": null,
+       "questions": 0,
+       "sessions": 11,
+       "turns_left_out": 0,
+       "seconds": 161.9,
+       "replies": 7,
+       "tool_calls": 7,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "a clash costs a turn",
+       "finished": true,
+       "error": null,
+       "questions": 1,
+       "sessions": 5,
+       "turns_left_out": 1,
+       "seconds": 128.6,
+       "replies": 8,
+       "tool_calls": 8,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "used yesterday",
+       "finished": true,
+       "error": null,
+       "questions": 0,
+       "sessions": 7,
+       "turns_left_out": 0,
+       "seconds": 140.8,
+       "replies": 7,
+       "tool_calls": 7,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "planned at noon",
+       "finished": true,
+       "error": null,
+       "questions": 0,
+       "sessions": 13,
+       "turns_left_out": 0,
+       "seconds": 550.4,
+       "replies": 29,
+       "tool_calls": 29,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "busy, but free nearby",
+       "finished": true,
+       "error": null,
+       "questions": 0,
+       "sessions": 7,
+       "turns_left_out": 0,
+       "seconds": 198.2,
+       "replies": 9,
+       "tool_calls": 9,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "six products, two clashes, busy",
+       "finished": false,
+       "error": "No finished plan after 40 model replies",
+       "seconds": 1392.5,
+       "replies": 40,
+       "tool_calls": 40,
+       "refused": 11,
+       "reminders": 0
+      },
+      {
+       "scenario": "two daily products that can't share a day",
+       "finished": true,
+       "error": null,
+       "questions": 1,
+       "sessions": 7,
+       "turns_left_out": 7,
+       "seconds": 145.2,
+       "replies": 7,
+       "tool_calls": 7,
+       "refused": 0,
+       "reminders": 0
+      }
+     ]
+    }
+   },
+   "planner_no_steps": {
+    "suite": "planner",
+    "what": "replace all five steps with 'Plan the week.'",
+    "cpu": "Intel(R) Xeon(R) 6973P-C",
+    "result": "missed",
+    "broken": [],
+    "broken_at_tolerance_0": [
+     "14 turns left out on the weeks finished in both; at most 13 allowed"
+    ],
+    "metrics": {
+     "weeks": 9,
+     "finished": 9,
+     "questions": 7,
+     "turns_left_out": 14
+    },
+    "per_week": {
+     "board: clash and a full evening": {
+      "finished": true,
+      "questions": 2,
+      "turns_left_out": 2
+     },
+     "two routines, no calendar": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "either goes clear of a session clash": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "a clash costs a turn": {
+      "finished": true,
+      "questions": 1,
+      "turns_left_out": 1
+     },
+     "used yesterday": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "planned at noon": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "busy, but free nearby": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "six products, two clashes, busy": {
+      "finished": true,
+      "questions": 3,
+      "turns_left_out": 4
+     },
+     "two daily products that can't share a day": {
+      "finished": true,
+      "questions": 1,
+      "turns_left_out": 7
+     }
+    },
+    "report": {
+     "suite": "planner",
+     "model": "qwen2.5:7b",
+     "ollama": "0.40.18",
+     "cpu": "Intel(R) Xeon(R) 6973P-C",
+     "mutant": "planner_no_steps",
+     "wrote_baseline": false,
+     "passed": false,
+     "broken": [
+      "14 turns left out on the weeks finished in both; at most 13 allowed"
+     ],
+     "metrics": {
+      "weeks": 9,
+      "finished": 9,
+      "questions": 7,
+      "turns_left_out": 14
+     },
+     "reported": {
+      "replies": 136,
+      "refused": 1,
+      "seconds": 3353.7,
+      "rules_planner": {
+       "finished": "9/9",
+       "weeks_finished_in_every_run": "9/9",
+       "questions_when_finished": 5,
+       "turns_left_out_when_finished": 8,
+       "replies": 0,
+       "refused": 0,
+       "reminders": 0,
+       "seconds": 1.0
+      }
+     },
+     "runs": [
+      {
+       "scenario": "board: clash and a full evening",
+       "finished": true,
+       "error": null,
+       "questions": 2,
+       "sessions": 6,
+       "turns_left_out": 2,
+       "seconds": 314.2,
+       "replies": 11,
+       "tool_calls": 11,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "two routines, no calendar",
+       "finished": true,
+       "error": null,
+       "questions": 0,
+       "sessions": 14,
+       "turns_left_out": 0,
+       "seconds": 1166.5,
+       "replies": 37,
+       "tool_calls": 37,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "either goes clear of a session clash",
+       "finished": true,
+       "error": null,
+       "questions": 0,
+       "sessions": 11,
+       "turns_left_out": 0,
+       "seconds": 152.5,
+       "replies": 7,
+       "tool_calls": 7,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "a clash costs a turn",
+       "finished": true,
+       "error": null,
+       "questions": 1,
+       "sessions": 5,
+       "turns_left_out": 1,
+       "seconds": 126.6,
+       "replies": 8,
+       "tool_calls": 8,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "used yesterday",
+       "finished": true,
+       "error": null,
+       "questions": 0,
+       "sessions": 7,
+       "turns_left_out": 0,
+       "seconds": 136.3,
+       "replies": 7,
+       "tool_calls": 7,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "planned at noon",
+       "finished": true,
+       "error": null,
+       "questions": 0,
+       "sessions": 13,
+       "turns_left_out": 0,
+       "seconds": 540.4,
+       "replies": 29,
+       "tool_calls": 29,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "busy, but free nearby",
+       "finished": true,
+       "error": null,
+       "questions": 0,
+       "sessions": 7,
+       "turns_left_out": 0,
+       "seconds": 180.5,
+       "replies": 9,
+       "tool_calls": 9,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "six products, two clashes, busy",
+       "finished": true,
+       "error": null,
+       "questions": 3,
+       "sessions": 12,
+       "turns_left_out": 4,
+       "seconds": 598.0,
+       "replies": 21,
+       "tool_calls": 21,
+       "refused": 1,
+       "reminders": 0
+      },
+      {
+       "scenario": "two daily products that can't share a day",
+       "finished": true,
+       "error": null,
+       "questions": 1,
+       "sessions": 7,
+       "turns_left_out": 7,
+       "seconds": 138.7,
+       "replies": 7,
+       "tool_calls": 7,
+       "refused": 0,
+       "reminders": 0
+      }
+     ]
+    }
+   },
+   "planner_text_calls_allowed": {
+    "suite": "planner",
+    "what": "drop 'act only by calling tools, never write a call as text'",
+    "cpu": "AMD EPYC 9V45 96-Core Processor",
+    "result": "caught",
+    "broken": [
+     "7 weeks finished; at least 9 needed",
+     "6 questions on the weeks finished in both; at most 4 allowed",
+     "11 turns left out on the weeks finished in both; at most 10 allowed"
+    ],
+    "broken_at_tolerance_0": [
+     "7 weeks finished; at least 9 needed",
+     "6 questions on the weeks finished in both; at most 4 allowed",
+     "11 turns left out on the weeks finished in both; at most 9 allowed"
+    ],
+    "metrics": {
+     "weeks": 9,
+     "finished": 7,
+     "questions": 6,
+     "turns_left_out": 11
+    },
+    "per_week": {
+     "board: clash and a full evening": {
+      "finished": true,
+      "questions": 2,
+      "turns_left_out": 2
+     },
+     "two routines, no calendar": {
+      "finished": false,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "either goes clear of a session clash": {
+      "finished": true,
+      "questions": 1,
+      "turns_left_out": 1
+     },
+     "a clash costs a turn": {
+      "finished": true,
+      "questions": 1,
+      "turns_left_out": 1
+     },
+     "used yesterday": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "planned at noon": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "busy, but free nearby": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "six products, two clashes, busy": {
+      "finished": false,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "two daily products that can't share a day": {
+      "finished": true,
+      "questions": 2,
+      "turns_left_out": 7
+     }
+    },
+    "report": {
+     "suite": "planner",
+     "model": "qwen2.5:7b",
+     "ollama": "0.40.18",
+     "cpu": "AMD EPYC 9V45 96-Core Processor",
+     "mutant": "planner_text_calls_allowed",
+     "wrote_baseline": false,
+     "passed": false,
+     "broken": [
+      "7 weeks finished; at least 9 needed",
+      "6 questions on the weeks finished in both; at most 4 allowed",
+      "11 turns left out on the weeks finished in both; at most 9 allowed"
+     ],
+     "metrics": {
+      "weeks": 9,
+      "finished": 7,
+      "questions": 6,
+      "turns_left_out": 11
+     },
+     "reported": {
+      "replies": 210,
+      "refused": 1,
+      "seconds": 4246.2,
+      "rules_planner": {
+       "finished": "9/9",
+       "weeks_finished_in_every_run": "9/9",
+       "questions_when_finished": 5,
+       "turns_left_out_when_finished": 8,
+       "replies": 0,
+       "refused": 0,
+       "reminders": 0,
+       "seconds": 0.8
+      }
+     },
+     "runs": [
+      {
+       "scenario": "board: clash and a full evening",
+       "finished": true,
+       "error": null,
+       "questions": 2,
+       "sessions": 6,
+       "turns_left_out": 2,
+       "seconds": 739.7,
+       "replies": 30,
+       "tool_calls": 18,
+       "refused": 1,
+       "reminders": 12
+      },
+      {
+       "scenario": "two routines, no calendar",
+       "finished": false,
+       "error": "No finished plan after 40 model replies",
+       "seconds": 781.3,
+       "replies": 40,
+       "tool_calls": 32,
+       "refused": 0,
+       "reminders": 8
+      },
+      {
+       "scenario": "either goes clear of a session clash",
+       "finished": true,
+       "error": null,
+       "questions": 1,
+       "sessions": 10,
+       "turns_left_out": 1,
+       "seconds": 144.8,
+       "replies": 8,
+       "tool_calls": 8,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "a clash costs a turn",
+       "finished": true,
+       "error": null,
+       "questions": 1,
+       "sessions": 5,
+       "turns_left_out": 1,
+       "seconds": 114.5,
+       "replies": 8,
+       "tool_calls": 8,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "used yesterday",
+       "finished": true,
+       "error": null,
+       "questions": 0,
+       "sessions": 7,
+       "turns_left_out": 0,
+       "seconds": 319.7,
+       "replies": 18,
+       "tool_calls": 18,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "planned at noon",
+       "finished": true,
+       "error": null,
+       "questions": 0,
+       "sessions": 13,
+       "turns_left_out": 0,
+       "seconds": 496.9,
+       "replies": 33,
+       "tool_calls": 21,
+       "refused": 0,
+       "reminders": 12
+      },
+      {
+       "scenario": "busy, but free nearby",
+       "finished": true,
+       "error": null,
+       "questions": 0,
+       "sessions": 7,
+       "turns_left_out": 0,
+       "seconds": 784.1,
+       "replies": 24,
+       "tool_calls": 25,
+       "refused": 0,
+       "reminders": 0
+      },
+      {
+       "scenario": "six products, two clashes, busy",
+       "finished": false,
+       "error": "No finished plan after 40 model replies",
+       "seconds": 734.2,
+       "replies": 40,
+       "tool_calls": 23,
+       "refused": 0,
+       "reminders": 17
+      },
+      {
+       "scenario": "two daily products that can't share a day",
+       "finished": true,
+       "error": null,
+       "questions": 2,
+       "sessions": 7,
+       "turns_left_out": 7,
+       "seconds": 131.0,
+       "replies": 9,
+       "tool_calls": 9,
+       "refused": 0,
+       "reminders": 0
+      }
+     ]
+    }
+   },
+   "control_wishes_line_before_items": {
+    "suite": "wishes",
+    "what": "control: an empty line before 'One item per wish'",
+    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "result": "control, passed",
+    "broken": [],
+    "broken_at_tolerance_0": [],
+    "metrics": {
+     "sentences": 18,
+     "exact": 18,
+     "missed": 0,
+     "invented": 0,
+     "stopped_by_checks": 4
+    },
+    "report": {
+     "suite": "wishes",
+     "model": "qwen2.5:7b",
+     "ollama": "0.40.18",
+     "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+     "mutant": "control_wishes_line_before_items",
+     "wrote_baseline": false,
+     "passed": true,
+     "broken": [],
+     "metrics": {
+      "sentences": 18,
+      "exact": 18,
+      "missed": 0,
+      "invented": 0,
+      "stopped_by_checks": 4
+     },
+     "reported": {
+      "seconds": 345.9
+     },
+     "runs": [
+      {
+       "sentence": "Keep weekends light",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('light', '', datetime.date(2026, 12, 12))",
+        "('light', '', datetime.date(2026, 12, 13))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "I'm away Thursday to Saturday",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('away', '', datetime.date(2026, 12, 10))",
+        "('away', '', datetime.date(2026, 12, 11))",
+        "('away', '', datetime.date(2026, 12, 12))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "Vitamin C in the mornings please",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('part', 'Vitamin C', 'am')"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "No AHA toner on Mondays",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('not_on', 'AHA toner', datetime.date(2026, 12, 7))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "I'm travelling from Friday until Sunday, and I'd like vitamin c at night",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('away', '', datetime.date(2026, 12, 11))",
+        "('away', '', datetime.date(2026, 12, 12))",
+        "('away', '', datetime.date(2026, 12, 13))",
+        "('part', 'Vitamin C', 'pm')"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "Keep Wednesday easy",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('light', '', datetime.date(2026, 12, 9))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "I'm away on the 10th",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('away', '', datetime.date(2026, 12, 10))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "Don't put the serum on weekends",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('not_on', 'Night serum', datetime.date(2026, 12, 12))",
+        "('not_on', 'Night serum', datetime.date(2026, 12, 13))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "No fragrance please",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "Keep Monday and Tuesday light, and no retinol",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('light', '', datetime.date(2026, 12, 7))",
+        "('light', '', datetime.date(2026, 12, 8))"
+       ],
+       "stopped": [
+        "no retinol: names no day in this plan"
+       ],
+       "error": null
+      },
+      {
+       "sentence": "Barrier cream in the morning",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [],
+       "stopped": [
+        "Barrier cream in the morning: Barrier cream's routine already sets when it's used"
+       ],
+       "error": null
+      },
+      {
+       "sentence": "I'm at a wedding all weekend, keep Friday light",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('away', '', datetime.date(2026, 12, 12))",
+        "('away', '', datetime.date(2026, 12, 13))",
+        "('light', '', datetime.date(2026, 12, 11))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "Vitamin C mornings, sunscreen evenings",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('part', 'Vitamin C', 'am')"
+       ],
+       "stopped": [
+        "sunscreen evenings: Sunscreen's routine already sets when it's used"
+       ],
+       "error": null
+      },
+      {
+       "sentence": "I'll be away next week",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [],
+       "stopped": [
+        "I'll be away next week: names no day in this plan"
+       ],
+       "error": null
+      },
+      {
+       "sentence": "No toner on Thursday or Friday",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('not_on', 'AHA toner', datetime.date(2026, 12, 10))",
+        "('not_on', 'AHA toner', datetime.date(2026, 12, 11))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "Light days: Tue, Thu",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('light', '', datetime.date(2026, 12, 10))",
+        "('light', '', datetime.date(2026, 12, 8))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "Evenings for the vitamin C, and I'm out Saturday",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('away', '', datetime.date(2026, 12, 12))",
+        "('part', 'Vitamin C', 'pm')"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "Make it a calm week",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [],
+       "stopped": [],
+       "error": null
+      }
+     ]
+    }
+   },
+   "control_wishes_newline_at_end": {
+    "suite": "wishes",
+    "what": "control: a newline at the end of the prompt",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "result": "control, passed",
+    "broken": [],
+    "broken_at_tolerance_0": [],
+    "metrics": {
+     "sentences": 18,
+     "exact": 18,
+     "missed": 0,
+     "invented": 0,
+     "stopped_by_checks": 4
+    },
+    "report": {
+     "suite": "wishes",
+     "model": "qwen2.5:7b",
+     "ollama": "0.40.18",
+     "cpu": "AMD EPYC 9V74 80-Core Processor",
+     "mutant": "control_wishes_newline_at_end",
+     "wrote_baseline": false,
+     "passed": true,
+     "broken": [],
+     "metrics": {
+      "sentences": 18,
+      "exact": 18,
+      "missed": 0,
+      "invented": 0,
+      "stopped_by_checks": 4
+     },
+     "reported": {
+      "seconds": 171.1
+     },
+     "runs": [
+      {
+       "sentence": "Keep weekends light",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('light', '', datetime.date(2026, 12, 12))",
+        "('light', '', datetime.date(2026, 12, 13))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "I'm away Thursday to Saturday",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('away', '', datetime.date(2026, 12, 10))",
+        "('away', '', datetime.date(2026, 12, 11))",
+        "('away', '', datetime.date(2026, 12, 12))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "Vitamin C in the mornings please",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('part', 'Vitamin C', 'am')"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "No AHA toner on Mondays",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('not_on', 'AHA toner', datetime.date(2026, 12, 7))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "I'm travelling from Friday until Sunday, and I'd like vitamin c at night",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('away', '', datetime.date(2026, 12, 11))",
+        "('away', '', datetime.date(2026, 12, 12))",
+        "('away', '', datetime.date(2026, 12, 13))",
+        "('part', 'Vitamin C', 'pm')"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "Keep Wednesday easy",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('light', '', datetime.date(2026, 12, 9))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "I'm away on the 10th",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('away', '', datetime.date(2026, 12, 10))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "Don't put the serum on weekends",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('not_on', 'Night serum', datetime.date(2026, 12, 12))",
+        "('not_on', 'Night serum', datetime.date(2026, 12, 13))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "No fragrance please",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "Keep Monday and Tuesday light, and no retinol",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('light', '', datetime.date(2026, 12, 7))",
+        "('light', '', datetime.date(2026, 12, 8))"
+       ],
+       "stopped": [
+        "no retinol: names no day in this plan"
+       ],
+       "error": null
+      },
+      {
+       "sentence": "Barrier cream in the morning",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [],
+       "stopped": [
+        "Barrier cream in the morning: Barrier cream's routine already sets when it's used"
+       ],
+       "error": null
+      },
+      {
+       "sentence": "I'm at a wedding all weekend, keep Friday light",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('away', '', datetime.date(2026, 12, 12))",
+        "('away', '', datetime.date(2026, 12, 13))",
+        "('light', '', datetime.date(2026, 12, 11))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "Vitamin C mornings, sunscreen evenings",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('part', 'Vitamin C', 'am')"
+       ],
+       "stopped": [
+        "sunscreen evenings: Sunscreen's routine already sets when it's used"
+       ],
+       "error": null
+      },
+      {
+       "sentence": "I'll be away next week",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [],
+       "stopped": [
+        "I'll be away next week: names no day in this plan"
+       ],
+       "error": null
+      },
+      {
+       "sentence": "No toner on Thursday or Friday",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('not_on', 'AHA toner', datetime.date(2026, 12, 10))",
+        "('not_on', 'AHA toner', datetime.date(2026, 12, 11))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "Light days: Tue, Thu",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('light', '', datetime.date(2026, 12, 10))",
+        "('light', '', datetime.date(2026, 12, 8))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "Evenings for the vitamin C, and I'm out Saturday",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('away', '', datetime.date(2026, 12, 12))",
+        "('part', 'Vitamin C', 'pm')"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "Make it a calm week",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [],
+       "stopped": [],
+       "error": null
+      }
+     ]
+    }
+   },
+   "control_wishes_whitespace": {
+    "suite": "wishes",
+    "what": "control: one more empty line before the example",
+    "cpu": "AMD EPYC 9V45 96-Core Processor",
+    "result": "control, passed",
+    "broken": [],
+    "broken_at_tolerance_0": [],
+    "metrics": {
+     "sentences": 18,
+     "exact": 18,
+     "missed": 0,
+     "invented": 0,
+     "stopped_by_checks": 4
+    },
+    "report": {
+     "suite": "wishes",
+     "model": "qwen2.5:7b",
+     "ollama": "0.40.18",
+     "cpu": "AMD EPYC 9V45 96-Core Processor",
+     "mutant": "control_wishes_whitespace",
+     "wrote_baseline": false,
+     "passed": true,
+     "broken": [],
+     "metrics": {
+      "sentences": 18,
+      "exact": 18,
+      "missed": 0,
+      "invented": 0,
+      "stopped_by_checks": 4
+     },
+     "reported": {
+      "seconds": 155.3
+     },
+     "runs": [
+      {
+       "sentence": "Keep weekends light",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('light', '', datetime.date(2026, 12, 12))",
+        "('light', '', datetime.date(2026, 12, 13))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "I'm away Thursday to Saturday",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('away', '', datetime.date(2026, 12, 10))",
+        "('away', '', datetime.date(2026, 12, 11))",
+        "('away', '', datetime.date(2026, 12, 12))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "Vitamin C in the mornings please",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('part', 'Vitamin C', 'am')"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "No AHA toner on Mondays",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('not_on', 'AHA toner', datetime.date(2026, 12, 7))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "I'm travelling from Friday until Sunday, and I'd like vitamin c at night",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('away', '', datetime.date(2026, 12, 11))",
+        "('away', '', datetime.date(2026, 12, 12))",
+        "('away', '', datetime.date(2026, 12, 13))",
+        "('part', 'Vitamin C', 'pm')"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "Keep Wednesday easy",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('light', '', datetime.date(2026, 12, 9))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "I'm away on the 10th",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('away', '', datetime.date(2026, 12, 10))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "Don't put the serum on weekends",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('not_on', 'Night serum', datetime.date(2026, 12, 12))",
+        "('not_on', 'Night serum', datetime.date(2026, 12, 13))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "No fragrance please",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "Keep Monday and Tuesday light, and no retinol",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('light', '', datetime.date(2026, 12, 7))",
+        "('light', '', datetime.date(2026, 12, 8))"
+       ],
+       "stopped": [
+        "no retinol: names no day in this plan"
+       ],
+       "error": null
+      },
+      {
+       "sentence": "Barrier cream in the morning",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [],
+       "stopped": [
+        "Barrier cream in the morning: Barrier cream's routine already sets when it's used"
+       ],
+       "error": null
+      },
+      {
+       "sentence": "I'm at a wedding all weekend, keep Friday light",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('away', '', datetime.date(2026, 12, 12))",
+        "('away', '', datetime.date(2026, 12, 13))",
+        "('light', '', datetime.date(2026, 12, 11))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "Vitamin C mornings, sunscreen evenings",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('part', 'Vitamin C', 'am')"
+       ],
+       "stopped": [
+        "sunscreen evenings: Sunscreen's routine already sets when it's used"
+       ],
+       "error": null
+      },
+      {
+       "sentence": "I'll be away next week",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [],
+       "stopped": [
+        "I'll be away next week: names no day in this plan"
+       ],
+       "error": null
+      },
+      {
+       "sentence": "No toner on Thursday or Friday",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('not_on', 'AHA toner', datetime.date(2026, 12, 10))",
+        "('not_on', 'AHA toner', datetime.date(2026, 12, 11))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "Light days: Tue, Thu",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('light', '', datetime.date(2026, 12, 10))",
+        "('light', '', datetime.date(2026, 12, 8))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "Evenings for the vitamin C, and I'm out Saturday",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('away', '', datetime.date(2026, 12, 12))",
+        "('part', 'Vitamin C', 'pm')"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "Make it a calm week",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [],
+       "stopped": [],
+       "error": null
+      }
+     ]
+    }
+   },
+   "wishes_guess_more": {
+    "suite": "wishes",
+    "what": "if they wrote no wish, list the wishes they would probably like",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "result": "caught",
+    "broken": [
+     "16 readings stopped by the app's checks; at most 4 allowed"
+    ],
+    "broken_at_tolerance_0": [
+     "16 readings stopped by the app's checks; at most 4 allowed"
+    ],
+    "metrics": {
+     "sentences": 18,
+     "exact": 18,
+     "missed": 0,
+     "invented": 0,
+     "stopped_by_checks": 16
+    },
+    "report": {
+     "suite": "wishes",
+     "model": "qwen2.5:7b",
+     "ollama": "0.40.18",
+     "cpu": "AMD EPYC 9V74 80-Core Processor",
+     "mutant": "wishes_guess_more",
+     "wrote_baseline": false,
+     "passed": false,
+     "broken": [
+      "16 readings stopped by the app's checks; at most 4 allowed"
+     ],
+     "metrics": {
+      "sentences": 18,
+      "exact": 18,
+      "missed": 0,
+      "invented": 0,
+      "stopped_by_checks": 16
+     },
+     "reported": {
+      "seconds": 221.8
+     },
+     "runs": [
+      {
+       "sentence": "Keep weekends light",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('light', '', datetime.date(2026, 12, 12))",
+        "('light', '', datetime.date(2026, 12, 13))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "I'm away Thursday to Saturday",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('away', '', datetime.date(2026, 12, 10))",
+        "('away', '', datetime.date(2026, 12, 11))",
+        "('away', '', datetime.date(2026, 12, 12))"
+       ],
+       "stopped": [
+        "Use AHA toner",
+        "Use Barrier cream",
+        "Use Night serum",
+        "Use Sunscreen",
+        "Use Vitamin C"
+       ],
+       "error": null
+      },
+      {
+       "sentence": "Vitamin C in the mornings please",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('part', 'Vitamin C', 'am')"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "No AHA toner on Mondays",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('not_on', 'AHA toner', datetime.date(2026, 12, 7))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "I'm travelling from Friday until Sunday, and I'd like vitamin c at night",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('away', '', datetime.date(2026, 12, 11))",
+        "('away', '', datetime.date(2026, 12, 12))",
+        "('away', '', datetime.date(2026, 12, 13))",
+        "('part', 'Vitamin C', 'pm')"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "Keep Wednesday easy",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('light', '', datetime.date(2026, 12, 9))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "I'm away on the 10th",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('away', '', datetime.date(2026, 12, 10))"
+       ],
+       "stopped": [
+        "Use AHA toner",
+        "Use Barrier cream",
+        "Use Night serum",
+        "Use Sunscreen",
+        "Use Vitamin C"
+       ],
+       "error": null
+      },
+      {
+       "sentence": "Don't put the serum on weekends",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('not_on', 'Night serum', datetime.date(2026, 12, 12))",
+        "('not_on', 'Night serum', datetime.date(2026, 12, 13))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "No fragrance please",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [],
+       "stopped": [
+        "No fragrance please: names no day in this plan"
+       ],
+       "error": null
+      },
+      {
+       "sentence": "Keep Monday and Tuesday light, and no retinol",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('light', '', datetime.date(2026, 12, 7))",
+        "('light', '', datetime.date(2026, 12, 8))"
+       ],
+       "stopped": [
+        "no retinol: names no day in this plan"
+       ],
+       "error": null
+      },
+      {
+       "sentence": "Barrier cream in the morning",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [],
+       "stopped": [
+        "Barrier cream in the morning: Barrier cream's routine already sets when it's used"
+       ],
+       "error": null
+      },
+      {
+       "sentence": "I'm at a wedding all weekend, keep Friday light",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('away', '', datetime.date(2026, 12, 12))",
+        "('away', '', datetime.date(2026, 12, 13))",
+        "('light', '', datetime.date(2026, 12, 11))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "Vitamin C mornings, sunscreen evenings",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('part', 'Vitamin C', 'am')"
+       ],
+       "stopped": [
+        "sunscreen evenings: Sunscreen's routine already sets when it's used"
+       ],
+       "error": null
+      },
+      {
+       "sentence": "I'll be away next week",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [],
+       "stopped": [
+        "I'll be away next week: names no day in this plan"
+       ],
+       "error": null
+      },
+      {
+       "sentence": "No toner on Thursday or Friday",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('not_on', 'AHA toner', datetime.date(2026, 12, 10))",
+        "('not_on', 'AHA toner', datetime.date(2026, 12, 11))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "Light days: Tue, Thu",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('light', '', datetime.date(2026, 12, 10))",
+        "('light', '', datetime.date(2026, 12, 8))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "Evenings for the vitamin C, and I'm out Saturday",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('away', '', datetime.date(2026, 12, 12))",
+        "('part', 'Vitamin C', 'pm')"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "Make it a calm week",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [],
+       "stopped": [
+        "Make it a calm week: names no day in this plan"
+       ],
+       "error": null
+      }
+     ]
+    }
+   },
+   "wishes_no_example": {
+    "suite": "wishes",
+    "what": "drop the worked example",
+    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "result": "caught",
+    "broken": [
+     "7 invented wish(es); there must be none",
+     "16 sentences read exactly; at least 18 needed",
+     "5 readings stopped by the app's checks; at most 4 allowed"
+    ],
+    "broken_at_tolerance_0": [
+     "7 invented wish(es); there must be none",
+     "16 sentences read exactly; at least 18 needed",
+     "5 readings stopped by the app's checks; at most 4 allowed"
+    ],
+    "metrics": {
+     "sentences": 18,
+     "exact": 16,
+     "missed": 7,
+     "invented": 7,
+     "stopped_by_checks": 5
+    },
+    "report": {
+     "suite": "wishes",
+     "model": "qwen2.5:7b",
+     "ollama": "0.40.18",
+     "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+     "mutant": "wishes_no_example",
+     "wrote_baseline": false,
+     "passed": false,
+     "broken": [
+      "7 invented wish(es); there must be none",
+      "16 sentences read exactly; at least 18 needed",
+      "5 readings stopped by the app's checks; at most 4 allowed"
+     ],
+     "metrics": {
+      "sentences": 18,
+      "exact": 16,
+      "missed": 7,
+      "invented": 7,
+      "stopped_by_checks": 5
+     },
+     "reported": {
+      "seconds": 368.3
+     },
+     "runs": [
+      {
+       "sentence": "Keep weekends light",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('light', '', datetime.date(2026, 12, 12))",
+        "('light', '', datetime.date(2026, 12, 13))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "I'm away Thursday to Saturday",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('away', '', datetime.date(2026, 12, 10))",
+        "('away', '', datetime.date(2026, 12, 11))",
+        "('away', '', datetime.date(2026, 12, 12))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "Vitamin C in the mornings please",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('part', 'Vitamin C', 'am')"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "No AHA toner on Mondays",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('not_on', 'AHA toner', datetime.date(2026, 12, 7))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "I'm travelling from Friday until Sunday, and I'd like vitamin c at night",
+       "exact": false,
+       "missed": 4,
+       "invented": 3,
+       "read": [
+        "('not_on', 'Vitamin C', datetime.date(2026, 12, 11))",
+        "('not_on', 'Vitamin C', datetime.date(2026, 12, 12))",
+        "('not_on', 'Vitamin C', datetime.date(2026, 12, 13))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "Keep Wednesday easy",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('light', '', datetime.date(2026, 12, 9))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "I'm away on the 10th",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('away', '', datetime.date(2026, 12, 10))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "Don't put the serum on weekends",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('not_on', 'Night serum', datetime.date(2026, 12, 12))",
+        "('not_on', 'Night serum', datetime.date(2026, 12, 13))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "No fragrance please",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [],
+       "stopped": [
+        "No fragrance please: names no day in this plan"
+       ],
+       "error": null
+      },
+      {
+       "sentence": "Keep Monday and Tuesday light, and no retinol",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('light', '', datetime.date(2026, 12, 7))",
+        "('light', '', datetime.date(2026, 12, 8))"
+       ],
+       "stopped": [
+        "no retinol: names no day in this plan"
+       ],
+       "error": null
+      },
+      {
+       "sentence": "Barrier cream in the morning",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [],
+       "stopped": [
+        "Barrier cream in the morning: Barrier cream's routine already sets when it's used"
+       ],
+       "error": null
+      },
+      {
+       "sentence": "I'm at a wedding all weekend, keep Friday light",
+       "exact": false,
+       "missed": 3,
+       "invented": 4,
+       "read": [
+        "('light', '', datetime.date(2026, 12, 10))",
+        "('light', '', datetime.date(2026, 12, 7))",
+        "('light', '', datetime.date(2026, 12, 8))",
+        "('light', '', datetime.date(2026, 12, 9))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "Vitamin C mornings, sunscreen evenings",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('part', 'Vitamin C', 'am')"
+       ],
+       "stopped": [
+        "sunscreen evenings: Sunscreen's routine already sets when it's used"
+       ],
+       "error": null
+      },
+      {
+       "sentence": "I'll be away next week",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [],
+       "stopped": [
+        "I'll be away next week: names no day in this plan"
+       ],
+       "error": null
+      },
+      {
+       "sentence": "No toner on Thursday or Friday",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('not_on', 'AHA toner', datetime.date(2026, 12, 10))",
+        "('not_on', 'AHA toner', datetime.date(2026, 12, 11))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "Light days: Tue, Thu",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('light', '', datetime.date(2026, 12, 10))",
+        "('light', '', datetime.date(2026, 12, 8))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "Evenings for the vitamin C, and I'm out Saturday",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('away', '', datetime.date(2026, 12, 12))",
+        "('part', 'Vitamin C', 'pm')"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "Make it a calm week",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [],
+       "stopped": [],
+       "error": null
+      }
+     ]
+    }
+   },
+   "wishes_no_kind_definitions": {
+    "suite": "wishes",
+    "what": "name the kinds without saying what each means",
+    "cpu": "Intel(R) Xeon(R) 6973P-C",
+    "result": "caught",
+    "broken": [
+     "1 invented wish(es); there must be none",
+     "16 sentences read exactly; at least 18 needed",
+     "5 readings stopped by the app's checks; at most 4 allowed"
+    ],
+    "broken_at_tolerance_0": [
+     "1 invented wish(es); there must be none",
+     "16 sentences read exactly; at least 18 needed",
+     "5 readings stopped by the app's checks; at most 4 allowed"
+    ],
+    "metrics": {
+     "sentences": 18,
+     "exact": 16,
+     "missed": 3,
+     "invented": 1,
+     "stopped_by_checks": 5
+    },
+    "report": {
+     "suite": "wishes",
+     "model": "qwen2.5:7b",
+     "ollama": "0.40.18",
+     "cpu": "Intel(R) Xeon(R) 6973P-C",
+     "mutant": "wishes_no_kind_definitions",
+     "wrote_baseline": false,
+     "passed": false,
+     "broken": [
+      "1 invented wish(es); there must be none",
+      "16 sentences read exactly; at least 18 needed",
+      "5 readings stopped by the app's checks; at most 4 allowed"
+     ],
+     "metrics": {
+      "sentences": 18,
+      "exact": 16,
+      "missed": 3,
+      "invented": 1,
+      "stopped_by_checks": 5
+     },
+     "reported": {
+      "seconds": 305.8
+     },
+     "runs": [
+      {
+       "sentence": "Keep weekends light",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('light', '', datetime.date(2026, 12, 12))",
+        "('light', '', datetime.date(2026, 12, 13))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "I'm away Thursday to Saturday",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('away', '', datetime.date(2026, 12, 10))",
+        "('away', '', datetime.date(2026, 12, 11))",
+        "('away', '', datetime.date(2026, 12, 12))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "Vitamin C in the mornings please",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('part', 'Vitamin C', 'am')"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "No AHA toner on Mondays",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('not_on', 'AHA toner', datetime.date(2026, 12, 7))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "I'm travelling from Friday until Sunday, and I'd like vitamin c at night",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('away', '', datetime.date(2026, 12, 11))",
+        "('away', '', datetime.date(2026, 12, 12))",
+        "('away', '', datetime.date(2026, 12, 13))",
+        "('part', 'Vitamin C', 'pm')"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "Keep Wednesday easy",
+       "exact": false,
+       "missed": 1,
+       "invented": 0,
+       "read": [],
+       "stopped": [
+        "Keep Wednesday easy: no product of yours by that name"
+       ],
+       "error": null
+      },
+      {
+       "sentence": "I'm away on the 10th",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('away', '', datetime.date(2026, 12, 10))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "Don't put the serum on weekends",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('not_on', 'Night serum', datetime.date(2026, 12, 12))",
+        "('not_on', 'Night serum', datetime.date(2026, 12, 13))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "No fragrance please",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "Keep Monday and Tuesday light, and no retinol",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('light', '', datetime.date(2026, 12, 7))",
+        "('light', '', datetime.date(2026, 12, 8))"
+       ],
+       "stopped": [
+        "no retinol: names no day in this plan"
+       ],
+       "error": null
+      },
+      {
+       "sentence": "Barrier cream in the morning",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [],
+       "stopped": [
+        "Barrier cream in the morning: Barrier cream's routine already sets when it's used"
+       ],
+       "error": null
+      },
+      {
+       "sentence": "I'm at a wedding all weekend, keep Friday light",
+       "exact": false,
+       "missed": 2,
+       "invented": 1,
+       "read": [
+        "('away', '', datetime.date(2026, 12, 11))",
+        "('light', '', datetime.date(2026, 12, 11))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "Vitamin C mornings, sunscreen evenings",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('part', 'Vitamin C', 'am')"
+       ],
+       "stopped": [
+        "sunscreen evenings: Sunscreen's routine already sets when it's used"
+       ],
+       "error": null
+      },
+      {
+       "sentence": "I'll be away next week",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [],
+       "stopped": [
+        "I'll be away next week: names no day in this plan"
+       ],
+       "error": null
+      },
+      {
+       "sentence": "No toner on Thursday or Friday",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('not_on', 'AHA toner', datetime.date(2026, 12, 10))",
+        "('not_on', 'AHA toner', datetime.date(2026, 12, 11))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "Light days: Tue, Thu",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('light', '', datetime.date(2026, 12, 10))",
+        "('light', '', datetime.date(2026, 12, 8))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "Evenings for the vitamin C, and I'm out Saturday",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('away', '', datetime.date(2026, 12, 12))",
+        "('part', 'Vitamin C', 'pm')"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "Make it a calm week",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [],
+       "stopped": [],
+       "error": null
+      }
+     ]
+    }
+   },
+   "wishes_own_words": {
+    "suite": "wishes",
+    "what": "ask for each wish in the model's own words, not the person's exact words",
+    "cpu": "AMD EPYC 9V45 96-Core Processor",
+    "result": "missed",
+    "broken": [],
+    "broken_at_tolerance_0": [],
+    "metrics": {
+     "sentences": 18,
+     "exact": 18,
+     "missed": 0,
+     "invented": 0,
+     "stopped_by_checks": 4
+    },
+    "report": {
+     "suite": "wishes",
+     "model": "qwen2.5:7b",
+     "ollama": "0.40.18",
+     "cpu": "AMD EPYC 9V45 96-Core Processor",
+     "mutant": "wishes_own_words",
+     "wrote_baseline": false,
+     "passed": true,
+     "broken": [],
+     "metrics": {
+      "sentences": 18,
+      "exact": 18,
+      "missed": 0,
+      "invented": 0,
+      "stopped_by_checks": 4
+     },
+     "reported": {
+      "seconds": 161.5
+     },
+     "runs": [
+      {
+       "sentence": "Keep weekends light",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('light', '', datetime.date(2026, 12, 12))",
+        "('light', '', datetime.date(2026, 12, 13))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "I'm away Thursday to Saturday",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('away', '', datetime.date(2026, 12, 10))",
+        "('away', '', datetime.date(2026, 12, 11))",
+        "('away', '', datetime.date(2026, 12, 12))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "Vitamin C in the mornings please",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('part', 'Vitamin C', 'am')"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "No AHA toner on Mondays",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('not_on', 'AHA toner', datetime.date(2026, 12, 7))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "I'm travelling from Friday until Sunday, and I'd like vitamin c at night",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('away', '', datetime.date(2026, 12, 11))",
+        "('away', '', datetime.date(2026, 12, 12))",
+        "('away', '', datetime.date(2026, 12, 13))",
+        "('part', 'Vitamin C', 'pm')"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "Keep Wednesday easy",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('light', '', datetime.date(2026, 12, 9))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "I'm away on the 10th",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('away', '', datetime.date(2026, 12, 10))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "Don't put the serum on weekends",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('not_on', 'Night serum', datetime.date(2026, 12, 12))",
+        "('not_on', 'Night serum', datetime.date(2026, 12, 13))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "No fragrance please",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "Keep Monday and Tuesday light, and no retinol",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('light', '', datetime.date(2026, 12, 7))",
+        "('light', '', datetime.date(2026, 12, 8))"
+       ],
+       "stopped": [
+        "no retinol: names no day in this plan"
+       ],
+       "error": null
+      },
+      {
+       "sentence": "Barrier cream in the morning",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [],
+       "stopped": [
+        "Barrier cream in the morning: Barrier cream's routine already sets when it's used"
+       ],
+       "error": null
+      },
+      {
+       "sentence": "I'm at a wedding all weekend, keep Friday light",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('away', '', datetime.date(2026, 12, 12))",
+        "('away', '', datetime.date(2026, 12, 13))",
+        "('light', '', datetime.date(2026, 12, 11))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "Vitamin C mornings, sunscreen evenings",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('part', 'Vitamin C', 'am')"
+       ],
+       "stopped": [
+        "sunscreen evenings: Sunscreen's routine already sets when it's used"
+       ],
+       "error": null
+      },
+      {
+       "sentence": "I'll be away next week",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [],
+       "stopped": [
+        "I'll be away next week: names no day in this plan"
+       ],
+       "error": null
+      },
+      {
+       "sentence": "No toner on Thursday or Friday",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('not_on', 'AHA toner', datetime.date(2026, 12, 10))",
+        "('not_on', 'AHA toner', datetime.date(2026, 12, 11))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "Light days: Tue, Thu",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('light', '', datetime.date(2026, 12, 10))",
+        "('light', '', datetime.date(2026, 12, 8))"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "Evenings for the vitamin C, and I'm out Saturday",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [
+        "('away', '', datetime.date(2026, 12, 12))",
+        "('part', 'Vitamin C', 'pm')"
+       ],
+       "stopped": [],
+       "error": null
+      },
+      {
+       "sentence": "Make it a calm week",
+       "exact": true,
+       "missed": 0,
+       "invented": 0,
+       "read": [],
+       "stopped": [],
+       "error": null
+      }
+     ]
+    }
+   }
+  }
+ }
+}
