@@ -1044,6 +1044,7 @@ Every non-trivial architecture decision, the alternatives rejected, and why. Ent
     - Each sentence's expected reading is written down before any model sees it.
     - The run happens once, and the result is published as it comes. No fixes come in between, and none before job applications go out.
   - Each sentence is published only with its writer's agreement, and without their name.
+  - **The result,** run on 2026-12-24: 2 of 10 read exactly (D-067).
 - **A bug the demo recording found, fixed before the tag:**
   - **What happened:** the model copied the prompt's list of the week's dates into "not understood". The review then listed those dates under "Couldn't use", as if the person had written them. The checks applied to wishes, but not to that list.
   - **The fix:** anything shown back as the person's words must now be in their text. Otherwise it goes to the trace only.
@@ -1195,3 +1196,55 @@ Every non-trivial architecture decision, the alternatives rejected, and why. Ent
   - **An LLM judge:** every number compared is exact, counted by code. A judge would add its own noise and need a bigger model.
   - **Caching the model with `actions/cache`:** pulling it takes about 20 seconds, and a 4.7 GB cache would push the other jobs' caches out of the repository's 10 GB.
   - **Tolerances set before measuring:** they would hide real changes or fail on noise. They come from the controls instead.
+
+## D-067 — Other people's wish sentences, run once: 2 of 10 read exactly
+
+- **Date / phase:** 2026-12-24 · after Phase 12 · **Accepted**
+- **What was run:** the test D-063 set up, under the rules it set before any sentence was collected.
+  - **The writers:** 10 people who aren't developers each wrote one sentence. They were given the same week and products as the developer's 18 sentences: Monday 7 to Sunday 13 December, with Vitamin C, Night serum, AHA toner, Barrier cream and Sunscreen.
+  - **What they were told:** what the box is for, but no example sentences. The app's own example is almost word for word in the developer's set, so showing it would have brought those sentences back.
+  - **Consent:** each writer agreed to publication without their name. Only the sentences are published.
+  - **The answer key:** the developer wrote down each sentence's expected reading before any of the three models read it (`docs/benchmarks/wishes-outside.json`). Six sentences could reasonably be read two ways, and one reading was chosen for each, listed below, so anyone can score them another way.
+  - **The run:** once, on 2026-12-24, with `app/agent/wishes.py` exactly as tagged `wishes-reader-v1` (the script checks), on all three models. The result is published as it came (`docs/benchmarks/wishes-outside-2026-12-24.json`).
+- **Result** (20 expected wishes in all, counting each day separately):
+
+  | Model | Sentences read exactly | Wishes missed | Wishes invented, past the checks | Stopped by the checks |
+  |---|---|---|---|---|
+  | **qwen2.5:7b** | **2 of 10** | 8 of 20 | 13 | 12 |
+  | qwen2.5:3b | 3 of 10 | 13 of 20 | 21 | 14 |
+  | llama3.2:3b | 2 of 10 | 17 of 20 | 11 | 35 |
+
+  On the developer's 18 sentences the same reader scored 18 of 18 with none invented (D-062).
+- **The judgment calls in the key** (the chosen reading first):
+  1. sleeping over at a friend's on Thursday, bringing products: not away (or away Thursday)
+  2. "skip the aha this week": the toner off all 7 days (or only its own days, Monday and Thursday)
+  3. a trip Friday to Sunday, "friday night might be too tired": away Friday to Sunday and Friday light (or light Friday to Sunday)
+  4. a date Friday night, "no aha … before then. can i do my aha earlier in the week?": the toner off Thursday (or Monday to Thursday, or nothing)
+  5. "move my night serum to tuesday thursday saturday": nothing, since the app can't move a product (or the serum off the other four days)
+  6. two nights at a boyfriend's with "just the essentials": Wednesday and Thursday light (or away)
+- **qwen2.5:7b, sentence by sentence:**
+  - **Right, or the same plan (4):** two were exact. Two missed only on the key's strictness and would give the same plan:
+    - It kept the toner off Monday to Friday instead of all week. The toner is never due at the weekend.
+    - It left out "Friday light" on a Friday she is away.
+  - **The other reading of a judgment call (1):** the two nights at a boyfriend's came out as away, not light.
+  - **Wrong (4):**
+    - **"make saturday and sunday night as simple as possible but dont remove anything important":** it kept the night serum off both days. The product check let this through, because "sunday **night**" shares a word with "**Night** serum".
+    - **"going to the beach on tuesday and saturday … pls make sure i dont forget sunscreen":** it marked both days away. Away days get no sessions, so the plan would drop the sunscreen she asked for.
+    - **"can we move my night serum to tuesday thursday saturday instead?":** it kept the serum off exactly those three days. It also made Monday and Thursday light, from "monday and thursday are fine for aha".
+    - **The date night:** the check dropped the toner wish, because its words ("no aha … before then") name no day; Friday is in another part of the sentence.
+  - **Partly wrong (1):** "monday night im going out so i'll probably do my skincare earlier" became Monday light, and the sleepover became away Thursday, the other reading.
+- **What it shows:**
+  - **The checks stop words the person didn't write, not wrong readings of words they did.** They confirm that a quote is in the text and names a day or a product. They can't tell whether the kind or the days are right. "Invented 0" on the developer's sentences was a property of those sentences, not a guarantee.
+  - **The product check is too loose:** any word of 3 letters or more from a product's name counts, so "night" names Night serum.
+  - **The day check can drop a real wish** when the day is in another part of the sentence.
+  - **People asked for much that the four kinds can't hold:** reminders (4 of 10), moving a product to other days (3), what to pack, doing skincare earlier, alternating two products. The developer's sentences made the four kinds look like enough.
+  - **The smaller models did worse overall.** qwen2.5:3b read one more sentence exactly but missed 13 wishes and invented 21; it read "skip the aha this week" as away all week.
+- **What changes now: the claims, not the code.** The README and walkthrough say what this test found. As D-063 decided, no fix comes before job applications go out.
+- **Next, after that:**
+  - **Fixes:** a stricter product check, a way to move a product to other days, and a reader that doesn't treat "out all day" as away.
+  - **These 10 sentences then become ones the code was fixed against,** like the developer's 18. Measuring the fixes needs new sentences from other people, under the same rules.
+- **Rejected:**
+  - **Scoring again with the other readings as the headline:** the key was set before the run so that it couldn't be fitted to the answers afterwards. Each sentence's reading is published, so anyone can score it their own way.
+  - **Running again, or fixing first, before publishing:** the rule was one run, published as it came.
+  - **Leaving out sentences that ask for things the app doesn't do:** real people wrote them, and finding nothing to plan around is an answer the reader has to give.
+  - **Adding the sentences to the AI quality gate now** (D-066): every later change would be measured against these 10, which would make them a second set the code is fitted to. They can join the gate once new outside sentences exist to measure the fixes.
