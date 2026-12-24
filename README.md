@@ -28,6 +28,8 @@ Local models do three jobs here, and each was measured against something simpler
 
 Anything that decides what's safe or allowed is plain code: ingredient matching, the flags and their sources, the planner's rules, and what's written to Google Calendar. Nothing reaches your calendar until you approve the week.
 
+Whenever the planner or wish reader changes, CI runs the real model on both test sets and fails the change if it does worse than before ([AI quality gate](#ai-quality-gate)).
+
 Everything runs on free tools: local Postgres, a local LLM via Ollama, free-tier GPUs for fine-tuning, and Google's free Calendar API quota. No paid API keys.
 
 ## Status
@@ -66,7 +68,7 @@ The cleanup model is the bottleneck. Its slowest scans are repetition loops that
 ```
 backend/   FastAPI API, SQLAlchemy + Alembic, latency metrics. app/ingredients/ is the matching engine;
            data/cosing/ holds the ingredient data snapshot; app/agent/ is the routine planner;
-           app/mcp_server/ is the read-only MCP server.
+           app/mcp_server/ is the read-only MCP server; evals/ is the AI quality gate and its test sets.
 mobile/    Expo (React Native, TypeScript) app
 ml/        OCR-cleanup model: training data, QLoRA script, Colab notebook, evaluation. Own environment.
 infra/     Local setup scripts
@@ -305,7 +307,34 @@ GitHub Actions runs `.github/workflows/ci.yml` on every push to `main` and every
 - **App:** typecheck, lint, tests, a full iOS bundle as a build check, and npm audit.
 - **Secrets:** gitleaks over the whole history.
 
-Every action is pinned to a commit, and the workflow can only read the repository. The end-to-end flows and anything needing Ollama's models run on the Mac only; their tests skip themselves elsewhere.
+Every action is pinned to a commit, and the workflow can only read the repository. The end-to-end flows and the tests that need Ollama's models run on the Mac only; those tests skip themselves elsewhere. The model's own evaluations run in CI in a second workflow, the AI quality gate below.
+
+## AI quality gate
+
+The tests above use a scripted fake model, so they can't tell when a prompt gets worse. `.github/workflows/ai-quality.yml` runs the real one (`backend/evals/`, DECISION_LOG.md D-066).
+
+Whenever a pull request or a push to `main` changes the AI's code (`backend/app/agent/`, `backend/evals/`, the settings or the packages), GitHub runs qwen2.5:7b in Ollama on its CPU runners. It runs both test sets and compares the result with `backend/evals/baseline.json`:
+
+| Test set | The gate fails if | Baseline |
+|---|---|---|
+| Wishes: the 18 sentences | any wish is invented, fewer sentences are read exactly, or the app's checks stop more readings | 18 of 18 exact, 0 invented, 4 stopped |
+| Planner: the 9 test weeks | fewer weeks finish, or, on the weeks finished in both, the plans ask more questions or leave out more than 1 extra turn | 9 of 9 finished, 7 questions, 13 turns left out |
+
+- **It caught 6 of 10 deliberately broken prompts and passed all 7 harmless edits.** `backend/evals/mutants.py` breaks the prompts on purpose, in memory: it removes a step, blanks the tool descriptions, or tells the reader to guess.
+  - **Caught:** every break that lost a week or invented a wish.
+  - **Missed:** two breaks removed the planner's steps and changed no more than an empty line did, because on these weeks the tools' `next` lists carry the plan. One break's effect depended on the processor, and one changed none of the 18 readings.
+- **The tolerance is measured, not chosen.** The controls change only whitespace. The most any of them moved a number became that number's tolerance: 1 turn left out for the planner, 0 for everything else. With no tolerance the gate would have caught 8 of 10, but it would also have failed a harmless edit.
+- **Every runner uses the same CPU code.** GitHub's runners mix processors with and without AVX-512, and Ollama loads a different build of llama.cpp for each. The two builds gave different plans on unchanged code. Every job now runs the AVX2 build and checks that it did. After that, unchanged code gave the same result in 10 runs on 4 processor models.
+- **The baseline is recorded on GitHub's runners, not the Mac.** On CPU the planner asks 7 questions and leaves out 13 turns; on the M5 it asks 6 and leaves out 12.
+- **It takes** 4 to 7 minutes for the wishes and 27 to 53 for the planner, run in parallel.
+- **Why "stopped by the checks" is a rule:** the first mutant run on the Mac missed a prompt that told the model to guess wishes. The model guessed 7, and the app's checks stopped them all, so the person's result looked perfect. The model was still worse, and the gate now says so.
+- **Run it by hand:**
+  - with Ollama running: `make ai-gate`, and `make ai-mutants` to break the prompts
+  - from GitHub's Actions tab: record a new baseline (`write_baseline`), run each test set 3 times (`noise`), or run the broken prompts (`mutants`)
+  - to judge a mutants run's downloaded reports again, for example after changing a tolerance: `cd backend && .venv/bin/python -m evals.mutants --tally <folder>`
+- **When a change makes the AI better,** record a new baseline from the Actions tab and commit it, so the gain can't quietly be lost later.
+
+**Limits.** The test sets are small and written by the developer, and so are the broken prompts. The planner's weeks rarely need the prompt's steps, so removing a step can go unnoticed. The gate detects the AI getting worse than its baseline. It doesn't show that the baseline is good. Details and results: DECISION_LOG.md D-066 and `docs/benchmarks/ai-gate-2026-12-24.json`.
 
 ## API so far
 
