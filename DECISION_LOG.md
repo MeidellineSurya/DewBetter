@@ -1248,3 +1248,15 @@ Every non-trivial architecture decision, the alternatives rejected, and why. Ent
   - **Running again, or fixing first, before publishing:** the rule was one run, published as it came.
   - **Leaving out sentences that ask for things the app doesn't do:** real people wrote them, and finding nothing to plan around is an answer the reader has to give.
   - **Adding the sentences to the AI quality gate now** (D-066): every later change would be measured against these 10, which would make them a second set the code is fitted to. They can join the gate once new outside sentences exist to measure the fixes.
+
+## D-068 — Fixing the wish reader now, with the fixes chosen before the new sentences were read
+
+- **Date / phase:** 2026-12-24 · after Phase 12 · **Accepted**
+- **Changes D-063's timing.** D-063 held every fix until job applications go out. The developer chose to fix now instead: "2 of 10, then a fresh measure after the fixes" says more than the 2 of 10 alone. The rest of D-063 still holds: other people's sentences, an answer key written before any model reads them, one run on frozen code, published as it comes.
+- **The fixes, chosen from D-067 before any of the new sentences were read, and no others:**
+  1. **The product check ignores day and time words in a product's name.** "night" no longer names Night serum, so "sunday night" can't become a serum wish. "the serum" still names it.
+  2. **"Away" means no skincare at all.** The model is told that if the person will still use some products that day, it isn't away. The wording comes from the first 10 sentences only: the beach, a day out and a night elsewhere with products.
+  3. **A day named elsewhere in the same sentence counts.** A day wish's words still have to quote the person, but the day may be anywhere in the sentence they come from, as in "tues and wed so i'll be up late, super simple those nights".
+  4. **A new kind: a product only on some days** ("move my night serum to tuesday thursday saturday"). The model reads the days the person named; code keeps the product off the plan's other days, so the planner needs nothing new.
+- **What was measured as each fix went in:** the developer's 18 sentences and the first 10 from other people, now one set of 28 (`evals/sentences.py`). Those 10 are a set the code is fixed against from here on, as D-067 said they would be. The AI quality gate (D-066) runs all 28.
+- **The fair measure:** 20 new sentences from other people. The rule for them is that their writers didn't write or see the first 10. They arrived before the fixes were written, so the fix list above was set first, and the answer key was written before any code changed. The test runs once, on the reader tagged `wishes-reader-v2`, and is published as it comes.
