@@ -19,6 +19,7 @@ on:
       - backend/app/config.py
       - backend/requirements.txt
       - .github/workflows/ai-quality.yml
+      - .github/actions/start-model/**
   push:
     branches: [main]
     paths:
@@ -27,6 +28,7 @@ on:
       - backend/app/config.py
       - backend/requirements.txt
       - .github/workflows/ai-quality.yml
+      - .github/actions/start-model/**
   workflow_dispatch:
     inputs:
       write_baseline:
@@ -85,11 +87,9 @@ jobs:
           cache-dependency-path: backend/requirements.txt
       - name: Install the pinned packages
         run: pip install -r requirements.txt
-      - name: Pull the model the app ships
-        run: |
-          model=$(python -c "from app.config import get_settings; print(get_settings().planner_model)")
-          curl --fail --silent --show-error http://localhost:11434/api/pull \
-            -d "{\"model\": \"$model\", \"stream\": false}"
+      - uses: ./.github/actions/start-model
+        with:
+          container: ${{ job.services.ollama.id }}
       - name: Run the gate
         run: >-
           python -m evals.gate --suite ${{ matrix.suite }}
@@ -157,11 +157,9 @@ jobs:
           cache: pip
           cache-dependency-path: backend/requirements.txt
       - run: pip install -r requirements.txt
-      - name: Pull the model the app ships
-        run: |
-          model=$(python -c "from app.config import get_settings; print(get_settings().planner_model)")
-          curl --fail --silent --show-error http://localhost:11434/api/pull \
-            -d "{\"model\": \"$model\", \"stream\": false}"
+      - uses: ./.github/actions/start-model
+        with:
+          container: ${{ job.services.ollama.id }}
       # Exit 1 means the gate caught the mutant, which is the point; only 2 (couldn't run) fails.
       - name: Run the gate on the broken prompt
         run: |

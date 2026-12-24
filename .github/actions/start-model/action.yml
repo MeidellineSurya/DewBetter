@@ -1,0 +1,43 @@
+name: Start the model the app ships
+description: >-
+  Make Ollama run the same CPU code on every runner, then pull and load the planner model.
+  GitHub's runners have different CPUs, and Ollama loads the fastest llama.cpp code each one
+  supports: "zen4" with AVX-512 on some, "haswell" with AVX2 on others. The two round
+  differently, so the same model on the same week gave a different plan (DECISION_LOG.md D-066).
+  Every runner supports AVX2, so every runner gets the "haswell" code.
+
+inputs:
+  container:
+    description: The Ollama service container's id
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Keep only the AVX2 ("haswell") CPU code
+      shell: bash
+      run: |
+        docker exec "${{ inputs.container }}" sh -ec '
+          cd /usr/lib/ollama
+          test -f libggml-cpu-haswell.so
+          find . -maxdepth 1 -name "libggml-cpu-*.so" ! -name libggml-cpu-haswell.so -delete
+          ls libggml-cpu-*.so'
+    - name: Pull the model and load it
+      shell: bash
+      working-directory: backend
+      run: |
+        model=$(python -c "from app.config import get_settings; print(get_settings().planner_model)")
+        curl --fail --silent --show-error http://localhost:11434/api/pull \
+          -d "{\"model\": \"$model\", \"stream\": false}"
+        curl --fail --silent --show-error http://localhost:11434/api/generate \
+          -d "{\"model\": \"$model\", \"prompt\": \"\"}" > /dev/null
+    - name: Check the model runs on the AVX2 code
+      shell: bash
+      run: |
+        info=$(docker logs "${{ inputs.container }}" 2>&1 | grep "system_info" | tail -1)
+        echo "$info"
+        grep -q "AVX2 = 1" <<< "$info"
+        if grep -q "AVX512" <<< "$info"; then
+          echo "::error::The model loaded AVX-512 code; results wouldn't match the baseline"
+          exit 1
+        fi

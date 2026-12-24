@@ -62,6 +62,17 @@ def ollama_version(model: str) -> str:
 # --- reporting -----------------------------------------------------------------------------------
 
 
+def cpu_name() -> str:
+    """The processor's name, so each report says which kind of machine it came from. In CI,
+    every runner is made to run the same CPU code (.github/actions/start-model)."""
+    cpuinfo = Path("/proc/cpuinfo")
+    if cpuinfo.exists():
+        for line in cpuinfo.read_text().splitlines():
+            if line.startswith("model name"):
+                return line.split(":", 1)[1].strip()
+    return platform.processor() or platform.machine()
+
+
 def table(suite: str, result: dict, recorded: dict, broken: list[str]) -> str:
     """The run against the baseline, as markdown, for the terminal and GitHub's job summary:
     the numbers compared first, then the others."""
@@ -90,7 +101,12 @@ def write_baseline(path: Path, suite: str, model: str, ollama: str, result: dict
         "model": model,
         "metrics": result["metrics"],
         "tolerance": tolerance,
-        "recorded": {"date": date.today().isoformat(), "where": where, "ollama": ollama},
+        "recorded": {
+            "date": date.today().isoformat(),
+            "where": where,
+            "cpu": cpu_name(),
+            "ollama": ollama,
+        },
     }
     if suite == "planner":
         baseline[suite]["per_week"] = per_week(result["runs"])
@@ -165,6 +181,7 @@ def main(argv: list[str] | None = None) -> int:
             "suite": args.suite,
             "model": args.model,
             "ollama": ollama,
+            "cpu": cpu_name(),
             "mutant": args.mutant,
             "wrote_baseline": args.write_baseline,
             "passed": passed,
