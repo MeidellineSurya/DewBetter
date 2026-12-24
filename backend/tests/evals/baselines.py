@@ -1,6 +1,7 @@
 """Baselines and runs for the gate's tests, shaped like the real ones (D-066)."""
 
 from evals.rules import NO_TOLERANCE, per_week
+from evals.sentences import CASES
 from evals.weeks import scenarios
 
 MODEL = "qwen2.5:7b"
@@ -51,7 +52,8 @@ def planner_baseline(outcomes: list = CI_WEEKS, **tolerance: int) -> dict:
     }
 
 
-WISHES_METRICS = {"sentences": 18, "exact": 18, "missed": 0, "invented": 0, "stopped_by_checks": 4}
+WISHES_METRICS = {"sentences": 28, "exact": 18, "missed": 0, "invented": 0, "stopped_by_checks": 4}
+SENTENCES = [sentence for sentence, _ in CASES]
 
 
 def wishes_run(**changes: int) -> dict:
@@ -62,5 +64,6 @@ def wishes_baseline(**tolerance: int) -> dict:
     return {
         "model": MODEL,
         "metrics": WISHES_METRICS,
+        "per_sentence": dict.fromkeys(SENTENCES, True),
         "tolerance": {**NO_TOLERANCE["wishes"], **tolerance},
     }

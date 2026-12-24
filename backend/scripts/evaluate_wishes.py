@@ -2,11 +2,12 @@
 
 Run from backend/, with Ollama running and the models pulled:
     .venv/bin/python scripts/evaluate_wishes.py [--models qwen2.5:7b qwen2.5:3b llama3.2:3b]
-    .venv/bin/python scripts/evaluate_wishes.py --cases ../docs/benchmarks/wishes-outside.json
+    .venv/bin/python scripts/evaluate_wishes.py --cases ../docs/benchmarks/wishes-outside-round-2.json
 
-The sentences below were written by the developer, and the reply shape and checks were changed
-while looking at them, so a score on them measures fit to them. --cases runs sentences other
-people wrote instead (D-063). The rules for that run are set before it:
+By default it runs the 28 sentences in evals/sentences.py: the developer's 18 and the first 10
+from other people. The reader was changed while looking at them (D-062, D-068), so a score on
+them measures fit to them. --cases runs sentences other people wrote instead (D-063). The rules
+for that run are set before it:
   - each sentence's expected reading is written down before any model sees it
   - the wish-reading code must be exactly as tagged in OUTSIDE_TAG; the script refuses otherwise
   - it runs once, and the result is published as it comes, with no fixes in between
@@ -64,7 +65,7 @@ def main() -> None:
     parser.add_argument("--models", nargs="+", default=["qwen2.5:7b", "qwen2.5:3b", "llama3.2:3b"])
     parser.add_argument("--cases", type=Path, help="sentences other people wrote (D-063)")
     args = parser.parse_args()
-    cases, written_by = CASES, "the developer"
+    cases, written_by = CASES, "the developer (18) and the first 10 from other people"
     if args.cases:
         if not reader_is_frozen():
             sys.exit(

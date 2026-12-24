@@ -70,16 +70,18 @@ def test_record_a_baseline_then_pass_against_it(
     assert gate.main([*args, "--write-baseline", "--report", str(report)]) == 0
     written = json.loads(report.read_text())
     assert written["wrote_baseline"] and written["passed"] is None
-    assert len(written["runs"]) == 18  # each sentence's outcome, to check the baseline by
+    assert len(written["runs"]) == len(CASES)
     recorded = json.loads(baseline.read_text())["wishes"]
-    nothing_to_read = sum(1 for _, wanted in CASES if not wanted["items"])
+    nothing_to_read = [sentence for sentence, wanted in CASES if not wanted["items"]]
     assert recorded["metrics"] == {
-        "sentences": 18,
-        "exact": nothing_to_read,  # a reader that reads nothing is right only where there's nothing
-        "missed": 27,
+        "sentences": len(CASES),
+        "exact": len(nothing_to_read),  # reading nothing is right only where there's nothing
+        "missed": sum(len(wanted["items"]) for _, wanted in CASES),
         "invented": 0,
         "stopped_by_checks": 0,
     }
+    # each sentence's outcome, so a baseline for other sentences can't be compared
+    assert recorded["per_sentence"] == {s: s in nothing_to_read for s, _ in CASES}
     assert recorded["tolerance"] == {"exact": 1, "stopped_by_checks": 0}  # kept, and completed
 
     assert gate.main(args) == 0
@@ -152,9 +154,15 @@ def test_a_planner_that_never_finishes_fails_the_gate(
     [
         {},
         {"wishes": {**WISHES, "model": "qwen2.5:3b"}},
-        {"wishes": {**WISHES, "metrics": {"sentences": 18, "exact": 18}}},
+        {"wishes": {**WISHES, "metrics": {"sentences": 28, "exact": 18}}},
+        {"wishes": {**WISHES, "per_sentence": {"Keep weekends light": True}}},
     ],
-    ids=["no baseline", "another model's baseline", "a baseline from before a rule"],
+    ids=[
+        "no baseline",
+        "another model's baseline",
+        "a baseline from before a rule",
+        "a baseline for other sentences",
+    ],
 )
 def test_without_a_comparable_baseline_the_gate_doesnt_run(
     tmp_path: Path, saved: dict, ollama_ready: None, monkeypatch: pytest.MonkeyPatch

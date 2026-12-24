@@ -14,7 +14,7 @@ The baseline (evals/baseline.json) is recorded where the gate runs, on GitHub's 
 because a model can answer differently on another machine. Recording it keeps the tolerances,
 which are set by hand from the mutants' controls. Record it again when the test sets change.
 Exit status: 0 passed, 1 a rule was broken, 2 the gate couldn't run (no Ollama, no model, or no
-baseline for this model and these test weeks).
+baseline for this model and these test weeks or sentences).
 """
 
 import argparse
@@ -31,6 +31,7 @@ import httpx2 as httpx
 from app.config import get_settings
 from evals import mutants
 from evals.rules import NO_TOLERANCE, WORDS, broken_rules, compared, per_week
+from evals.sentences import CASES
 from evals.suites import planner_suite, wishes_suite
 from evals.weeks import scenarios
 
@@ -110,6 +111,8 @@ def write_baseline(path: Path, suite: str, model: str, ollama: str, result: dict
     }
     if suite == "planner":
         baseline[suite]["per_week"] = per_week(result["runs"])
+    if suite == "wishes":
+        baseline[suite]["per_sentence"] = {r["sentence"]: r["exact"] for r in result["runs"]}
     path.write_text(json.dumps(baseline, indent=2) + "\n")
 
 
@@ -131,6 +134,8 @@ def comparable_baseline(args: argparse.Namespace) -> dict:
         raise GateCantRun(f"The {args.suite} baseline has no {', '.join(missing)}: record it again")
     if args.suite == "planner" and set(recorded.get("per_week", {})) != set(scenarios()):
         raise GateCantRun("The planner baseline isn't for these test weeks: record it again")
+    if args.suite == "wishes" and set(recorded.get("per_sentence", {})) != {s for s, _ in CASES}:
+        raise GateCantRun("The wishes baseline isn't for these sentences: record it again")
     return recorded
 
 

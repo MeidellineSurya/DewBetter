@@ -1,4 +1,4 @@
-"""Running a model on the test sets: the planner on the 9 weeks, the wish reader on the 18
+"""Running a model on the test sets: the planner on the 9 weeks, the wish reader on the 28
 sentences. Shared by the evaluation scripts and the AI quality gate (D-055, D-062, D-066).
 
 Each run prints one line as it goes, so a long run shows progress.
@@ -148,8 +148,8 @@ def read_wishes(model: str, cases: list[tuple[str, dict]]) -> dict:
 
 
 def wishes_suite(model: str) -> dict:
-    """The model on the 18 developer-written sentences. The numbers the gate compares, and
-    every sentence's outcome."""
+    """The model on the 28 sentences: the developer's 18 and the first 10 from other people. The
+    numbers the gate compares, and every sentence's outcome."""
     result = read_wishes(model, CASES)
     runs = result["runs"]
     return {
