@@ -20,10 +20,10 @@ Local models do three jobs here, and each was measured against something simpler
   - A ReAct agent (qwen2.5:7b, nine tools, a loop of about 150 lines) was measured against a plain rules planner on 9 test weeks. The rules matched or beat it on every week, and they're instant.
   - Run again at the app's settings, every plan came out the same. Sampled five times per week, the 7B finished 43 of 45 runs.
   - Code checks every rule, so the agent's plans are valid only because nothing else gets through. Details: [Routine planner](#routine-planner).
-- **Reading what people write: yes, once code checks it.**
+- **Reading what people write: only partly.**
   - "I'm away Sunday, keep Wednesday light" becomes wishes the planner keeps. One model call reads them, and code keeps a wish only if it traces back to the person's words.
-  - On 18 test sentences, the first version invented 62 wishes. The final one reads all 18 exactly and invents none, because the checks stop what the model makes up.
-  - The developer wrote those sentences. Sentences from other people come next, run once on frozen code (D-063).
+  - On the developer's 18 test sentences, the first version invented 62 wishes. The final one reads all 18 exactly and invents none.
+  - **On 10 sentences from other people, run once on frozen code, it read 2 exactly, and 13 wrong wishes got past the checks** (D-067). For example, it read two beach days as away days, which would drop the sunscreen the person asked for. The checks stop words the person didn't write, not wrong readings of words they did.
 - **Cleaning up OCR text: yes.** A 0.5B model fine-tuned with QLoRA turns Tesseract's output into an ingredient list. On 60 real label photos checked by hand, it scores F1 0.752, against 0.646 for the rule-based splitter. A whole scan takes 1.17 s at p50 on an M5.
 
 Anything that decides what's safe or allowed is plain code: ingredient matching, the flags and their sources, the planner's rules, and what's written to Google Calendar. Nothing reaches your calendar until you approve the week.
@@ -231,7 +231,7 @@ The agent is real and inspectable, but on weeks this size its value is in its tr
 - **Away days get no sessions.** The rest are preferences: the planner may not finish while one it could keep isn't kept. One the rules don't allow, like a toner due on Mondays, is explained instead.
 - **You see what was understood before approving.** Without the model, the wishes are shown as not used.
 
-Measured on 18 sentences holding 27 wishes (`make evaluate-wishes`):
+Measured on the developer's 18 sentences, holding 27 wishes (`make evaluate-wishes`):
 
 | Model | Sentences read exactly | Wishes missed | Wishes invented | Stopped by the checks |
 |---|---|---|---|---|
@@ -239,7 +239,23 @@ Measured on 18 sentences holding 27 wishes (`make evaluate-wishes`):
 | qwen2.5:3b | 15 of 18 | 4 | 0 | 9 |
 | llama3.2:3b | 14 of 18 | 11 | 0 | 27 |
 
-"Invented 0" holds because of the checks. The first version, without them, had the 7B model inventing 62 wishes, for example away days for "no fragrance please". The sentences were written by the developer, not by users, so this is a small test, not proof. The next test uses sentences other people write, run once on frozen code and published as it comes (`--cases`, D-063).
+"Invented 0" there holds because of the checks. The first version, without them, had the 7B model inventing 62 wishes, for example away days for "no fragrance please".
+
+**Then 10 people who aren't developers wrote one sentence each,** for the same week and products. Each sentence's expected reading was written down before any model read it, and the test ran once on the reader as tagged (`--cases`, D-063, D-067):
+
+| Model | Sentences read exactly | Wishes missed | Wishes invented, past the checks | Stopped by the checks |
+|---|---|---|---|---|
+| **qwen2.5:7b** | **2 of 10** | 8 of 20 | 13 | 12 |
+| qwen2.5:3b | 3 of 10 | 13 of 20 | 21 | 14 |
+| llama3.2:3b | 2 of 10 | 17 of 20 | 11 | 35 |
+
+- **The checks catch made-up words, not wrong readings.** They confirm that a wish quotes the person and names a day or a product. They can't tell whether the kind or the days are right:
+  - "going to the beach on tuesday and saturday… pls make sure i dont forget sunscreen" became two away days, with no sessions at all on those days.
+  - "move my night serum to tuesday thursday saturday" kept the serum off exactly those days.
+- **The product check is too loose:** "saturday and sunday night" named Night serum, through the word "night".
+- **People asked for what the four kinds can't hold,** most often reminders (4 of 10) and moving a product to other days (3 of 10).
+- **For the 7B, sentence by sentence:** four came out right or would give the same plan, four were clearly wrong, one took the other reading of a judgment call in the key, and one was partly wrong. D-067 lists every judgment call, so anyone can score them another way.
+- **No fix comes before job applications go out** (D-063). After the fixes, these sentences become ones the code was fixed against, so new sentences from other people will be needed to measure them.
 
 ## MCP server
 
