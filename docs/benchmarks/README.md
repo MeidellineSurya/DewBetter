@@ -115,6 +115,17 @@ Measured with `backend/scripts/evaluate_wishes.py` (`make evaluate-wishes`). Eac
 - With the checks, no model invented a wish. "Stopped by the checks" was 4, 9 and 26 readings, then 4, 9 and 27.
 - **Sentences from other people** run with `--cases FILE`, once, and only if `backend/app/agent/wishes.py` matches the tag `wishes-reader-v1`. They're saved as `wishes-outside-<date>.json`.
 
+## 2026-12-24: sentences from other people, run once (DECISION_LOG.md D-067)
+
+10 people who aren't developers each wrote one sentence for the same week and products. The expected readings, written down before the run, are in `wishes-outside.json`. The reader was `wishes-reader-v1`, on an Apple M5 with Ollama 0.40.18.
+
+| File | qwen2.5:7b | qwen2.5:3b | llama3.2:3b |
+|---|---|---|---|
+| `wishes-outside-2026-12-24.json` | 2 of 10 exact, 8 of 20 missed, 13 invented | 3 of 10, 13 missed, 21 invented | 2 of 10, 17 missed, 11 invented |
+
+- **"Invented" here means a wish kept past the checks** that isn't in the expected reading: a wrong kind or wrong days, from words the person did write. The checks stopped 12, 14 and 35 readings.
+- **Each sentence's entry** has what each model read and what the checks stopped, so anyone can score the judgment calls listed in D-067 another way.
+
 # AI quality gate in CI
 
 The 18 wish sentences and the 9 test weeks, run by `.github/workflows/ai-quality.yml` on GitHub's CPU runners, plus the broken prompts and the controls from `backend/evals/mutants.py`. All runs used qwen2.5:7b with Ollama 0.40.18 at temperature 0. Each report is judged against `backend/evals/baseline.json`. Decisions: DECISION_LOG.md D-066.

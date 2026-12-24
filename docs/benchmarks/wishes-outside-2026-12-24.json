@@ -1,0 +1,490 @@
+{
+ "date": "2026-12-24",
+ "sentences_by": "other people (wishes-outside.json)",
+ "models": {
+  "qwen2.5:7b": {
+   "summary": {
+    "exact": "2/10",
+    "wishes_expected": 20,
+    "missed": 8,
+    "invented": 13,
+    "stopped": 12,
+    "seconds": 57.3
+   },
+   "runs": [
+    {
+     "sentence": "monday night im going out so i'll probably do my skincare earlier. thursday im sleeping over at my friend's place so remind me to bring my products lol. might skip the night serum if i get home too late",
+     "exact": false,
+     "missed": 0,
+     "invented": 2,
+     "read": [
+      "('away', '', datetime.date(2026, 12, 10))",
+      "('light', '', datetime.date(2026, 12, 7))"
+     ],
+     "stopped": [
+      "might skip the night serum if i get home too late: names no day in this plan"
+     ],
+     "error": null
+    },
+    {
+     "sentence": "gym every morning this week except wednesday. i'll shower after gym so do my morning skincare after that. also sunday im going out for a whole day so make sure sunscreen is included and remind me to reapply",
+     "exact": true,
+     "missed": 0,
+     "invented": 0,
+     "read": [],
+     "stopped": [
+      "gym every morning this week except wednesday: no product of yours by that name",
+      "i'll shower after gym so do my morning skincare after that: names no day in this plan",
+      "sunday im going out for a whole day so make sure sunscreen is included and remind me to reapply: Sunscreen's routine already sets when it's used"
+     ],
+     "error": null
+    },
+    {
+     "sentence": "my skin has been kinda irritated lately so can we skip the aha this week? also dont use vitamin c on the same night as the night serum, maybe alternate them. keep barrier cream every night pls",
+     "exact": false,
+     "missed": 2,
+     "invented": 0,
+     "read": [
+      "('not_on', 'AHA toner', datetime.date(2026, 12, 10))",
+      "('not_on', 'AHA toner', datetime.date(2026, 12, 11))",
+      "('not_on', 'AHA toner', datetime.date(2026, 12, 7))",
+      "('not_on', 'AHA toner', datetime.date(2026, 12, 8))",
+      "('not_on', 'AHA toner', datetime.date(2026, 12, 9))"
+     ],
+     "stopped": [
+      "dont use vitamin c on the same night as the night serum: names no day in this plan",
+      "keep barrier cream every night pls: names no day in this plan"
+     ],
+     "error": null
+    },
+    {
+     "sentence": "got exams tues and wed so i'll probably be up late. can u make the routine super simple those nights? maybe move my monday aha to sunday night if possible. also i usually forget sunscreen so remind me every morning",
+     "exact": true,
+     "missed": 0,
+     "invented": 0,
+     "read": [
+      "('light', '', datetime.date(2026, 12, 8))",
+      "('light', '', datetime.date(2026, 12, 9))",
+      "('not_on', 'AHA toner', datetime.date(2026, 12, 7))"
+     ],
+     "stopped": [
+      "also i usually forget sunscreen so remind me every morning: Sunscreen's routine already sets when it's used"
+     ],
+     "error": null
+    },
+    {
+     "sentence": "going to sydney friday morning and coming back sunday night. can u make sure i only need to pack the essentials? probably wont have much time for skincare while travelling. also friday night might be too tired for a full routine",
+     "exact": false,
+     "missed": 1,
+     "invented": 0,
+     "read": [
+      "('away', '', datetime.date(2026, 12, 11))",
+      "('away', '', datetime.date(2026, 12, 12))",
+      "('away', '', datetime.date(2026, 12, 13))"
+     ],
+     "stopped": [
+      "friday night might be too tired for a full routine: no product of yours by that name"
+     ],
+     "error": null
+    },
+    {
+     "sentence": "have a date on friday night!! wanna make sure my skin looks good so maybe no aha or anything that could irritate my skin before then. can i do my aha earlier in the week?",
+     "exact": false,
+     "missed": 1,
+     "invented": 0,
+     "read": [],
+     "stopped": [
+      "no aha or anything that could irritate my skin before then: names no day in this plan"
+     ],
+     "error": null
+    },
+    {
+     "sentence": "honestly i might be too lazy to do my full routine on the weekend \ud83d\ude2d can u make saturday and sunday night as simple as possible but dont remove anything important",
+     "exact": false,
+     "missed": 2,
+     "invented": 2,
+     "read": [
+      "('not_on', 'Night serum', datetime.date(2026, 12, 12))",
+      "('not_on', 'Night serum', datetime.date(2026, 12, 13))"
+     ],
+     "stopped": [],
+     "error": null
+    },
+    {
+     "sentence": "going to the beach on tuesday and saturday so i'll be outside a lot. pls make sure i dont forget sunscreen. also should i avoid using aha before those days??",
+     "exact": false,
+     "missed": 0,
+     "invented": 2,
+     "read": [
+      "('away', '', datetime.date(2026, 12, 12))",
+      "('away', '', datetime.date(2026, 12, 8))"
+     ],
+     "stopped": [
+      "pls make sure i dont forget sunscreen: names no day in this plan",
+      "also should i avoid using aha before those days??: names no day in this plan"
+     ],
+     "error": null
+    },
+    {
+     "sentence": "monday and thursday are fine for aha but can we move my night serum to tuesday thursday saturday instead? i prefer using vitamin c in the morning only. dont change the barrier cream tho",
+     "exact": false,
+     "missed": 0,
+     "invented": 5,
+     "read": [
+      "('light', '', datetime.date(2026, 12, 10))",
+      "('light', '', datetime.date(2026, 12, 7))",
+      "('not_on', 'Night serum', datetime.date(2026, 12, 10))",
+      "('not_on', 'Night serum', datetime.date(2026, 12, 12))",
+      "('not_on', 'Night serum', datetime.date(2026, 12, 8))",
+      "('part', 'Vitamin C', 'am')"
+     ],
+     "stopped": [],
+     "error": null
+    },
+    {
+     "sentence": "staying at my bfs place wednesday and thursday night so i'll only bring a few products. can u plan something with just the essentials for those 2 nights? back to normal routine friday",
+     "exact": false,
+     "missed": 2,
+     "invented": 2,
+     "read": [
+      "('away', '', datetime.date(2026, 12, 10))",
+      "('away', '', datetime.date(2026, 12, 9))"
+     ],
+     "stopped": [
+      "back to normal routine friday: no product of yours by that name"
+     ],
+     "error": null
+    }
+   ]
+  },
+  "qwen2.5:3b": {
+   "summary": {
+    "exact": "3/10",
+    "wishes_expected": 20,
+    "missed": 13,
+    "invented": 21,
+    "stopped": 14,
+    "seconds": 29.6
+   },
+   "runs": [
+    {
+     "sentence": "monday night im going out so i'll probably do my skincare earlier. thursday im sleeping over at my friend's place so remind me to bring my products lol. might skip the night serum if i get home too late",
+     "exact": false,
+     "missed": 0,
+     "invented": 1,
+     "read": [
+      "('away', '', datetime.date(2026, 12, 10))"
+     ],
+     "stopped": [
+      "monday night im going out so i'll probably do my skincare earlier: names no day in this plan"
+     ],
+     "error": null
+    },
+    {
+     "sentence": "gym every morning this week except wednesday. i'll shower after gym so do my morning skincare after that. also sunday im going out for a whole day so make sure sunscreen is included and remind me to reapply",
+     "exact": false,
+     "missed": 0,
+     "invented": 5,
+     "read": [
+      "('away', '', datetime.date(2026, 12, 10))",
+      "('away', '', datetime.date(2026, 12, 11))",
+      "('away', '', datetime.date(2026, 12, 12))",
+      "('away', '', datetime.date(2026, 12, 13))",
+      "('away', '', datetime.date(2026, 12, 7))"
+     ],
+     "stopped": [
+      "make sure sunscreen is included: names no day in this plan",
+      "remind me to reapply: names no day in this plan"
+     ],
+     "error": null
+    },
+    {
+     "sentence": "my skin has been kinda irritated lately so can we skip the aha this week? also dont use vitamin c on the same night as the night serum, maybe alternate them. keep barrier cream every night pls",
+     "exact": false,
+     "missed": 7,
+     "invented": 7,
+     "read": [
+      "('away', '', datetime.date(2026, 12, 10))",
+      "('away', '', datetime.date(2026, 12, 11))",
+      "('away', '', datetime.date(2026, 12, 12))",
+      "('away', '', datetime.date(2026, 12, 13))",
+      "('away', '', datetime.date(2026, 12, 7))",
+      "('away', '', datetime.date(2026, 12, 8))",
+      "('away', '', datetime.date(2026, 12, 9))"
+     ],
+     "stopped": [
+      "dont use vitamin c on the same night as the night serum, maybe alternate them: names no day in this plan",
+      "keep barrier cream every night pls: names no day in this plan"
+     ],
+     "error": null
+    },
+    {
+     "sentence": "got exams tues and wed so i'll probably be up late. can u make the routine super simple those nights? maybe move my monday aha to sunday night if possible. also i usually forget sunscreen so remind me every morning",
+     "exact": true,
+     "missed": 0,
+     "invented": 0,
+     "read": [
+      "('light', '', datetime.date(2026, 12, 8))",
+      "('light', '', datetime.date(2026, 12, 9))",
+      "('not_on', 'AHA toner', datetime.date(2026, 12, 7))"
+     ],
+     "stopped": [
+      "can u make the routine super simple those nights: names no day in this plan",
+      "also i usually forget sunscreen so remind me every morning: names no day in this plan"
+     ],
+     "error": null
+    },
+    {
+     "sentence": "going to sydney friday morning and coming back sunday night. can u make sure i only need to pack the essentials? probably wont have much time for skincare while travelling. also friday night might be too tired for a full routine",
+     "exact": false,
+     "missed": 3,
+     "invented": 0,
+     "read": [
+      "('away', '', datetime.date(2026, 12, 11))"
+     ],
+     "stopped": [
+      "probably wont have much time for skincare while travelling: names no day in this plan"
+     ],
+     "error": null
+    },
+    {
+     "sentence": "have a date on friday night!! wanna make sure my skin looks good so maybe no aha or anything that could irritate my skin before then. can i do my aha earlier in the week?",
+     "exact": false,
+     "missed": 1,
+     "invented": 1,
+     "read": [
+      "('not_on', 'AHA toner', datetime.date(2026, 12, 11))"
+     ],
+     "stopped": [
+      "can i do my aha earlier in the week?: names no day in this plan"
+     ],
+     "error": null
+    },
+    {
+     "sentence": "honestly i might be too lazy to do my full routine on the weekend \ud83d\ude2d can u make saturday and sunday night as simple as possible but dont remove anything important",
+     "exact": true,
+     "missed": 0,
+     "invented": 0,
+     "read": [
+      "('light', '', datetime.date(2026, 12, 12))",
+      "('light', '', datetime.date(2026, 12, 13))"
+     ],
+     "stopped": [],
+     "error": null
+    },
+    {
+     "sentence": "going to the beach on tuesday and saturday so i'll be outside a lot. pls make sure i dont forget sunscreen. also should i avoid using aha before those days??",
+     "exact": true,
+     "missed": 0,
+     "invented": 0,
+     "read": [],
+     "stopped": [
+      "going to the beach on tuesday and saturday so i'll be outside a lot: no product of yours by that name",
+      "also should i avoid using aha before those days?: names no day in this plan",
+      "pls make sure i dont forget sunscreen: names no day in this plan"
+     ],
+     "error": null
+    },
+    {
+     "sentence": "monday and thursday are fine for aha but can we move my night serum to tuesday thursday saturday instead? i prefer using vitamin c in the morning only. dont change the barrier cream tho",
+     "exact": false,
+     "missed": 0,
+     "invented": 5,
+     "read": [
+      "('away', '', datetime.date(2026, 12, 10))",
+      "('away', '', datetime.date(2026, 12, 7))",
+      "('not_on', 'Night serum', datetime.date(2026, 12, 10))",
+      "('not_on', 'Night serum', datetime.date(2026, 12, 12))",
+      "('not_on', 'Night serum', datetime.date(2026, 12, 8))",
+      "('part', 'Vitamin C', 'am')"
+     ],
+     "stopped": [
+      "monday and thursday are fine for aha but can we move my night serum to tuesday thursday saturday instead? i prefer using vitamin c in the morning only. dont change the barrier cream tho: names no day in this plan"
+     ],
+     "error": null
+    },
+    {
+     "sentence": "staying at my bfs place wednesday and thursday night so i'll only bring a few products. can u plan something with just the essentials for those 2 nights? back to normal routine friday",
+     "exact": false,
+     "missed": 2,
+     "invented": 2,
+     "read": [
+      "('away', '', datetime.date(2026, 12, 10))",
+      "('away', '', datetime.date(2026, 12, 9))"
+     ],
+     "stopped": [
+      "back to normal routine friday: no product of yours by that name"
+     ],
+     "error": null
+    }
+   ]
+  },
+  "llama3.2:3b": {
+   "summary": {
+    "exact": "2/10",
+    "wishes_expected": 20,
+    "missed": 17,
+    "invented": 11,
+    "stopped": 35,
+    "seconds": 33.7
+   },
+   "runs": [
+    {
+     "sentence": "monday night im going out so i'll probably do my skincare earlier. thursday im sleeping over at my friend's place so remind me to bring my products lol. might skip the night serum if i get home too late",
+     "exact": true,
+     "missed": 0,
+     "invented": 0,
+     "read": [],
+     "stopped": [
+      "{\"words\": \"monday night im going out so im probably doing my skincare earlier\", \"kind\": \"evening\", \"product\": \"\", \"days\": [\"Monday\"]}",
+      "{\"words\": \"thursday im sleeping over at my friends place so remind me to bring my products lol\", \"kind\": \"away\", \"product\": \"\", \"days\": [\"Thursday\"]}",
+      "might skip the night serum if i get home too late: Night serum's routine already sets when it's used"
+     ],
+     "error": null
+    },
+    {
+     "sentence": "gym every morning this week except wednesday. i'll shower after gym so do my morning skincare after that. also sunday im going out for a whole day so make sure sunscreen is included and remind me to reapply",
+     "exact": true,
+     "missed": 0,
+     "invented": 0,
+     "read": [],
+     "stopped": [
+      "{\"words\": \"shower after gym, morning skincare\", \"kind\": \"morning\", \"product\": \"\", \"days\": [\"Monday\", \"Friday\", \"Saturday\", \"Sunday\"]}",
+      "{\"words\": \"sunscreen included and remind to reapply\", \"kind\": \"not_on\", \"product\": \"Sunscreen\", \"days\": [\"Sunday\"]}",
+      "{\"words\": \"gym Wednesday\", \"kind\": \"away\", \"product\": \"\", \"days\": [\"Wednesday\"]}",
+      "gym every morning this week except Wednesday: no product of yours by that name"
+     ],
+     "error": null
+    },
+    {
+     "sentence": "my skin has been kinda irritated lately so can we skip the aha this week? also dont use vitamin c on the same night as the night serum, maybe alternate them. keep barrier cream every night pls",
+     "exact": false,
+     "missed": 7,
+     "invented": 0,
+     "read": [],
+     "stopped": [
+      "{\"words\": \"skip AHA toner this week\", \"kind\": \"away\", \"product\": \"\", \"days\": [\"Monday\", \"Tuesday\", \"Wednesday\", \"Thursday\", \"Friday\", \"Saturday\", \"Sunday\"]}",
+      "{\"words\": \"alternate vitamin C and night serum\", \"kind\": \"not_on\", \"product\": \"\", \"days\": [\"Monday\", \"Tuesday\", \"Wednesday\", \"Thursday\", \"Friday\", \"Saturday\", \"Sunday\"]}",
+      "{\"words\": \"use barrier cream every night\", \"kind\": \"not_on\", \"product\": \"Barrier cream\", \"days\": [\"Monday\", \"Tuesday\", \"Wednesday\", \"Thursday\", \"Friday\", \"Saturday\", \"Sunday\"]}"
+     ],
+     "error": null
+    },
+    {
+     "sentence": "got exams tues and wed so i'll probably be up late. can u make the routine super simple those nights? maybe move my monday aha to sunday night if possible. also i usually forget sunscreen so remind me every morning",
+     "exact": false,
+     "missed": 2,
+     "invented": 2,
+     "read": [
+      "('away', '', datetime.date(2026, 12, 8))",
+      "('away', '', datetime.date(2026, 12, 9))",
+      "('not_on', 'AHA toner', datetime.date(2026, 12, 7))"
+     ],
+     "stopped": [
+      "{\"words\": \"super simple routine those nights\", \"kind\": \"evening\", \"product\": \"\", \"days\": [\"Tuesday\", \"Wednesday\"]}",
+      "{\"words\": \"simple routine\", \"kind\": \"not_on\", \"product\": \"\", \"days\": [\"Thursday\"]}",
+      "{\"words\": \"simple routine\", \"kind\": \"not_on\", \"product\": \"\", \"days\": [\"Friday\"]}",
+      "{\"words\": \"simple routine\", \"kind\": \"not_on\", \"product\": \"\", \"days\": [\"Saturday\"]}",
+      "{\"words\": \"simple routine\", \"kind\": \"not_on\", \"product\": \"\", \"days\": [\"Sunday\"]}",
+      "remind me every morning: names no day in this plan"
+     ],
+     "error": null
+    },
+    {
+     "sentence": "going to sydney friday morning and coming back sunday night. can u make sure i only need to pack the essentials? probably wont have much time for skincare while travelling. also friday night might be too tired for a full routine",
+     "exact": false,
+     "missed": 2,
+     "invented": 0,
+     "read": [
+      "('away', '', datetime.date(2026, 12, 11))",
+      "('away', '', datetime.date(2026, 12, 13))"
+     ],
+     "stopped": [
+      "{\"words\": \"only essentials\", \"kind\": \"not_on\", \"product\": \"\", \"days\": [\"Monday\", \"Tuesday\", \"Wednesday\", \"Thursday\", \"Friday\", \"Saturday\", \"Sunday\"]}",
+      "{\"words\": \"no time for full routine friday night\", \"kind\": \"not_on\", \"product\": \"\", \"days\": [\"Friday\"]}"
+     ],
+     "error": null
+    },
+    {
+     "sentence": "have a date on friday night!! wanna make sure my skin looks good so maybe no aha or anything that could irritate my skin before then. can i do my aha earlier in the week?",
+     "exact": false,
+     "missed": 1,
+     "invented": 0,
+     "read": [],
+     "stopped": [
+      "",
+      "have a date on friday night: no product of yours by that name",
+      "wanna make sure my skin looks good: names no day in this plan",
+      "maybe no AHA or anything that could irritate my skin before then: names no day in this plan",
+      "can i do my AHA earlier in the week: names no day in this plan"
+     ],
+     "error": null
+    },
+    {
+     "sentence": "honestly i might be too lazy to do my full routine on the weekend \ud83d\ude2d can u make saturday and sunday night as simple as possible but dont remove anything important",
+     "exact": false,
+     "missed": 2,
+     "invented": 0,
+     "read": [],
+     "stopped": [
+      "saturday and sunday night as simple as possible: no product of yours by that name",
+      "dont remove anything important: names no day in this plan"
+     ],
+     "error": null
+    },
+    {
+     "sentence": "going to the beach on tuesday and saturday so i'll be outside a lot. pls make sure i dont forget sunscreen. also should i avoid using aha before those days??",
+     "exact": false,
+     "missed": 0,
+     "invented": 2,
+     "read": [
+      "('away', '', datetime.date(2026, 12, 12))",
+      "('away', '', datetime.date(2026, 12, 8))"
+     ],
+     "stopped": [
+      "pls make sure i dont forget sunscreen: names no day in this plan",
+      "should i avoid using aha before those days: names no day in this plan"
+     ],
+     "error": null
+    },
+    {
+     "sentence": "monday and thursday are fine for aha but can we move my night serum to tuesday thursday saturday instead? i prefer using vitamin c in the morning only. dont change the barrier cream tho",
+     "exact": false,
+     "missed": 1,
+     "invented": 5,
+     "read": [
+      "('away', '', datetime.date(2026, 12, 10))",
+      "('away', '', datetime.date(2026, 12, 7))",
+      "('not_on', 'Night serum', datetime.date(2026, 12, 10))",
+      "('not_on', 'Night serum', datetime.date(2026, 12, 12))",
+      "('not_on', 'Night serum', datetime.date(2026, 12, 8))"
+     ],
+     "stopped": [
+      "{\"words\": \"use vitamin c in the morning only\", \"kind\": \"away\", \"product\": \"Vitamin C\", \"days\": [\"Monday\", \"Tuesday\", \"Wednesday\", \"Thursday\", \"Friday\", \"Saturday\", \"Sunday\"]}",
+      "{\"words\": \"dont change barrier cream\", \"kind\": \"away\", \"product\": \"Barrier cream\", \"days\": [\"Monday\", \"Tuesday\", \"Wednesday\", \"Thursday\", \"Friday\", \"Saturday\", \"Sunday\"]}"
+     ],
+     "error": null
+    },
+    {
+     "sentence": "staying at my bfs place wednesday and thursday night so i'll only bring a few products. can u plan something with just the essentials for those 2 nights? back to normal routine friday",
+     "exact": false,
+     "missed": 2,
+     "invented": 2,
+     "read": [
+      "('away', '', datetime.date(2026, 12, 10))",
+      "('away', '', datetime.date(2026, 12, 9))"
+     ],
+     "stopped": [
+      "{\"words\": \"retinol at night\", \"kind\": \"evening\", \"product\": \"Night serum\", \"days\": []}",
+      "{\"words\": \"toner at night\", \"kind\": \"evening\", \"product\": \"AHA toner\", \"days\": []}",
+      "{\"words\": \"sunscreen\", \"kind\": \"not_on\", \"product\": \"Sunscreen\", \"days\": [\"Wednesday\", \"Thursday\"]}",
+      "{\"words\": \"barrier cream\", \"kind\": \"not_on\", \"product\": \"Barrier cream\", \"days\": [\"Wednesday\", \"Thursday\"]}",
+      "{\"words\": \"vitamin c\", \"kind\": \"not_on\", \"product\": \"Vitamin C\", \"days\": [\"Wednesday\", \"Thursday\"]}",
+      "back to normal routine Friday: no product of yours by that name"
+     ],
+     "error": null
+    }
+   ]
+  }
+ },
+ "reader": "wishes-reader-v1"
+}
