@@ -950,7 +950,7 @@ Every non-trivial architecture decision, the alternatives rejected, and why. Ent
     - The reasons that hold:
       - The flows take several minutes, and they depend on the simulator's timing, so a flow can fail on a slow runner with nothing wrong in the code.
       - They also need the API, Postgres and Ollama running beside the simulator.
-  - **Anything needing Ollama and its models,** several GB. Those tests skip themselves.
+  - **Anything needing Ollama and its models,** several GB. Those tests skip themselves. (D-066 later runs the model's evaluations in CI, in their own workflow.)
   - **A native iOS build:** it needs a macOS runner too.
 - **Rejected:**
   - **A macOS runner for the end-to-end flows on every push:** see above. A nightly run that doesn't block pushes is worth adding once the flows wait on what the screen shows, never on fixed times.
@@ -1123,3 +1123,75 @@ Every non-trivial architecture decision, the alternatives rejected, and why. Ent
   - **A second, encrypted column for sensitive steps only:** each new step would have to choose the right column, and a wrong choice would be silent.
   - **Logging the gap and fixing it later:** the fix is small, and the claim that the person's words are encrypted was already in `docs/security.md`.
 
+## D-066 — An AI quality gate in CI: the real model on both test sets, and prompts broken on purpose
+
+- **Date / phase:** 2026-12-24 · after Phase 12 · **Accepted**
+- **Why:** CI's tests (D-061) give the agent a scripted fake model, so they check the code around the model, not the model's answers. The evaluation scripts (D-055, D-062, D-063) ran the real model, but only by hand on the Mac. So a worse prompt, tool description or model setting could merge with CI green.
+- **What runs** (`.github/workflows/ai-quality.yml`, `backend/evals/`):
+  - **When:** on a pull request or a push to `main` that changes `backend/app/agent/`, `backend/evals/`, the settings, the packages or the workflow. Not on every push: the planner's job takes 27 to 53 minutes on CPU.
+  - **Where:** GitHub's free Linux runners (the repository is public), with Ollama 0.40.18 as a service container and qwen2.5:7b pulled at the start, which takes about 20 seconds.
+  - **What:** the 18 wish sentences and the 9 test weeks, moved unchanged out of the two evaluation scripts into `backend/evals/` so that the scripts and the gate share them. The scripts behave as before.
+  - **No secrets, database or Google:** both test sets run in memory, as the scripts do.
+  - **Runtime, measured:** the wishes jobs take 4 to 7 minutes and the planner's 27 to 53, in parallel. The slowest broken prompt took 72 minutes, well inside the jobs' 3-hour limit.
+- **The rules** (`evals/rules.py`):
+  - **Wishes:**
+    - **No invented wish, ever.** It is the error D-062 exists to stop: the plan would follow something the person never asked for.
+    - **Sentences read exactly: at least the baseline's.**
+    - **Readings stopped by the app's checks: at most the baseline's.** Added after the first mutant run (below). The checks keep a guessing model's wishes out of the plan, so the person's result can look perfect while the model got worse. This rule notices.
+  - **Planner:**
+    - **Weeks finished: at least the baseline's.**
+    - **Questions and turns left out: at most the baseline's, counted on the weeks finished both in the baseline and in this run.** A week that isn't finished has no questions or turns to count. With totals, losing a week lowered both numbers, which could hide another week getting worse. So the baseline keeps each week's outcome (`per_week`), and a baseline for other test weeks refuses to run.
+  - **Tolerances:** the planner may leave out 1 more turn than the baseline; every other number must be as good. Both come from measuring harmless edits (below), not from a guess.
+  - **Reported, not compared:** time, model replies and refused calls. Time depends on the machine. Replies and refused calls are how the model got there, and the rules already compare what the person gets.
+  - **Exit status:** 0 passed, 1 a rule broke, 2 the gate couldn't run (no Ollama, no model, or no baseline for this model and these weeks). The baseline is checked before the run, so a run that can't be compared stops at once.
+- **The same model gave different plans on different runners, and every job now runs the same CPU code:**
+  - **Found when** the planner's baseline was recorded again on unchanged code: it left out 13 turns, not 14. Week 1 left out 1 turn instead of 2.
+  - **Why:** GitHub's runners are a mix of machines; some have AVX-512, others only AVX2. Ollama 0.40.18 carries several builds of llama.cpp's CPU code and loads the best one the processor supports: `zen4` with AVX-512, `haswell` with AVX2 only. The jobs' logs showed the two runs on different builds. The builds round differently, so even at temperature 0 the model can pick a different word, and the plan follows from there.
+  - **Fix:** Ollama has no setting to choose the CPU build (`OLLAMA_LLM_LIBRARY` only chooses among GPU libraries in this version). So `.github/actions/start-model` deletes every CPU build but `haswell` inside the Ollama container before the model loads. It then reads llama.cpp's `system_info` line and fails the job if AVX-512 code is in use. `haswell` because every runner has AVX2, and not every one has AVX-512. Each report also records the processor it ran on (`cpu`).
+  - **Checked:** after the fix, unchanged code ran 5 times for each test set, on 4 processor models: Intel Xeon Platinum 8573C, Intel Xeon 6975P-C, and AMD EPYC 9V45 and 9V74. Every run gave the same result, week by week (`docs/benchmarks/ai-gate-2026-12-24.json`).
+  - **What it costs:** AVX2 code is slower. The planner's job took 18 to 26 minutes on AVX-512 and takes 27 to 53 now.
+- **The baseline** (`backend/evals/baseline.json`) **is recorded on GitHub's runners, not the Mac:**
+  - On the M5 (Metal) the planner asks 6 questions and leaves out 12 turns, the D-055 numbers. On the runners' AVX2 code it asks 7 and leaves out 13 (14 on AVX-512 code). All 9 weeks finish everywhere.
+  - The wishes are the same on all three: 18 of 18 exact, 0 invented, 4 stopped by the checks. Their baseline was recorded on AVX-512 code before the fix, and all 5 runs on AVX2 code matched it, so it stands.
+  - **When a change makes the AI better,** the baseline is recorded again from the Actions tab (`write_baseline`) and committed with the change, so the gain can't be lost later without the gate failing.
+- **Does the gate catch a worse prompt?** `evals/mutants.py` holds 10 deliberate breaks and 7 controls:
+  - **How:** each one changes the prompt or tool descriptions in memory with `unittest.mock.patch`, never in a file. So `app/agent/wishes.py` stays identical to the tag `wishes-reader-v1`, and the one-time test on other people's sentences (D-063) can still run.
+  - **No silent no-ops:** each break checks that the text it changes still exists, so a later prompt edit can't turn it into a change that does nothing.
+  - **Controls:** harmless edits, whitespace only: an empty line in four different places, and a newline at the end of each prompt. The most any control moves a compared number the wrong way becomes that number's tolerance. So every harmless edit passes, and the tolerance is measured, not chosen. `python -m evals.mutants --tally` prints this spread and judges every report again against the committed baseline, so changing a tolerance needs no new run.
+  - **First run, on the Mac:** it caught 8 of 10, and both controls it had then passed. Of the two misses:
+    - **`wishes_guess_more` was a gap in the gate.** Told to guess wishes the person probably has, the model guessed 7 across 3 sentences. The app's checks stopped all of them, so nothing was invented and every sentence still read exactly. Readings stopped went from 4 to 11, and that number wasn't compared. It is now, and the rule catches this break.
+    - **`wishes_own_words` changed nothing.** Asked for its own words instead of the person's, the model gave exactly the same 18 readings as with the real prompt. No gate can catch a change that doesn't change the output.
+  - **First run in CI** (2026-12-23, AVX-512 code, totals, one control per test set): it caught 6 of 10, but the planner's control failed. With one extra empty line, the planner ran out of its 40 replies on the six-product week and didn't finish it. Two changes came from this: the comparison on weeks finished in both, and more controls, so that the tolerance comes from several harmless edits, not one.
+  - **In CI after the fix** (2026-12-24, all on AVX2 code, `docs/benchmarks/ai-gate-2026-12-24.json`):
+    - **Controls:** the 3 wishes controls gave the same 18 readings. Of the 4 planner controls, one left out 1 more turn on week 1. The other 3 did better on the six-product week: 2 questions and 2 turns left out, against 3 and 4. No control lost a week or asked more questions. So the planner's turns left out get a tolerance of 1, and everything else 0.
+    - **It caught 6 of 10, and all 7 controls passed:**
+      - `planner_text_calls_allowed` lost 2 weeks
+      - `planner_no_next_list` lost the six-product week
+      - `planner_no_ask_step` lost "busy, but free nearby"
+      - `wishes_no_example` invented 7 wishes and read 16 of 18 exactly
+      - `wishes_no_kind_definitions` invented 1 and read 16 of 18 exactly
+      - `wishes_guess_more` had 16 readings stopped by the checks, against 4
+    - **Every lost week, in both CI runs, used up its 40 replies without a finished plan.**
+    - **The 4 misses:**
+      - **`planner_no_busy_step` and `planner_no_steps`:** their only change on the 9 weeks was week 1 leaving out 2 turns instead of 1, the same change one empty line made. On these weeks the prompt's numbered steps barely matter. The tools' `next` lists and the rules carry the plan, as D-055 designed. A gate can't tell these breaks from whitespace without a test week where a step changes the plan.
+      - **`planner_blank_tool_descriptions`:** week 1 left out 1 more turn, and the six-product week did better. On AVX-512 code it lost the "two routines, no calendar" week and was caught; on AVX2 code it finished every week. So catching it depended on the processor.
+      - **`wishes_own_words`:** the same 18 readings, as on the Mac.
+    - **With no tolerance** it would have caught 8 of 10 but failed 1 of the 7 harmless edits. A gate that fails on whitespace gets ignored, so 6 of 10 with every control passing is the number that counts.
+- **Limits, honestly:**
+  - **The test sets are small, and the developer wrote them,** like the broken prompts. A catch rate says how the gate does against breaks someone thought of, not against every way a prompt can get worse.
+  - **The planner's weeks are thin where the prompt matters.** Two of the misses changed the prompt's steps and nothing measurable followed. Weeks that need each step would make those breaks visible.
+  - **The tolerance comes from 4 harmless edits on the planner.** Another may move a number further. If a harmless change fails the gate, the tally shows by how much; the tolerance is raised and the reason recorded here. A break that costs exactly 1 turn passes.
+  - **It compares with a baseline.** It finds the AI getting worse, not whether the baseline is good. D-055 and D-063 say how good it is.
+  - **Temperature 0 follows one path.** A change can pass here and still do worse when sampled; D-063's sampled runs are the check for that, run by hand.
+  - **What it doesn't measure, it can't protect,** for example the wording of a plan's questions.
+- **Rejected:**
+  - **A self-hosted runner on the Mac,** which would be faster with Metal: on a public repository, a pull request from a fork could run its code on it.
+  - **qwen2.5:3b in CI because it's faster:** it would test a model the app doesn't ship.
+  - **A baseline recorded on the Mac:** the planner's numbers differ on CPU (above), so the gate would fail on unchanged code.
+  - **The AVX-512 build for every job,** which is faster: not every runner has AVX-512, so some jobs would fail or need retrying.
+  - **A baseline for each CPU build:** which one applied would depend on the machine a job happened to get, and every baseline would be recorded twice.
+  - **A tolerance wide enough to cover both CPU builds:** the processor's noise would use up the room meant for harmless edits. Running one build removed the noise instead.
+  - **Running on every push:** most pushes don't touch the AI, and the planner takes up to an hour.
+  - **An LLM judge:** every number compared is exact, counted by code. A judge would add its own noise and need a bigger model.
+  - **Caching the model with `actions/cache`:** pulling it takes about 20 seconds, and a 4.7 GB cache would push the other jobs' caches out of the repository's 10 GB.
+  - **Tolerances set before measuring:** they would hide real changes or fail on noise. They come from the controls instead.
