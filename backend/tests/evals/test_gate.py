@@ -1,5 +1,6 @@
-"""The AI quality gate's rules and plumbing, with a fake model (D-066). Whether the real model
-passes is what the AI quality workflow checks; these tests check the gate itself."""
+"""The AI quality gate's plumbing, with a fake model (D-066). Whether the real model passes is
+what the AI quality workflow checks; these tests check the gate itself. Its rules are tested in
+test_rules.py."""
 
 import json
 import subprocess
@@ -12,76 +13,21 @@ import pytest
 from app.agent import loop, wishes
 from app.config import get_settings
 from evals import gate
-from evals.gate import GateCantRun, broken_rules
+from evals.gate import GateCantRun
 from evals.sentences import CASES
+from evals.weeks import scenarios
+from tests.evals.baselines import (
+    CI_WEEKS,
+    MODEL,
+    WEEKS,
+    planner_baseline,
+    planner_run,
+    wishes_baseline,
+)
 
 BACKEND = Path(__file__).resolve().parents[2]
-MODEL = "qwen2.5:7b"
-WISHES = {
-    "model": MODEL,
-    "metrics": {"sentences": 18, "exact": 18, "missed": 0, "invented": 0, "stopped_by_checks": 4},
-    "tolerance": {"exact": 0, "stopped_by_checks": 0},
-}
-PLANNER = {
-    "model": MODEL,
-    "metrics": {"weeks": 9, "finished": 9, "questions": 6, "turns_left_out": 12},
-    "tolerance": {"finished": 0, "questions": 0, "turns_left_out": 0},
-}
-
-
-# --- the rules -----------------------------------------------------------------------------------
-
-
-def test_as_good_as_the_baseline_passes() -> None:
-    assert broken_rules("wishes", WISHES["metrics"], WISHES) == []
-    assert broken_rules("planner", PLANNER["metrics"], PLANNER) == []
-
-
-def test_better_than_the_baseline_passes() -> None:
-    better = {**PLANNER["metrics"], "questions": 5, "turns_left_out": 8}
-    assert broken_rules("planner", better, PLANNER) == []
-
-
-def test_an_invented_wish_always_fails_even_with_every_sentence_read() -> None:
-    lenient = {**WISHES, "tolerance": {"exact": 18, "stopped_by_checks": 0}}
-    broken = broken_rules("wishes", {**WISHES["metrics"], "invented": 1}, lenient)
-    assert broken == ["1 invented wish(es); there must be none"]
-
-
-def test_fewer_sentences_read_fails() -> None:
-    assert broken_rules("wishes", {**WISHES["metrics"], "exact": 17}, WISHES) == [
-        "17 sentences read exactly; at least 18 needed"
-    ]
-
-
-def test_more_readings_stopped_by_the_checks_fails() -> None:
-    """The checks keep a guessing model's extra wishes out of the plan, so nothing is invented
-    and every sentence still reads exactly. The gate must still see that the model got worse."""
-    guessing = {**WISHES["metrics"], "stopped_by_checks": 11}
-    assert broken_rules("wishes", guessing, WISHES) == [
-        "11 readings stopped by the app's checks; at most 4 allowed"
-    ]
-
-
-@pytest.mark.parametrize(
-    ("change", "broken"),
-    [
-        ({"finished": 8}, "8 weeks finished; at least 9 needed"),
-        ({"questions": 7}, "7 questions; at most 6 allowed"),
-        ({"turns_left_out": 13}, "13 turns left out; at most 12 allowed"),
-    ],
-)
-def test_a_worse_plan_fails(change: dict, broken: str) -> None:
-    assert broken_rules("planner", {**PLANNER["metrics"], **change}, PLANNER) == [broken]
-
-
-def test_a_tolerance_allows_that_much_and_no_more() -> None:
-    noisy = {**PLANNER, "tolerance": {"finished": 0, "questions": 1, "turns_left_out": 2}}
-    assert broken_rules("planner", {**PLANNER["metrics"], "questions": 7}, noisy) == []
-    assert broken_rules("planner", {**PLANNER["metrics"], "turns_left_out": 14}, noisy) == []
-    assert broken_rules("planner", {**PLANNER["metrics"], "turns_left_out": 15}, noisy) == [
-        "15 turns left out; at most 14 allowed"
-    ]
+WISHES = wishes_baseline()
+PLANNER = planner_baseline()
 
 
 # --- end to end, with a fake Ollama --------------------------------------------------------------
@@ -220,6 +166,37 @@ def test_without_a_comparable_baseline_the_gate_doesnt_run(
     monkeypatch.setattr(wishes, "transport", reads(lambda sentence: asked.append(sentence) or []))
 
     assert gate.main(["--suite", "wishes", "--model", MODEL, "--baseline", str(baseline)]) == 2
+    assert asked == []
+
+
+def test_a_planner_baseline_keeps_each_weeks_outcome(tmp_path: Path) -> None:
+    path = tmp_path / "baseline.json"
+    gate.write_baseline(path, "planner", MODEL, "test", planner_run(CI_WEEKS))
+    recorded = json.loads(path.read_text())["planner"]
+    assert set(recorded["per_week"]) == set(scenarios())
+    assert recorded["per_week"][WEEKS[7]] == {"finished": True, "questions": 3, "turns_left_out": 4}
+    assert recorded == {**PLANNER, "recorded": recorded["recorded"]}
+
+
+@pytest.mark.parametrize(
+    "per_week",
+    [None, {"a week that was renamed": {"finished": True, "questions": 0, "turns_left_out": 0}}],
+    ids=["no week's outcome", "other weeks"],
+)
+def test_a_planner_baseline_for_other_weeks_doesnt_run(
+    tmp_path: Path, per_week: dict | None, ollama_ready: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    saved = {key: value for key, value in PLANNER.items() if key != "per_week"}
+    if per_week is not None:
+        saved["per_week"] = per_week
+    baseline = tmp_path / "baseline.json"
+    baseline.write_text(json.dumps({"planner": saved}))
+    asked = []
+    monkeypatch.setattr(
+        loop, "transport", httpx.MockTransport(lambda r: asked.append(r) or httpx.Response(500))
+    )
+
+    assert gate.main(["--suite", "planner", "--model", MODEL, "--baseline", str(baseline)]) == 2
     assert asked == []
 
 
