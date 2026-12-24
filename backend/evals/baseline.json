@@ -13,7 +13,7 @@
       "stopped_by_checks": 0
     },
     "recorded": {
-      "date": "2026-12-23",
+      "date": "2026-12-24",
       "where": "GitHub Actions, CPU",
       "ollama": "0.40.18"
     }
@@ -24,7 +24,7 @@
       "weeks": 9,
       "finished": 9,
       "questions": 7,
-      "turns_left_out": 14
+      "turns_left_out": 13
     },
     "tolerance": {
       "finished": 0,
@@ -32,9 +32,56 @@
       "turns_left_out": 0
     },
     "recorded": {
-      "date": "2026-12-23",
+      "date": "2026-12-24",
       "where": "GitHub Actions, CPU",
       "ollama": "0.40.18"
+    },
+    "per_week": {
+      "board: clash and a full evening": {
+        "finished": true,
+        "questions": 2,
+        "turns_left_out": 1
+      },
+      "two routines, no calendar": {
+        "finished": true,
+        "questions": 0,
+        "turns_left_out": 0
+      },
+      "either goes clear of a session clash": {
+        "finished": true,
+        "questions": 0,
+        "turns_left_out": 0
+      },
+      "a clash costs a turn": {
+        "finished": true,
+        "questions": 1,
+        "turns_left_out": 1
+      },
+      "used yesterday": {
+        "finished": true,
+        "questions": 0,
+        "turns_left_out": 0
+      },
+      "planned at noon": {
+        "finished": true,
+        "questions": 0,
+        "turns_left_out": 0
+      },
+      "busy, but free nearby": {
+        "finished": true,
+        "questions": 0,
+        "turns_left_out": 0
+      },
+      "six products, two clashes, busy": {
+        "finished": true,
+        "questions": 3,
+        "turns_left_out": 4
+      },
+      "two daily products that can't share a day": {
+        "finished": true,
+        "questions": 1,
+        "turns_left_out": 7
+      }
     }
   }
 }
