@@ -119,9 +119,9 @@ A one-minute recording of steps 2, 4 and 5 is in `docs/media/demo.mp4`.
 - **Not one lucky run** (D-063): run again at temperature 0, every planner made the same choices. Sampled at 0.7 with five seeds, qwen2.5:7b finished 43 of 45 week-runs, failing only on the two busiest weeks.
 - **Why keep it:** it's what the brief set out to explore, its trace shows real planning steps, and the measurement shows exactly what a small local model can be trusted with.
 - **Where it does add something: wishes in the person's own words** (D-062). "I'm at a wedding all weekend, keep Friday light" becomes away Saturday and Sunday, and Friday light.
-  - On 18 test sentences, qwen2.5:7b read all 18 exactly. The 3B models missed 4 and 11 of 27 wishes.
-  - Those sentences were written by the developer. The next test uses sentences other people write, run once on frozen code (D-063).
-  - No model invented a wish, but only because code checks each one against the person's words. The first version, without the checks, invented 62.
+  - On the developer's 18 test sentences, qwen2.5:7b read all 18 exactly. The 3B models missed 4 and 11 of 27 wishes. No model invented a wish, because code checks each one against the person's words; the first version, without the checks, invented 62.
+  - **On 10 sentences from other people, run once on frozen code, qwen2.5:7b read 2 exactly, and 13 wrong wishes got past the checks** (D-067). The checks stop words the person didn't write, not wrong readings of words they did: two beach days became away days, with no sunscreen on either.
+  - So the reading works on sentences like the ones it was built with, and not yet on how people really write. The fixes wait until job applications are out (D-063).
   - The model reads; code checks the reading and plans with it; the person sees it before approving.
 
 **Where did the small models go wrong?**
