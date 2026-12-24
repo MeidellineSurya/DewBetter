@@ -108,6 +108,19 @@ def test_what_doesnt_fit_is_shown_back_never_guessed() -> None:
     )
 
 
+def test_a_time_word_in_a_products_name_doesnt_name_it() -> None:
+    # From D-067: "saturday and sunday night" became the night serum kept off both days.
+    text = "can u make saturday and sunday night as simple as possible"
+    reply = {"wishes": [wish(text, "not_on", "Night serum", ("Saturday", "Sunday"))]}
+    read = wishes.check(reply, WEEK, text)
+    assert read.wishes.empty
+    assert read.unread == (f"{text}: no product of yours by that name",)
+    # Its other word still names it, and so does a name that is only time words.
+    serum = wish("no night serum on Monday", "not_on", "Night serum", ("Monday",))
+    assert wishes.check({"wishes": [serum]}, WEEK, "no night serum on Monday").wishes.not_on
+    assert wishes._names("the day stuff", "Day") and not wishes._names("every day", "Day cream")
+
+
 def test_a_malformed_reply_reads_as_nothing() -> None:
     assert wishes.check({"wishes": "Thursday"}, WEEK, "away Thursday").wishes.empty
     assert wishes.check({"wishes": ["Thursday", 3]}, WEEK, "away Thursday").wishes.empty

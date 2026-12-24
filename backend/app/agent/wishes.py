@@ -197,15 +197,20 @@ def _quotes(words: str, text: str) -> bool:
     return f" {' '.join(_tokens(words))} " in f" {' '.join(_tokens(text))} "
 
 
+# Words in a product's name that are also how people say when: "sunday night" isn't about Night
+# serum (D-068).
+TIME_WORDS = frozenset({"morning", "evening", "night", "day", "week"})
+
+
 def _names(words: str, product: str) -> bool:
     """The words name the product: one of its name's words (3 letters or more) is there,
-    allowing a plural. "the serum" names Night serum; "no retinol" doesn't."""
+    allowing a plural. "the serum" names Night serum; "no retinol" and "sunday night" don't.
+    Day and time words in a name don't count, unless the name has no other words."""
     said = _tokens(words)
+    long_words = [w for w in _tokens(product) if len(w) >= 3]
+    naming = [w for w in long_words if w not in TIME_WORDS and not DAY_WORDS.fullmatch(w)]
     return any(
-        said_word.startswith(name_word)
-        for name_word in _tokens(product)
-        if len(name_word) >= 3
-        for said_word in said
+        said_word.startswith(name_word) for name_word in naming or long_words for said_word in said
     )
 
 
