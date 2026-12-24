@@ -4,7 +4,22 @@ applied, and the controls change nothing but whitespace."""
 import pytest
 
 from app.agent import loop, wishes
-from evals.mutants import MUTANTS, MutantOutOfDate, drop_paragraph, replace_line, tally
+from evals.mutants import (
+    MUTANTS,
+    MutantOutOfDate,
+    controls_moved,
+    drop_paragraph,
+    replace_line,
+    tally,
+)
+from tests.evals.baselines import (
+    CI_WEEKS,
+    changed,
+    planner_baseline,
+    planner_run,
+    wishes_baseline,
+    wishes_run,
+)
 
 
 def current(target: str):
@@ -36,10 +51,11 @@ def test_each_mutant_changes_its_target_only_while_applied(name: str) -> None:
         assert (squeezed(changed) == squeezed(current(mutant.target))) == mutant.control
 
 
-def test_there_are_breaks_and_a_control_for_each_suite() -> None:
+def test_there_are_breaks_and_several_controls_for_each_suite() -> None:
+    """One control is one sample of how far a harmless edit moves the numbers."""
     for suite in ("planner", "wishes"):
         mine = [m for m in MUTANTS.values() if m.suite == suite]
-        assert sum(m.control for m in mine) == 1
+        assert sum(m.control for m in mine) >= 3
         assert sum(not m.control for m in mine) >= 4
 
 
@@ -60,28 +76,36 @@ def test_a_mutant_whose_text_is_gone_refuses_to_run() -> None:
         replace_line("9. A step that doesn't exist", None)(loop.SYSTEM)
 
 
-def report(mutant: str, passed: bool, broken: tuple[str, ...] = ()) -> dict:
-    return {"mutant": mutant, "suite": MUTANTS[mutant].suite, "passed": passed, "broken": broken}
+def report(mutant: str, run: dict) -> dict:
+    return {"mutant": mutant, "suite": MUTANTS[mutant].suite, **run}
 
 
-def test_tally_counts_caught_breaks_and_passed_controls() -> None:
-    text = tally(
-        [
-            report(
-                "planner_no_steps", passed=False, broken=("8 weeks finished; at least 9 needed",)
-            ),
-            report("planner_no_ask_step", passed=True),
-            report(
-                "wishes_guess_more",
-                passed=False,
-                broken=("2 invented wish(es); there must be none",),
-            ),
-            report("control_planner_whitespace", passed=True),
-            report(
-                "control_wishes_whitespace", passed=False, broken=("17 sentences read exactly",)
-            ),
-        ]
-    )
+BASELINE = {"planner": planner_baseline(), "wishes": wishes_baseline()}
+REPORTS = [
+    report("planner_no_steps", planner_run(changed(CI_WEEKS, w4=(2, 2)))),
+    report("planner_no_ask_step", planner_run(CI_WEEKS)),
+    report("wishes_guess_more", wishes_run(stopped_by_checks=11)),
+    report("control_planner_whitespace", planner_run(changed(CI_WEEKS, w8=None))),
+    report("control_wishes_whitespace", wishes_run()),
+]
+
+
+def test_tally_judges_each_report_against_the_baseline() -> None:
+    text = tally(REPORTS, BASELINE)
     assert text.startswith("**Caught 2 of 3 broken prompts.** Controls passed: 1 of 2.")
     assert "| planner_no_ask_step | planner | missed |" in text
-    assert "| control_wishes_whitespace | wishes | control, FAILED: reacted to whitespace |" in text
+    assert (
+        "| control_planner_whitespace | planner | control, FAILED: reacted to whitespace "
+        "| 8 weeks finished; at least 9 needed |"
+    ) in text
+
+
+def test_the_controls_set_the_tolerance_and_the_same_reports_are_judged_again() -> None:
+    assert controls_moved(REPORTS, BASELINE) == {
+        "planner": {"finished": 1, "questions": 0, "turns_left_out": 0},
+        "wishes": {"exact": 0, "stopped_by_checks": 0},
+    }
+    tolerant = {**BASELINE, "planner": planner_baseline(finished=1)}
+    text = tally(REPORTS, tolerant)
+    assert text.startswith("**Caught 2 of 3 broken prompts.** Controls passed: 2 of 2.")
+    assert "| planner_no_steps | planner | caught | 8 questions on the weeks finished" in text

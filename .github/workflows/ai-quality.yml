@@ -1,12 +1,14 @@
 # The AI quality gate (DECISION_LOG.md D-066): the model the app ships, on the AI's test sets,
-# compared with the baseline in backend/evals/baseline.json. It fails if the AI got worse: a wish
-# invented, fewer sentences read exactly, more readings stopped by the app's checks, fewer weeks
-# finished, more questions or turns left out.
+# compared with the baseline in backend/evals/baseline.json. It fails if the AI got worse
+# (backend/evals/rules.py): a wish invented, fewer sentences read exactly, more readings stopped by
+# the app's checks, fewer weeks finished, or more questions or turns left out on the weeks
+# finished in both.
 #
 # It runs when the AI's code changes, not on every push, because the model runs on GitHub's CPU
 # runners and takes far longer there than on a Mac. Run it by hand from the Actions tab to:
 #   - record a new baseline (write_baseline), uploaded as an artifact to commit
-#   - run every broken-prompt mutant and count how many the gate catches (mutants)
+#   - run every broken-prompt mutant and control, count how many breaks the gate catches, and
+#     see how far the controls (harmless edits) moved each number: the tolerances (mutants)
 name: AI quality
 
 on:

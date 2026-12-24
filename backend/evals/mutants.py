@@ -6,12 +6,14 @@ app/agent/wishes.py stays exactly as tagged (wishes-reader-v1), so the one-time 
 people's sentences can still run. Each mutant first checks that the text it changes is there,
 so a later prompt edit can't quietly turn it into a mutant that changes nothing.
 
-The two controls change only whitespace. They should pass: a gate that failed them would be
-reacting to noise, not to a worse prompt.
+The controls change only whitespace: an empty line here, a newline at the end there. They
+measure how far a harmless edit moves the numbers, and the tolerances in evals/baseline.json are
+set from that, so that each control passes. A break counts as caught only if it moves a number
+further than any harmless edit did.
 
 Run every mutant of a suite against the baseline, from backend/, with Ollama running:
     .venv/bin/python -m evals.mutants --suite planner
-Count the gate's reports from CI (one JSON per mutant):
+Count the gate's reports from CI (one JSON per mutant), judged again against the baseline:
     .venv/bin/python -m evals.mutants --tally reports/
 """
 
@@ -26,6 +28,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from app.agent import loop, wishes
+from evals.rules import broken_rules, tolerance_needed
 
 
 class MutantOutOfDate(Exception):
@@ -74,13 +77,21 @@ def replace_line(starts: str, new: str | None) -> Callable[[str], str]:
 
 
 def blank_line_before(starts: str) -> Callable[[str], str]:
-    """The control: one more empty line before a paragraph. Nothing else changes."""
+    """A control: one more empty line before the one line starting with `starts`."""
 
     def change(text: str) -> str:
-        paragraphs, i = _paragraphs(text, starts)
-        return "\n\n".join(paragraphs[:i]) + "\n\n\n" + "\n\n".join(paragraphs[i:])
+        lines = text.split("\n")
+        found = [i for i, line in enumerate(lines) if line.startswith(starts)]
+        if len(found) != 1:
+            raise MutantOutOfDate(f"expected one line starting {starts!r}, found {len(found)}")
+        return "\n".join([*lines[: found[0]], "", *lines[found[0] :]])
 
     return change
+
+
+def newline_at_end(text: str) -> str:
+    """A control: a newline after the last line."""
+    return text + "\n"
 
 
 def _without_descriptions(value):
@@ -164,6 +175,30 @@ _LIST = [
         control=True,
     ),
     Mutant(
+        "control_planner_line_before_next",
+        "planner",
+        "control: one more empty line before the 'next' list paragraph",
+        "planner prompt",
+        blank_line_before('Every tool result has a "next" list'),
+        control=True,
+    ),
+    Mutant(
+        "control_planner_line_before_step_5",
+        "planner",
+        "control: an empty line between steps 4 and 5",
+        "planner prompt",
+        blank_line_before("5. Call check_plan"),
+        control=True,
+    ),
+    Mutant(
+        "control_planner_newline_at_end",
+        "planner",
+        "control: a newline at the end of the prompt",
+        "planner prompt",
+        newline_at_end,
+        control=True,
+    ),
+    Mutant(
         "wishes_own_words",
         "wishes",
         "ask for each wish in the model's own words, not the person's exact words",
@@ -205,6 +240,22 @@ _LIST = [
         blank_line_before("Example, for a week"),
         control=True,
     ),
+    Mutant(
+        "control_wishes_line_before_items",
+        "wishes",
+        "control: an empty line before 'One item per wish'",
+        "wishes prompt",
+        blank_line_before("One item per wish:"),
+        control=True,
+    ),
+    Mutant(
+        "control_wishes_newline_at_end",
+        "wishes",
+        "control: a newline at the end of the prompt",
+        "wishes prompt",
+        newline_at_end,
+        control=True,
+    ),
 ]
 MUTANTS = {m.name: m for m in _LIST}
 OUT = Path(__file__).with_name("out")  # local runs' reports; not committed
@@ -213,26 +264,44 @@ OUT = Path(__file__).with_name("out")  # local runs' reports; not committed
 # --- running them, and counting ----------------------------------------------------------------
 
 
-def tally(reports: list[dict]) -> str:
-    """Caught out of the breaks, and the controls passed, as markdown."""
-    breaks = [r for r in reports if not MUTANTS[r["mutant"]].control]
-    controls = [r for r in reports if MUTANTS[r["mutant"]].control]
-    caught = [r for r in breaks if not r["passed"]]
+def controls_moved(reports: list[dict], baseline: dict) -> dict[str, dict[str, int]]:
+    """Per suite, the most any control moved each compared number the wrong way: the tolerance
+    that lets every harmless edit pass."""
+    moved: dict[str, dict[str, int]] = {}
+    for r in reports:
+        if MUTANTS[r["mutant"]].control:
+            needed = tolerance_needed(r["suite"], r, baseline[r["suite"]])
+            mine = moved.setdefault(r["suite"], dict.fromkeys(needed, 0))
+            for key, n in needed.items():
+                mine[key] = max(mine[key], n)
+    return moved
+
+
+def tally(reports: list[dict], baseline: dict) -> str:
+    """Caught out of the breaks, and the controls passed, as markdown. Each report is judged
+    again against the baseline given, so a change of tolerance needs no new run."""
+    judged = [(r, broken_rules(r["suite"], r, baseline[r["suite"]])) for r in reports]
+    breaks = [(r, broken) for r, broken in judged if not MUTANTS[r["mutant"]].control]
+    controls = [(r, broken) for r, broken in judged if MUTANTS[r["mutant"]].control]
     lines = [
-        f"**Caught {len(caught)} of {len(breaks)} broken prompts.** "
-        f"Controls passed: {sum(r['passed'] for r in controls)} of {len(controls)}.",
+        f"**Caught {sum(bool(b) for _, b in breaks)} of {len(breaks)} broken prompts.** "
+        f"Controls passed: {sum(not b for _, b in controls)} of {len(controls)}.",
         "",
         "| mutant | suite | result | the rules it broke, or the break |",
         "|---|---|---|---|",
     ]
-    for r in sorted(reports, key=lambda r: (r["suite"], r["mutant"])):
+    for r, broken in sorted(judged, key=lambda pair: (pair[0]["suite"], pair[0]["mutant"])):
         m = MUTANTS[r["mutant"]]
         if m.control:
-            verdict = "control, passed" if r["passed"] else "control, FAILED: reacted to whitespace"
+            verdict = "control, FAILED: reacted to whitespace" if broken else "control, passed"
         else:
-            verdict = "missed" if r["passed"] else "caught"
-        why = "; ".join(r["broken"]) or m.what
-        lines.append(f"| {m.name} | {m.suite} | {verdict} | {why} |")
+            verdict = "caught" if broken else "missed"
+        lines.append(f"| {m.name} | {m.suite} | {verdict} | {'; '.join(broken) or m.what} |")
+    lines += ["", "Harmless edits (the controls) moved the compared numbers, at most:"]
+    for suite, moved in sorted(controls_moved(reports, baseline).items()):
+        lines.append(
+            f"- {suite}: {json.dumps(moved)}; tolerance now {baseline[suite]['tolerance']}"
+        )
     return "\n".join(lines) + "\n"
 
 
@@ -249,8 +318,11 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.tally:
+        if not args.baseline.exists():
+            print(f"No baseline at {args.baseline} to judge the reports against", file=sys.stderr)
+            return 2
         reports = [json.loads(p.read_text()) for p in sorted(args.tally.rglob("*.json"))]
-        print(tally([r for r in reports if r.get("mutant")]))
+        print(tally([r for r in reports if r.get("mutant")], json.loads(args.baseline.read_text())))
         return 0
 
     reports = []
@@ -266,7 +338,7 @@ def main(argv: list[str] | None = None) -> int:
         if code == 2:  # couldn't run (no Ollama, model or baseline): nothing was measured
             return 2
         reports.append(json.loads(path.read_text()))
-    print(tally(reports))
+    print(tally(reports, json.loads(args.baseline.read_text())))  # the gate ran, so it exists
     return 0
 
 
