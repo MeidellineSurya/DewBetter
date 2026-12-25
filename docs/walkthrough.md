@@ -122,8 +122,8 @@ A one-minute recording of steps 2, 4 and 5 is in `docs/media/demo.mp4`.
   - On the developer's 18 test sentences, qwen2.5:7b read all 18 exactly and invented no wish, because code checks each one against the person's words; the first version, without the checks, invented 62.
   - **On 10 sentences from other people, run once on frozen code, qwen2.5:7b read 2 exactly, and 13 wrong wishes got past the checks** (D-067). The checks stop words the person didn't write, not wrong readings of words they did: two beach days became away days, with no sunscreen on either.
   - **Two fixes followed** (D-068): a product isn't named by its day or time words, and an away day means no skincare at all. Two more were tried and dropped: each let in wrong wishes.
-  - **On 20 sentences from 20 new people, run once on each reader, the fixed one read 10 exactly and the old one 8** (D-069). Both gains came on sentences that ask for nothing the app can act on. On the 9 that hold a wish, each read 2 exactly, mostly because the day check drops a wish whose quoted words name no day. The fixes made the 3B models worse.
-  - So the reading works on sentences like the ones it was built with. On how people really write, it now invents less, but still rarely reads a wish right.
+  - **On 20 sentences from 20 new people, run once on each reader, the fixed one read 10 exactly and the old one 8** (D-069). Two sentences in 20 could be chance, and wrong wishes past the checks went only from 22 to 21. On the 9 that hold a wish, each read 2 exactly, mostly because the day check drops a wish whose quoted words name no day. The fixes made the 3B models worse.
+  - So the reading works on sentences like the ones it was built with, and not yet on how people really write. The fixes didn't change that measurably.
   - The model reads; code checks the reading and plans with it; the person sees it before approving.
 
 **Where did the small models go wrong?**
