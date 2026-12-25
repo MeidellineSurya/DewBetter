@@ -1,0 +1,158 @@
+[
+ {
+  "sentence": "working double shifts on tuesday and friday so i'll probably only have energy to wash my face and moisturise those nights. can u keep it simple pls",
+  "expected": {
+   "light": [
+    "Tue",
+    "Fri"
+   ]
+  }
+ },
+ {
+  "sentence": "attending a wedding saturday!! makeup will be on all day and i need my skin to look nice. maybe avoid anything too harsh on friday night? also i'll be getting home super late",
+  "expected": {
+   "light": [
+    "Fri"
+   ]
+  }
+ },
+ {
+  "sentence": "running at 6am every day this week. i usually wash my face after my run so can u schedule my morning routine for after 7 instead? sunscreen still needs to be included",
+  "expected": {}
+ },
+ {
+  "sentence": "im so bad at remembering what i used the night before 😭 can u make sure i dont accidentally use the night serum two days in a row. maybe make the routine easy to follow",
+  "expected": {}
+ },
+ {
+  "sentence": "can i use vitamin c only in the morning and keep my night routine to just the night serum + barrier cream when its scheduled? dont wanna layer too many things",
+  "expected": {
+   "parts": [
+    [
+     "Vitamin C",
+     "am"
+    ]
+   ]
+  }
+ },
+ {
+  "sentence": "working outdoors monday wednesday and friday this week. i'll be in the sun most of the day. need extra sunscreen reminders and maybe skip aha if its not a good idea",
+  "expected": {}
+ },
+ {
+  "sentence": "my period is coming this week and my chin is already breaking out 😭 should i change anything in my routine? dont wanna make it worse",
+  "expected": {}
+ },
+ {
+  "sentence": "flying overnight on thursday so i'll probably sleep on the plane. can u move my thursday night routine to earlier in the evening? also not sure what to do with skincare on the plane",
+  "expected": {}
+ },
+ {
+  "sentence": "filming content on wednesday and saturday so i'll be wearing heavy makeup. can u make sure my skin is prepped properly those mornings? and keep the night routine gentle after filming",
+  "expected": {
+   "light": [
+    "Wed",
+    "Sat"
+   ]
+  }
+ },
+ {
+  "sentence": "having people over saturday night so i'll be busy cleaning and cooking all day. probably gonna shower late. can i do my night routine earlier before everyone arrives?",
+  "expected": {}
+ },
+ {
+  "sentence": "still getting used to these products so i dont wanna overdo it. can u spread things out as much as possible? especially the aha and night serum. i get confused with which ones go together",
+  "expected": {}
+ },
+ {
+  "sentence": "going camping friday to sunday and probably wont have proper bathroom access lol. can u make a smaller routine for those days? definitely need sunscreen tho",
+  "expected": {
+   "light": [
+    "Fri",
+    "Sat",
+    "Sun"
+   ]
+  }
+ },
+ {
+  "sentence": "my sleep schedule is so messed up rn. sometimes i sleep at 4am and wake up at 12. does morning skincare still count if i wake up late? just schedule it around when i wake up",
+  "expected": {}
+ },
+ {
+  "sentence": "swimming lessons monday wednesday friday evenings. i'll shower after so can u make my skincare routine happen after swimming instead? also does chlorine affect when i should use my products?",
+  "expected": {}
+ },
+ {
+  "sentence": "my relatives are staying over this week and im sharing a bathroom so i might not have much time in the mornings. can u make my morning routine quicker? night time should be fine",
+  "expected": {}
+ },
+ {
+  "sentence": "spontaneous trip to the great ocean road on sunday!! leaving early and probably spending most of the day outside. can u adjust sunday morning and make sure i dont forget sunscreen",
+  "expected": {}
+ },
+ {
+  "sentence": "i think i've damaged my skin barrier a bit from using too many actives. wanna take it easy this week. can we pause aha and maybe vitamin c too? just focus on keeping my skin hydrated",
+  "expected": {
+   "not_on": [
+    [
+     "AHA toner",
+     [
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri",
+      "Sat",
+      "Sun"
+     ]
+    ],
+    [
+     "Vitamin C",
+     [
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri",
+      "Sat",
+      "Sun"
+     ]
+    ]
+   ]
+  }
+ },
+ {
+  "sentence": "office christmas lunch on thursday and drinks after work friday. i'll be wearing makeup both days so can u make sure my skin is ready in the morning and not irritated the night before",
+  "expected": {
+   "light": [
+    "Wed",
+    "Thu"
+   ]
+  }
+ },
+ {
+  "sentence": "feeling a bit sick this week and probably staying home most days. dont think i'll have the energy for my full routine. can u make it low effort but still keep the important stuff?",
+  "expected": {
+   "light": [
+    "Mon",
+    "Tue",
+    "Wed",
+    "Thu",
+    "Fri",
+    "Sat",
+    "Sun"
+   ]
+  }
+ },
+ {
+  "sentence": "i want to be consistent this week. vitamin c every morning, aha monday and thursday, night serum every other night starting monday. barrier cream every night. please dont move anything unless absolutely necessary",
+  "expected": {
+   "parts": [
+    [
+     "Vitamin C",
+     "am"
+    ]
+   ]
+  }
+ }
+]
