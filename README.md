@@ -366,7 +366,7 @@ Whenever a pull request or a push to `main` changes the AI's code (`backend/app/
 - **Every runner uses the same CPU code.** GitHub's runners mix processors with and without AVX-512, and Ollama loads a different build of llama.cpp for each. The two builds gave different plans on unchanged code. Every job now runs the AVX2 build and checks that it did. After that, unchanged code gave the same result in 10 runs on 4 processor models.
 - **The baseline is recorded on GitHub's runners, not the Mac.** On CPU the planner asks 7 questions and leaves out 13 turns; on the M5 it asks 6 and leaves out 12. On the first 10 wish sentences from other people, the reader invents 17 wishes on CPU and 9 on the M5.
 - **Why invented wishes have two rules:** "none, ever" can't pass on the sentences other people wrote, where the reader still invents, so a gate with that rule would always fail and be ignored. It still holds on the developer's 18.
-- **It takes** about 15 minutes for the 28 wish sentences and 27 to 53 for the planner, run in parallel.
+- **It takes** 12 to 14 minutes for the 28 wish sentences and 27 to 53 for the planner, run in parallel.
 - **Why "stopped by the checks" is a rule:** the first mutant run on the Mac missed a prompt that told the model to guess wishes. The model guessed 7, and the app's checks stopped them all, so the person's result looked perfect. The model was still worse, and the gate now says so.
 - **Run it by hand:**
   - with Ollama running: `make ai-gate`, and `make ai-mutants` to break the prompts
