@@ -66,9 +66,9 @@ SYSTEM = """\
 You read what a person wants from their skincare week and list each wish they wrote, as JSON.
 One item per wish:
 - words: their exact words for this wish
-- kind: away (weekdays they are away, with no skincare at home), light (weekdays to keep \
-light), morning or evening (a product they want only then), not_on (a product to keep off \
-some weekdays)
+- kind: away (weekdays with no skincare at all; if they will still use some products that \
+day, it isn't away), light (weekdays to keep light), morning or evening (a product they want \
+only then), not_on (a product to keep off some weekdays)
 - product: for morning, evening and not_on, the product's name as written in the product list; \
 otherwise ""
 - days: for away, light and not_on, the weekdays it covers; otherwise []
