@@ -2,20 +2,53 @@
   "wishes": {
     "model": "qwen2.5:7b",
     "metrics": {
-      "sentences": 18,
-      "exact": 18,
-      "missed": 0,
-      "invented": 0,
-      "stopped_by_checks": 4
+      "sentences": 28,
+      "exact": 21,
+      "missed": 8,
+      "invented": 17,
+      "invented_on_developers": 0,
+      "stopped_by_checks": 15
     },
     "tolerance": {
       "exact": 0,
+      "invented": 0,
       "stopped_by_checks": 0
     },
     "recorded": {
-      "date": "2026-12-24",
+      "date": "2026-12-25",
       "where": "GitHub Actions, CPU",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
       "ollama": "0.40.18"
+    },
+    "per_sentence": {
+      "Keep weekends light": true,
+      "I'm away Thursday to Saturday": true,
+      "Vitamin C in the mornings please": true,
+      "No AHA toner on Mondays": true,
+      "I'm travelling from Friday until Sunday, and I'd like vitamin c at night": true,
+      "Keep Wednesday easy": true,
+      "I'm away on the 10th": true,
+      "Don't put the serum on weekends": true,
+      "No fragrance please": true,
+      "Keep Monday and Tuesday light, and no retinol": true,
+      "Barrier cream in the morning": true,
+      "I'm at a wedding all weekend, keep Friday light": true,
+      "Vitamin C mornings, sunscreen evenings": true,
+      "I'll be away next week": true,
+      "No toner on Thursday or Friday": true,
+      "Light days: Tue, Thu": true,
+      "Evenings for the vitamin C, and I'm out Saturday": true,
+      "Make it a calm week": true,
+      "monday night im going out so i'll probably do my skincare earlier. thursday im sleeping over at my friend's place so remind me to bring my products lol. might skip the night serum if i get home too late": false,
+      "gym every morning this week except wednesday. i'll shower after gym so do my morning skincare after that. also sunday im going out for a whole day so make sure sunscreen is included and remind me to reapply": false,
+      "my skin has been kinda irritated lately so can we skip the aha this week? also dont use vitamin c on the same night as the night serum, maybe alternate them. keep barrier cream every night pls": true,
+      "got exams tues and wed so i'll probably be up late. can u make the routine super simple those nights? maybe move my monday aha to sunday night if possible. also i usually forget sunscreen so remind me every morning": true,
+      "going to sydney friday morning and coming back sunday night. can u make sure i only need to pack the essentials? probably wont have much time for skincare while travelling. also friday night might be too tired for a full routine": false,
+      "have a date on friday night!! wanna make sure my skin looks good so maybe no aha or anything that could irritate my skin before then. can i do my aha earlier in the week?": false,
+      "honestly i might be too lazy to do my full routine on the weekend 😭 can u make saturday and sunday night as simple as possible but dont remove anything important": true,
+      "going to the beach on tuesday and saturday so i'll be outside a lot. pls make sure i dont forget sunscreen. also should i avoid using aha before those days??": false,
+      "monday and thursday are fine for aha but can we move my night serum to tuesday thursday saturday instead? i prefer using vitamin c in the morning only. dont change the barrier cream tho": false,
+      "staying at my bfs place wednesday and thursday night so i'll only bring a few products. can u plan something with just the essentials for those 2 nights? back to normal routine friday": false
     }
   },
   "planner": {
