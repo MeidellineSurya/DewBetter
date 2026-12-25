@@ -356,13 +356,16 @@ Whenever a pull request or a push to `main` changes the AI's code (`backend/app/
 
 | Test set | The gate fails if | Baseline |
 |---|---|---|
-| Wishes: 28 sentences, the developer's 18 and the first 10 from other people | any wish is invented on the developer's 18, more are invented across all 28, fewer sentences are read exactly, or the app's checks stop more readings | 21 of 28 exact, 17 invented (none on the developer's 18), 15 stopped |
+| Wishes: 28 sentences, the developer's 18 and the first 10 from other people | any wish is invented on the developer's 18, more are invented across all 28, more than 1 fewer sentence is read exactly, or the app's checks stop more than 6 extra readings | 21 of 28 exact, 17 invented (none on the developer's 18), 15 stopped |
 | Planner: the 9 test weeks | fewer weeks finish, or, on the weeks finished in both, the plans ask more questions or leave out more than 1 extra turn | 9 of 9 finished, 7 questions, 13 turns left out |
 
-- **It caught 6 of 10 deliberately broken prompts and passed all 7 harmless edits.** `backend/evals/mutants.py` breaks the prompts on purpose, in memory: it removes a step, blanks the tool descriptions, or tells the reader to guess.
-  - **Caught:** every break that lost a week or invented a wish.
-  - **Missed:** two breaks removed the planner's steps and changed no more than an empty line did, because on these weeks the tools' `next` lists carry the plan. One break's effect depended on the processor, and one changed none of the 18 readings.
-- **The tolerance is measured, not chosen.** The controls change only whitespace. The most any of them moved a number became that number's tolerance: 1 turn left out for the planner, 0 for everything else. With no tolerance the gate would have caught 8 of 10, but it would also have failed a harmless edit.
+- **It caught 7 of 10 deliberately broken prompts.** `backend/evals/mutants.py` breaks the prompts on purpose, in memory: it removes a step, blanks the tool descriptions, or tells the reader to guess.
+  - **Caught:** all 4 breaks of the wish reader, and the 3 planner breaks that lost a week.
+  - **Missed:** two breaks removed the planner's steps and changed no more than an empty line did, because on these weeks the tools' `next` lists carry the plan. One break's effect depended on the processor.
+- **The tolerance is measured, not chosen.** 7 harmless edits (the controls) change only whitespace. The most any of them moved a number became that number's tolerance, so those 7 pass by design:
+  - planner: 1 turn left out
+  - wishes: 1 fewer sentence read exactly and 6 more readings stopped, all from changes on the 10 sentences other people wrote. On the developer's 18, whitespace changed nothing.
+- **On 3 more harmless edits, kept out of setting the tolerance, it failed 2** (D-070). Each added one space to the planner's prompt, and the planner used up its 40 replies on the six-product week without finishing it. Unchanged code finishes it in 21. The week really didn't finish, but the change that caused it means nothing, so the planner part of the gate can fail a harmless change. Allowing an unfinished week would let 2 of its 3 catches through, so the tolerance stayed. The wish reader's edit passed.
 - **Every runner uses the same CPU code.** GitHub's runners mix processors with and without AVX-512, and Ollama loads a different build of llama.cpp for each. The two builds gave different plans on unchanged code. Every job now runs the AVX2 build and checks that it did. After that, unchanged code gave the same result in 10 runs on 4 processor models.
 - **The baseline is recorded on GitHub's runners, not the Mac.** On CPU the planner asks 7 questions and leaves out 13 turns; on the M5 it asks 6 and leaves out 12. On the first 10 wish sentences from other people, the reader invents 17 wishes on CPU and 9 on the M5.
 - **Why invented wishes have two rules:** "none, ever" can't pass on the sentences other people wrote, where the reader still invents, so a gate with that rule would always fail and be ignored. It still holds on the developer's 18.
@@ -374,7 +377,7 @@ Whenever a pull request or a push to `main` changes the AI's code (`backend/app/
   - to judge a mutants run's downloaded reports again, for example after changing a tolerance: `cd backend && .venv/bin/python -m evals.mutants --tally <folder>`
 - **When a change makes the AI better,** record a new baseline from the Actions tab and commit it, so the gain can't quietly be lost later.
 
-**Limits.** The test sets are small and written by the developer, and so are the broken prompts. The planner's weeks rarely need the prompt's steps, so removing a step can go unnoticed. The gate detects the AI getting worse than its baseline. It doesn't show that the baseline is good. Details and results: DECISION_LOG.md D-066 and `docs/benchmarks/ai-gate-2026-12-24.json`.
+**Limits.** The test sets are small and mostly written by the developer, and so are the broken prompts. The planner's weeks rarely need the prompt's steps, so removing a step can go unnoticed. Its busiest week can fail on one extra space, so the planner part can fail a harmless change. The gate detects the AI getting worse than its baseline. It doesn't show that the baseline is good. Details and results: DECISION_LOG.md D-066 and D-070, and `docs/benchmarks/ai-gate-2026-12-24.json` and `ai-gate-2026-12-25.json`.
 
 ## API so far
 
