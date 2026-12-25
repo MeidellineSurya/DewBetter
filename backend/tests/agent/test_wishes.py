@@ -92,7 +92,9 @@ def test_what_doesnt_fit_is_shown_back_never_guessed() -> None:
             # The model's guess that "retinol" is the night serum: the words don't name it.
             wish("no retinol on Monday", "not_on", "Night serum", ("Monday",)),
             wish("barrier cream in the morning", "morning", "Barrier cream"),  # set to evenings
-            wish("away next week", "away", days=("Monday", "Tuesday")),  # names no day
+            # Names no day. D-068 dropped a fix that let a day elsewhere in the sentence count:
+            # with "Monday" earlier in this one, it made these away days.
+            wish("away next week", "away", days=("Monday", "Tuesday")),
             wish("sunscreen at night", "evening", "Sunscreen"),  # not one of theirs
             wish("make it calm", "calm"),  # not a kind
         ]
