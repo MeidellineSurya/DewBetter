@@ -24,7 +24,7 @@ Local models do three jobs here, and each was measured against something simpler
   - "I'm away Sunday, keep Wednesday light" becomes wishes the planner keeps. One model call reads them, and code keeps a wish only if it traces back to the person's words.
   - On the developer's 18 test sentences, the first version invented 62 wishes. The final one reads all 18 exactly and invents none.
   - **On 10 sentences from other people, run once on frozen code, it read 2 exactly, and 13 wrong wishes got past the checks** (D-067). For example, it read two beach days as away days, which would drop the sunscreen the person asked for. The checks stop words the person didn't write, not wrong readings of words they did.
-  - **Two fixes followed, then 20 sentences from 20 new people, run once on each reader: the fixed one read 10 exactly, the old one 8** (D-068, D-069). Both gains came on sentences that ask for nothing the app can act on. On the 9 that hold a wish, each read 2 exactly. Most missed wishes were dropped by the day check, because the words quoted for them named no day.
+  - **Two fixes followed, then 20 sentences from 20 new people, run once on each reader: the fixed one read 10 exactly, the old one 8** (D-068, D-069). Two sentences in 20 could be chance, and wrong wishes past the checks went only from 22 to 21. On the 9 sentences that hold a wish, each read 2 exactly. Most missed wishes were dropped by the day check, because the words quoted for them named no day.
 - **Cleaning up OCR text: yes.** A 0.5B model fine-tuned with QLoRA turns Tesseract's output into an ingredient list. On 60 real label photos checked by hand, it scores F1 0.752, against 0.646 for the rule-based splitter. A whole scan takes 1.17 s at p50 on an M5.
 
 Anything that decides what's safe or allowed is plain code: ingredient matching, the flags and their sources, the planner's rules, and what's written to Google Calendar. Nothing reaches your calendar until you approve the week.
@@ -272,7 +272,7 @@ Measured on the developer's 18 sentences, holding 27 wishes, for the reader as f
 | qwen2.5:3b | 9 of 20 | 5 of 20 | 31 → 32 | 10 → 40 | 31 → 20 |
 | llama3.2:3b | 8 of 20 | 7 of 20 | 32 → 32 | 16 → 21 | 96 → 86 |
 
-- **The fixes helped the shipped model a little, and only by inventing less.** v1 read an overnight flight as away Thursday, and "make sure i dont forget sunscreen" on Sunday as sunscreen kept off Sunday. v2 read nothing in both, which is right. On the 9 sentences that hold a wish, each reader read 2 exactly.
+- **Two sentences in 20 is too few to call v2 better; it's no worse.** v1 read an overnight flight as away Thursday, and "make sure i dont forget sunscreen" on Sunday as sunscreen kept off Sunday. v2 read nothing in both, which is right. But v2 read a wedding on Saturday as an away day, which v1 didn't, so invented wishes went only from 22 to 21. On the 9 sentences that hold a wish, each reader read 2 exactly.
 - **The day check now causes most misses: 21 of the 29.** In "wanna take it easy this week. can we pause aha and maybe vitamin c too?", the words quoted for the wish name no day, so the check drops it. Loosening the check lets back in the invented days it exists to stop.
 - **Activities on named days are still read as away days,** like swimming on Monday, Wednesday and Friday evenings. Those days would get no sessions.
 - **The fixes hurt the smaller models,** qwen2.5:3b most (10 → 40 invented). The app uses qwen2.5:7b.
