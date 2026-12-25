@@ -1309,3 +1309,22 @@ Every non-trivial architecture decision, the alternatives rejected, and why. Ent
   - **Running either reader again, or changing the key after seeing the answers:** one run each, published as it came.
   - **Running only v2:** the change from the first test would then mix the fixes with easier or harder sentences.
   - **Keeping "no invented wish, ever" across all 28 sentences:** it can't pass on the sentences other people wrote, so the gate would always fail and be ignored.
+
+## D-070 — Three held-out controls, to test the gate's tolerance on harmless edits it wasn't set from
+
+- **Date / phase:** 2026-12-25 · after Phase 12 · **Accepted**
+- **The problem:** the gate's tolerances are the most any of the 7 controls moved each number (D-066). So those 7 pass by design, and "it passed all 7 harmless edits" says nothing about harmless edits in general.
+- **The change:** 3 more controls in `evals/mutants.py`, marked `held_out`, written after the tolerance was set. The tally reports them on their own line, and `controls_moved` leaves them out, so they never set a tolerance.
+  - **Planner:** a space at the end of the prompt's first line; two spaces between the sentences of step 4.
+  - **Wishes:** two spaces before "Put anything else they asked for".
+  - **Different kinds of edit from the 7:** those add an empty line or a newline at the end. These add a space inside a line.
+  - **Two of the three are on the planner,** because that's where harmless edits moved numbers before; the wishes controls moved none.
+- **The rule, fixed before the run:**
+  1. The 7 controls set the tolerance, as before. If any of them moves a number further than `evals/baseline.json` allows, the tolerance is raised to that first. This run is also the first on the v2 prompt and the 28 sentences.
+  2. The 3 held-out controls are then judged against that tolerance, and the result is published as it comes.
+  3. A held-out control that fails doesn't widen the tolerance. Widening it would turn that control into one more tuning control, and the gate would have false alarms on some harmless edits, which is the finding.
+- **What it can show:** 3 of 3 passing means the tolerance isn't fitted only to its own 7 edits. It doesn't mean no harmless edit can fail: 3 is few, and all are whitespace.
+- **Rejected:**
+  - **Counting the 7 controls as evidence:** they set the tolerance, so they pass by construction.
+  - **Rewording as a control,** such as a synonym: a reworded prompt can really change what the model does, so the gate failing it wouldn't be a false alarm.
+  - **Raising the tolerance if a held-out control fails:** see rule 3.
