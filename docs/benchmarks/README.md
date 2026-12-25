@@ -113,7 +113,8 @@ Measured with `backend/scripts/evaluate_wishes.py` (`make evaluate-wishes`). Eac
 | `wishes-2026-12-10.json`: and only quoted text shown back | 18 of 18 exact | 15 of 18, 4 missed | 14 of 18, 11 missed |
 
 - With the checks, no model invented a wish. "Stopped by the checks" was 4, 9 and 26 readings, then 4, 9 and 27.
-- **Sentences from other people** run with `--cases FILE`, once, and only if `backend/app/agent/wishes.py` matches the tag `wishes-reader-v1`. They're saved as `wishes-outside-<date>.json`.
+- **Sentences from other people** run with `--cases FILE`, once, and only if `backend/app/agent/wishes.py` matches the tag the script names: `wishes-reader-v1` for the first 10, `wishes-reader-v2` for the next 20. They're saved as `wishes-outside-<date>.json`.
+- **Since D-068, `make evaluate-wishes` runs 28 sentences:** the developer's 18 and the first 10 from other people.
 
 ## 2026-12-24: sentences from other people, run once (DECISION_LOG.md D-067)
 
@@ -126,9 +127,22 @@ Measured with `backend/scripts/evaluate_wishes.py` (`make evaluate-wishes`). Eac
 - **"Invented" here means a wish kept past the checks** that isn't in the expected reading: a wrong kind or wrong days, from words the person did write. The checks stopped 12, 14 and 35 readings.
 - **Each sentence's entry** has what each model read and what the checks stopped, so anyone can score the judgment calls listed in D-067 another way.
 
+## 2026-12-25: 20 more sentences, run once on each reader (DECISION_LOG.md D-068, D-069)
+
+20 more people, none of whom wrote or saw the first 10, each wrote one sentence for the same week and products. The expected readings, 33 wishes in all, were committed before any model read them, in `wishes-outside-round-2.json`. Both readers ran once, on an Apple M5 with Ollama 0.40.18: `wishes-reader-v2`, with the two fixes from D-068, and `wishes-reader-v1`, run from `main`.
+
+| File | qwen2.5:7b | qwen2.5:3b | llama3.2:3b |
+|---|---|---|---|
+| `wishes-outside-2026-12-25-v1.json` | 8 of 20 exact, 29 of 33 missed, 22 invented | 9 of 20, 31 missed, 10 invented | 8 of 20, 32 missed, 16 invented |
+| `wishes-outside-2026-12-25-v2.json` | 10 of 20 exact, 29 of 33 missed, 21 invented | 5 of 20, 32 missed, 40 invented | 7 of 20, 32 missed, 21 invented |
+
+- **The checks stopped** 25, 31 and 96 readings for v1, and 26, 20 and 86 for v2.
+- **11 of the 20 sentences ask for nothing the app can act on,** so reading nothing is right. On the other 9, qwen2.5:7b read 2 exactly with either reader.
+- **D-069 lists the judgment calls** in the key: 9 sentences could be read two ways.
+
 # AI quality gate in CI
 
-The 18 wish sentences and the 9 test weeks, run by `.github/workflows/ai-quality.yml` on GitHub's CPU runners, plus the broken prompts and the controls from `backend/evals/mutants.py`. All runs used qwen2.5:7b with Ollama 0.40.18 at temperature 0. Each report is judged against `backend/evals/baseline.json`. Decisions: DECISION_LOG.md D-066.
+The wish sentences (18 until D-068, then 28) and the 9 test weeks, run by `.github/workflows/ai-quality.yml` on GitHub's CPU runners, plus the broken prompts and the controls from `backend/evals/mutants.py`. All runs used qwen2.5:7b with Ollama 0.40.18 at temperature 0. Each report is judged against `backend/evals/baseline.json`. Decisions: DECISION_LOG.md D-066.
 
 | File | llama.cpp's CPU code | Unchanged code | Broken prompts caught | Controls passed |
 |---|---|---|---|---|
