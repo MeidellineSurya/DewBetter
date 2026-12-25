@@ -142,13 +142,17 @@ Measured with `backend/scripts/evaluate_wishes.py` (`make evaluate-wishes`). Eac
 
 # AI quality gate in CI
 
-The wish sentences (18 until D-068, then 28) and the 9 test weeks, run by `.github/workflows/ai-quality.yml` on GitHub's CPU runners, plus the broken prompts and the controls from `backend/evals/mutants.py`. All runs used qwen2.5:7b with Ollama 0.40.18 at temperature 0. Each report is judged against `backend/evals/baseline.json`. Decisions: DECISION_LOG.md D-066.
+The wish sentences (18 until D-068, then 28) and the 9 test weeks, run by `.github/workflows/ai-quality.yml` on GitHub's CPU runners, plus the broken prompts and the controls from `backend/evals/mutants.py`. All runs used qwen2.5:7b with Ollama 0.40.18 at temperature 0. Each report is judged against `backend/evals/baseline.json`. Decisions: DECISION_LOG.md D-066 and D-070.
 
-| File | llama.cpp's CPU code | Unchanged code | Broken prompts caught | Controls passed |
-|---|---|---|---|---|
-| `ai-gate-2026-12-23.json` | mostly AVX-512, as each runner chose | 3 runs of each test set: all the same | 6 of 10 | 1 of 2 |
-| `ai-gate-2026-12-24.json` | AVX2 on every job | 5 runs of each test set, on 4 processor models in all: all the same, week by week | 6 of 10 | 7 of 7 |
+| File | llama.cpp's CPU code | Unchanged code | Broken prompts caught | Controls passed | Held-out controls passed |
+|---|---|---|---|---|---|
+| `ai-gate-2026-12-23.json` | mostly AVX-512, as each runner chose | 3 runs of each test set: all the same | 6 of 10 | 1 of 2 | |
+| `ai-gate-2026-12-24.json` | AVX2 on every job | 5 runs of each test set, on 4 processor models in all: all the same, week by week | 6 of 10 | 7 of 7 | |
+| `ai-gate-2026-12-25.json`: the v2 wish reader, 28 sentences | AVX2 on every job | 3 runs of each test set, on 3 processor models: all the same | 7 of 10 | 7 of 7 | 1 of 3 |
 
-- **The two files differ on unchanged code.** The planner left out 14 turns on the AVX-512 code and 13 on the AVX2 code. That difference is why every job now runs the AVX2 code.
+- **2026-12-25: two mutant runs, identical** on the 17 reports they share, across 5 processor models. The first had only the 7 original controls. Their movement set the wishes tolerance (1 fewer exact, 6 more stopped), which was committed before the held-out controls were judged.
+- **The held-out controls never set a tolerance.** Both planner ones used up 40 replies on the six-product week, which unchanged code finishes in 21; each entry has `replies_per_week`.
+
+- **The first two files differ on unchanged code.** The planner left out 14 turns on the AVX-512 code and 13 on the AVX2 code. That difference is why every job now runs the AVX2 code.
 - **The 2026-12-23 reports are judged with that day's rules:** totals, no tolerance. Those of 2026-12-24 count questions and turns only on the weeks finished in both runs. They allow the planner 1 more turn left out, the most any control moved it.
 - **Each 2026-12-24 entry** records the processor, the planner's outcome for each week, the rules it broke at the final tolerance (`broken`) and at none (`broken_at_tolerance_0`), and the gate's full report.

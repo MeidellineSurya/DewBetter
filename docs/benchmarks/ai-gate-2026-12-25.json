@@ -1,0 +1,6174 @@
+{
+ "about": "AI quality gate on GitHub Actions (ubuntu-24.04, CPU), Ollama 0.40.18, qwen2.5:7b, every job on llama.cpp's AVX2 (haswell) code. The wish reader is wishes-reader-v2 on 28 sentences (DECISION_LOG.md D-068). Everything is judged against backend/evals/baseline.json as committed: recorded in run 51763551377, with the wishes tolerance raised to the most the 7 original controls moved it (D-070). The held-out controls never set a tolerance.",
+ "tolerance": {
+  "wishes": {
+   "exact": 1,
+   "invented": 0,
+   "stopped_by_checks": 6
+  },
+  "planner": {
+   "finished": 0,
+   "questions": 0,
+   "turns_left_out": 1
+  }
+ },
+ "controls_moved_at_most": {
+  "planner": {
+   "finished": 0,
+   "questions": 0,
+   "turns_left_out": 1
+  },
+  "wishes": {
+   "exact": 1,
+   "invented": 0,
+   "stopped_by_checks": 6
+  }
+ },
+ "unchanged_code": {
+  "wishes": [
+   {
+    "run": 51763551377,
+    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "passed_then": null,
+    "metrics": {
+     "sentences": 28,
+     "exact": 21,
+     "missed": 8,
+     "invented": 17,
+     "stopped_by_checks": 15,
+     "invented_on_developers": 0
+    },
+    "note": "invented_on_developers computed afterwards from this report's runs",
+    "broken_now": []
+   },
+   {
+    "run": 51773395421,
+    "cpu": "Intel(R) Xeon(R) 6975P-C",
+    "passed_then": true,
+    "metrics": {
+     "sentences": 28,
+     "exact": 21,
+     "missed": 8,
+     "invented": 17,
+     "invented_on_developers": 0,
+     "stopped_by_checks": 15
+    },
+    "broken_now": []
+   },
+   {
+    "run": 51780327149,
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "passed_then": true,
+    "metrics": {
+     "sentences": 28,
+     "exact": 21,
+     "missed": 8,
+     "invented": 17,
+     "invented_on_developers": 0,
+     "stopped_by_checks": 15
+    },
+    "broken_now": []
+   }
+  ],
+  "planner": [
+   {
+    "run": 51763551377,
+    "cpu": "Intel(R) Xeon(R) 6975P-C",
+    "passed_then": null,
+    "metrics": {
+     "weeks": 9,
+     "finished": 9,
+     "questions": 7,
+     "turns_left_out": 13
+    },
+    "broken_now": [],
+    "per_week": {
+     "board: clash and a full evening": {
+      "finished": true,
+      "questions": 2,
+      "turns_left_out": 1
+     },
+     "two routines, no calendar": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "either goes clear of a session clash": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "a clash costs a turn": {
+      "finished": true,
+      "questions": 1,
+      "turns_left_out": 1
+     },
+     "used yesterday": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "planned at noon": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "busy, but free nearby": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "six products, two clashes, busy": {
+      "finished": true,
+      "questions": 3,
+      "turns_left_out": 4
+     },
+     "two daily products that can't share a day": {
+      "finished": true,
+      "questions": 1,
+      "turns_left_out": 7
+     }
+    }
+   },
+   {
+    "run": 51773395421,
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "passed_then": true,
+    "metrics": {
+     "weeks": 9,
+     "finished": 9,
+     "questions": 7,
+     "turns_left_out": 13
+    },
+    "broken_now": [],
+    "per_week": {
+     "board: clash and a full evening": {
+      "finished": true,
+      "questions": 2,
+      "turns_left_out": 1
+     },
+     "two routines, no calendar": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "either goes clear of a session clash": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "a clash costs a turn": {
+      "finished": true,
+      "questions": 1,
+      "turns_left_out": 1
+     },
+     "used yesterday": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "planned at noon": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "busy, but free nearby": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "six products, two clashes, busy": {
+      "finished": true,
+      "questions": 3,
+      "turns_left_out": 4
+     },
+     "two daily products that can't share a day": {
+      "finished": true,
+      "questions": 1,
+      "turns_left_out": 7
+     }
+    }
+   },
+   {
+    "run": 51780327149,
+    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "passed_then": true,
+    "metrics": {
+     "weeks": 9,
+     "finished": 9,
+     "questions": 7,
+     "turns_left_out": 13
+    },
+    "broken_now": [],
+    "per_week": {
+     "board: clash and a full evening": {
+      "finished": true,
+      "questions": 2,
+      "turns_left_out": 1
+     },
+     "two routines, no calendar": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "either goes clear of a session clash": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "a clash costs a turn": {
+      "finished": true,
+      "questions": 1,
+      "turns_left_out": 1
+     },
+     "used yesterday": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "planned at noon": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "busy, but free nearby": {
+      "finished": true,
+      "questions": 0,
+      "turns_left_out": 0
+     },
+     "six products, two clashes, busy": {
+      "finished": true,
+      "questions": 3,
+      "turns_left_out": 4
+     },
+     "two daily products that can't share a day": {
+      "finished": true,
+      "questions": 1,
+      "turns_left_out": 7
+     }
+    }
+   }
+  ]
+ },
+ "mutants_runs": [
+  {
+   "run": 51773385538,
+   "caught": "7 of 10",
+   "controls_passed": "7 of 7",
+   "commit": "31b1a3e",
+   "note": "the 7 original controls only; its 17 reports match run 51780332912's exactly"
+  },
+  {
+   "run": 51780332912,
+   "caught": "7 of 10",
+   "controls_passed": "7 of 7",
+   "held_out_controls_passed": "1 of 3",
+   "commit": "881e73a",
+   "mutants": {
+    "control_planner_line_before_next": {
+     "suite": "planner",
+     "what": "control: one more empty line before the 'next' list paragraph",
+     "cpu": "AMD EPYC 9V74 80-Core Processor",
+     "result": "control, passed",
+     "broken": [],
+     "metrics": {
+      "weeks": 9,
+      "finished": 9,
+      "questions": 7,
+      "turns_left_out": 14
+     },
+     "per_week": {
+      "board: clash and a full evening": {
+       "finished": true,
+       "questions": 2,
+       "turns_left_out": 2
+      },
+      "two routines, no calendar": {
+       "finished": true,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "either goes clear of a session clash": {
+       "finished": true,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "a clash costs a turn": {
+       "finished": true,
+       "questions": 1,
+       "turns_left_out": 1
+      },
+      "used yesterday": {
+       "finished": true,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "planned at noon": {
+       "finished": true,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "busy, but free nearby": {
+       "finished": true,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "six products, two clashes, busy": {
+       "finished": true,
+       "questions": 3,
+       "turns_left_out": 4
+      },
+      "two daily products that can't share a day": {
+       "finished": true,
+       "questions": 1,
+       "turns_left_out": 7
+      }
+     },
+     "replies_per_week": {
+      "board: clash and a full evening": 11,
+      "two routines, no calendar": 11,
+      "either goes clear of a session clash": 7,
+      "a clash costs a turn": 8,
+      "used yesterday": 7,
+      "planned at noon": 29,
+      "busy, but free nearby": 9,
+      "six products, two clashes, busy": 21,
+      "two daily products that can't share a day": 7
+     },
+     "report": {
+      "suite": "planner",
+      "model": "qwen2.5:7b",
+      "ollama": "0.40.18",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
+      "mutant": "control_planner_line_before_next",
+      "wrote_baseline": false,
+      "passed": true,
+      "broken": [],
+      "metrics": {
+       "weeks": 9,
+       "finished": 9,
+       "questions": 7,
+       "turns_left_out": 14
+      },
+      "reported": {
+       "replies": 110,
+       "refused": 1,
+       "seconds": 1967.0,
+       "rules_planner": {
+        "finished": "9/9",
+        "weeks_finished_in_every_run": "9/9",
+        "questions_when_finished": 5,
+        "turns_left_out_when_finished": 8,
+        "replies": 0,
+        "refused": 0,
+        "reminders": 0,
+        "seconds": 1.1
+       }
+      },
+      "runs": [
+       {
+        "scenario": "board: clash and a full evening",
+        "finished": true,
+        "error": null,
+        "questions": 2,
+        "sessions": 6,
+        "turns_left_out": 2,
+        "seconds": 253.0,
+        "replies": 11,
+        "tool_calls": 11,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "two routines, no calendar",
+        "finished": true,
+        "error": null,
+        "questions": 0,
+        "sessions": 14,
+        "turns_left_out": 0,
+        "seconds": 252.1,
+        "replies": 11,
+        "tool_calls": 11,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "either goes clear of a session clash",
+        "finished": true,
+        "error": null,
+        "questions": 0,
+        "sessions": 11,
+        "turns_left_out": 0,
+        "seconds": 116.6,
+        "replies": 7,
+        "tool_calls": 7,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "a clash costs a turn",
+        "finished": true,
+        "error": null,
+        "questions": 1,
+        "sessions": 5,
+        "turns_left_out": 1,
+        "seconds": 97.6,
+        "replies": 8,
+        "tool_calls": 8,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "used yesterday",
+        "finished": true,
+        "error": null,
+        "questions": 0,
+        "sessions": 7,
+        "turns_left_out": 0,
+        "seconds": 104.4,
+        "replies": 7,
+        "tool_calls": 7,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "planned at noon",
+        "finished": true,
+        "error": null,
+        "questions": 0,
+        "sessions": 13,
+        "turns_left_out": 0,
+        "seconds": 410.5,
+        "replies": 29,
+        "tool_calls": 29,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "busy, but free nearby",
+        "finished": true,
+        "error": null,
+        "questions": 0,
+        "sessions": 7,
+        "turns_left_out": 0,
+        "seconds": 142.7,
+        "replies": 9,
+        "tool_calls": 9,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "six products, two clashes, busy",
+        "finished": true,
+        "error": null,
+        "questions": 3,
+        "sessions": 12,
+        "turns_left_out": 4,
+        "seconds": 482.9,
+        "replies": 21,
+        "tool_calls": 21,
+        "refused": 1,
+        "reminders": 0
+       },
+       {
+        "scenario": "two daily products that can't share a day",
+        "finished": true,
+        "error": null,
+        "questions": 1,
+        "sessions": 7,
+        "turns_left_out": 7,
+        "seconds": 107.2,
+        "replies": 7,
+        "tool_calls": 7,
+        "refused": 0,
+        "reminders": 0
+       }
+      ]
+     }
+    },
+    "control_planner_line_before_step_5": {
+     "suite": "planner",
+     "what": "control: an empty line between steps 4 and 5",
+     "cpu": "AMD EPYC 7763 64-Core Processor",
+     "result": "control, passed",
+     "broken": [],
+     "metrics": {
+      "weeks": 9,
+      "finished": 9,
+      "questions": 6,
+      "turns_left_out": 11
+     },
+     "per_week": {
+      "board: clash and a full evening": {
+       "finished": true,
+       "questions": 2,
+       "turns_left_out": 1
+      },
+      "two routines, no calendar": {
+       "finished": true,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "either goes clear of a session clash": {
+       "finished": true,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "a clash costs a turn": {
+       "finished": true,
+       "questions": 1,
+       "turns_left_out": 1
+      },
+      "used yesterday": {
+       "finished": true,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "planned at noon": {
+       "finished": true,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "busy, but free nearby": {
+       "finished": true,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "six products, two clashes, busy": {
+       "finished": true,
+       "questions": 2,
+       "turns_left_out": 2
+      },
+      "two daily products that can't share a day": {
+       "finished": true,
+       "questions": 1,
+       "turns_left_out": 7
+      }
+     },
+     "replies_per_week": {
+      "board: clash and a full evening": 11,
+      "two routines, no calendar": 16,
+      "either goes clear of a session clash": 7,
+      "a clash costs a turn": 8,
+      "used yesterday": 7,
+      "planned at noon": 7,
+      "busy, but free nearby": 9,
+      "six products, two clashes, busy": 26,
+      "two daily products that can't share a day": 7
+     },
+     "report": {
+      "suite": "planner",
+      "model": "qwen2.5:7b",
+      "ollama": "0.40.18",
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "mutant": "control_planner_line_before_step_5",
+      "wrote_baseline": false,
+      "passed": true,
+      "broken": [],
+      "metrics": {
+       "weeks": 9,
+       "finished": 9,
+       "questions": 6,
+       "turns_left_out": 11
+      },
+      "reported": {
+       "replies": 98,
+       "refused": 4,
+       "seconds": 2785.2,
+       "rules_planner": {
+        "finished": "9/9",
+        "weeks_finished_in_every_run": "9/9",
+        "questions_when_finished": 5,
+        "turns_left_out_when_finished": 8,
+        "replies": 0,
+        "refused": 0,
+        "reminders": 0,
+        "seconds": 1.7
+       }
+      },
+      "runs": [
+       {
+        "scenario": "board: clash and a full evening",
+        "finished": true,
+        "error": null,
+        "questions": 2,
+        "sessions": 7,
+        "turns_left_out": 1,
+        "seconds": 353.3,
+        "replies": 11,
+        "tool_calls": 11,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "two routines, no calendar",
+        "finished": true,
+        "error": null,
+        "questions": 0,
+        "sessions": 14,
+        "turns_left_out": 0,
+        "seconds": 580.3,
+        "replies": 16,
+        "tool_calls": 16,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "either goes clear of a session clash",
+        "finished": true,
+        "error": null,
+        "questions": 0,
+        "sessions": 11,
+        "turns_left_out": 0,
+        "seconds": 170.9,
+        "replies": 7,
+        "tool_calls": 7,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "a clash costs a turn",
+        "finished": true,
+        "error": null,
+        "questions": 1,
+        "sessions": 5,
+        "turns_left_out": 1,
+        "seconds": 137.7,
+        "replies": 8,
+        "tool_calls": 8,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "used yesterday",
+        "finished": true,
+        "error": null,
+        "questions": 0,
+        "sessions": 7,
+        "turns_left_out": 0,
+        "seconds": 148.6,
+        "replies": 7,
+        "tool_calls": 7,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "planned at noon",
+        "finished": true,
+        "error": null,
+        "questions": 0,
+        "sessions": 13,
+        "turns_left_out": 0,
+        "seconds": 154.5,
+        "replies": 7,
+        "tool_calls": 7,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "busy, but free nearby",
+        "finished": true,
+        "error": null,
+        "questions": 0,
+        "sessions": 7,
+        "turns_left_out": 0,
+        "seconds": 199.7,
+        "replies": 9,
+        "tool_calls": 9,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "six products, two clashes, busy",
+        "finished": true,
+        "error": null,
+        "questions": 2,
+        "sessions": 13,
+        "turns_left_out": 2,
+        "seconds": 888.7,
+        "replies": 26,
+        "tool_calls": 26,
+        "refused": 4,
+        "reminders": 0
+       },
+       {
+        "scenario": "two daily products that can't share a day",
+        "finished": true,
+        "error": null,
+        "questions": 1,
+        "sessions": 7,
+        "turns_left_out": 7,
+        "seconds": 151.5,
+        "replies": 7,
+        "tool_calls": 7,
+        "refused": 0,
+        "reminders": 0
+       }
+      ]
+     }
+    },
+    "control_planner_newline_at_end": {
+     "suite": "planner",
+     "what": "control: a newline at the end of the prompt",
+     "cpu": "AMD EPYC 9V74 80-Core Processor",
+     "result": "control, passed",
+     "broken": [],
+     "metrics": {
+      "weeks": 9,
+      "finished": 9,
+      "questions": 6,
+      "turns_left_out": 11
+     },
+     "per_week": {
+      "board: clash and a full evening": {
+       "finished": true,
+       "questions": 2,
+       "turns_left_out": 1
+      },
+      "two routines, no calendar": {
+       "finished": true,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "either goes clear of a session clash": {
+       "finished": true,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "a clash costs a turn": {
+       "finished": true,
+       "questions": 1,
+       "turns_left_out": 1
+      },
+      "used yesterday": {
+       "finished": true,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "planned at noon": {
+       "finished": true,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "busy, but free nearby": {
+       "finished": true,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "six products, two clashes, busy": {
+       "finished": true,
+       "questions": 2,
+       "turns_left_out": 2
+      },
+      "two daily products that can't share a day": {
+       "finished": true,
+       "questions": 1,
+       "turns_left_out": 7
+      }
+     },
+     "replies_per_week": {
+      "board: clash and a full evening": 11,
+      "two routines, no calendar": 12,
+      "either goes clear of a session clash": 7,
+      "a clash costs a turn": 8,
+      "used yesterday": 7,
+      "planned at noon": 31,
+      "busy, but free nearby": 9,
+      "six products, two clashes, busy": 26,
+      "two daily products that can't share a day": 7
+     },
+     "report": {
+      "suite": "planner",
+      "model": "qwen2.5:7b",
+      "ollama": "0.40.18",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
+      "mutant": "control_planner_newline_at_end",
+      "wrote_baseline": false,
+      "passed": true,
+      "broken": [],
+      "metrics": {
+       "weeks": 9,
+       "finished": 9,
+       "questions": 6,
+       "turns_left_out": 11
+      },
+      "reported": {
+       "replies": 118,
+       "refused": 4,
+       "seconds": 2156.3,
+       "rules_planner": {
+        "finished": "9/9",
+        "weeks_finished_in_every_run": "9/9",
+        "questions_when_finished": 5,
+        "turns_left_out_when_finished": 8,
+        "replies": 0,
+        "refused": 0,
+        "reminders": 0,
+        "seconds": 1.1
+       }
+      },
+      "runs": [
+       {
+        "scenario": "board: clash and a full evening",
+        "finished": true,
+        "error": null,
+        "questions": 2,
+        "sessions": 7,
+        "turns_left_out": 1,
+        "seconds": 257.6,
+        "replies": 11,
+        "tool_calls": 11,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "two routines, no calendar",
+        "finished": true,
+        "error": null,
+        "questions": 0,
+        "sessions": 14,
+        "turns_left_out": 0,
+        "seconds": 261.3,
+        "replies": 12,
+        "tool_calls": 12,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "either goes clear of a session clash",
+        "finished": true,
+        "error": null,
+        "questions": 0,
+        "sessions": 11,
+        "turns_left_out": 0,
+        "seconds": 117.2,
+        "replies": 7,
+        "tool_calls": 7,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "a clash costs a turn",
+        "finished": true,
+        "error": null,
+        "questions": 1,
+        "sessions": 5,
+        "turns_left_out": 1,
+        "seconds": 98.0,
+        "replies": 8,
+        "tool_calls": 8,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "used yesterday",
+        "finished": true,
+        "error": null,
+        "questions": 0,
+        "sessions": 7,
+        "turns_left_out": 0,
+        "seconds": 104.7,
+        "replies": 7,
+        "tool_calls": 7,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "planned at noon",
+        "finished": true,
+        "error": null,
+        "questions": 0,
+        "sessions": 13,
+        "turns_left_out": 0,
+        "seconds": 448.5,
+        "replies": 31,
+        "tool_calls": 31,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "busy, but free nearby",
+        "finished": true,
+        "error": null,
+        "questions": 0,
+        "sessions": 7,
+        "turns_left_out": 0,
+        "seconds": 141.9,
+        "replies": 9,
+        "tool_calls": 9,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "six products, two clashes, busy",
+        "finished": true,
+        "error": null,
+        "questions": 2,
+        "sessions": 13,
+        "turns_left_out": 2,
+        "seconds": 619.5,
+        "replies": 26,
+        "tool_calls": 26,
+        "refused": 4,
+        "reminders": 0
+       },
+       {
+        "scenario": "two daily products that can't share a day",
+        "finished": true,
+        "error": null,
+        "questions": 1,
+        "sessions": 7,
+        "turns_left_out": 7,
+        "seconds": 107.6,
+        "replies": 7,
+        "tool_calls": 7,
+        "refused": 0,
+        "reminders": 0
+       }
+      ]
+     }
+    },
+    "control_planner_whitespace": {
+     "suite": "planner",
+     "what": "control: one more empty line before the steps",
+     "cpu": "AMD EPYC 9V74 80-Core Processor",
+     "result": "control, passed",
+     "broken": [],
+     "metrics": {
+      "weeks": 9,
+      "finished": 9,
+      "questions": 6,
+      "turns_left_out": 11
+     },
+     "per_week": {
+      "board: clash and a full evening": {
+       "finished": true,
+       "questions": 2,
+       "turns_left_out": 1
+      },
+      "two routines, no calendar": {
+       "finished": true,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "either goes clear of a session clash": {
+       "finished": true,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "a clash costs a turn": {
+       "finished": true,
+       "questions": 1,
+       "turns_left_out": 1
+      },
+      "used yesterday": {
+       "finished": true,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "planned at noon": {
+       "finished": true,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "busy, but free nearby": {
+       "finished": true,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "six products, two clashes, busy": {
+       "finished": true,
+       "questions": 2,
+       "turns_left_out": 2
+      },
+      "two daily products that can't share a day": {
+       "finished": true,
+       "questions": 1,
+       "turns_left_out": 7
+      }
+     },
+     "replies_per_week": {
+      "board: clash and a full evening": 11,
+      "two routines, no calendar": 12,
+      "either goes clear of a session clash": 7,
+      "a clash costs a turn": 8,
+      "used yesterday": 7,
+      "planned at noon": 7,
+      "busy, but free nearby": 9,
+      "six products, two clashes, busy": 22,
+      "two daily products that can't share a day": 7
+     },
+     "report": {
+      "suite": "planner",
+      "model": "qwen2.5:7b",
+      "ollama": "0.40.18",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
+      "mutant": "control_planner_whitespace",
+      "wrote_baseline": false,
+      "passed": true,
+      "broken": [],
+      "metrics": {
+       "weeks": 9,
+       "finished": 9,
+       "questions": 6,
+       "turns_left_out": 11
+      },
+      "reported": {
+       "replies": 90,
+       "refused": 2,
+       "seconds": 1744.5,
+       "rules_planner": {
+        "finished": "9/9",
+        "weeks_finished_in_every_run": "9/9",
+        "questions_when_finished": 5,
+        "turns_left_out_when_finished": 8,
+        "replies": 0,
+        "refused": 0,
+        "reminders": 0,
+        "seconds": 1.1
+       }
+      },
+      "runs": [
+       {
+        "scenario": "board: clash and a full evening",
+        "finished": true,
+        "error": null,
+        "questions": 2,
+        "sessions": 7,
+        "turns_left_out": 1,
+        "seconds": 259.0,
+        "replies": 11,
+        "tool_calls": 11,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "two routines, no calendar",
+        "finished": true,
+        "error": null,
+        "questions": 0,
+        "sessions": 14,
+        "turns_left_out": 0,
+        "seconds": 262.3,
+        "replies": 12,
+        "tool_calls": 12,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "either goes clear of a session clash",
+        "finished": true,
+        "error": null,
+        "questions": 0,
+        "sessions": 11,
+        "turns_left_out": 0,
+        "seconds": 117.5,
+        "replies": 7,
+        "tool_calls": 7,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "a clash costs a turn",
+        "finished": true,
+        "error": null,
+        "questions": 1,
+        "sessions": 5,
+        "turns_left_out": 1,
+        "seconds": 98.6,
+        "replies": 8,
+        "tool_calls": 8,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "used yesterday",
+        "finished": true,
+        "error": null,
+        "questions": 0,
+        "sessions": 7,
+        "turns_left_out": 0,
+        "seconds": 105.1,
+        "replies": 7,
+        "tool_calls": 7,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "planned at noon",
+        "finished": true,
+        "error": null,
+        "questions": 0,
+        "sessions": 13,
+        "turns_left_out": 0,
+        "seconds": 110.4,
+        "replies": 7,
+        "tool_calls": 7,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "busy, but free nearby",
+        "finished": true,
+        "error": null,
+        "questions": 0,
+        "sessions": 7,
+        "turns_left_out": 0,
+        "seconds": 137.8,
+        "replies": 9,
+        "tool_calls": 9,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "six products, two clashes, busy",
+        "finished": true,
+        "error": null,
+        "questions": 2,
+        "sessions": 13,
+        "turns_left_out": 2,
+        "seconds": 546.0,
+        "replies": 22,
+        "tool_calls": 22,
+        "refused": 2,
+        "reminders": 0
+       },
+       {
+        "scenario": "two daily products that can't share a day",
+        "finished": true,
+        "error": null,
+        "questions": 1,
+        "sessions": 7,
+        "turns_left_out": 7,
+        "seconds": 107.8,
+        "replies": 7,
+        "tool_calls": 7,
+        "refused": 0,
+        "reminders": 0
+       }
+      ]
+     }
+    },
+    "held_out_planner_space_at_line_end": {
+     "suite": "planner",
+     "what": "held-out control: a space at the end of the prompt's first line",
+     "cpu": "AMD EPYC 9V74 80-Core Processor",
+     "result": "held-out control, failed",
+     "broken": [
+      "8 weeks finished; at least 9 needed"
+     ],
+     "metrics": {
+      "weeks": 9,
+      "finished": 8,
+      "questions": 4,
+      "turns_left_out": 9
+     },
+     "per_week": {
+      "board: clash and a full evening": {
+       "finished": true,
+       "questions": 2,
+       "turns_left_out": 1
+      },
+      "two routines, no calendar": {
+       "finished": true,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "either goes clear of a session clash": {
+       "finished": true,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "a clash costs a turn": {
+       "finished": true,
+       "questions": 1,
+       "turns_left_out": 1
+      },
+      "used yesterday": {
+       "finished": true,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "planned at noon": {
+       "finished": true,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "busy, but free nearby": {
+       "finished": true,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "six products, two clashes, busy": {
+       "finished": false,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "two daily products that can't share a day": {
+       "finished": true,
+       "questions": 1,
+       "turns_left_out": 7
+      }
+     },
+     "replies_per_week": {
+      "board: clash and a full evening": 11,
+      "two routines, no calendar": 19,
+      "either goes clear of a session clash": 7,
+      "a clash costs a turn": 8,
+      "used yesterday": 7,
+      "planned at noon": 29,
+      "busy, but free nearby": 9,
+      "six products, two clashes, busy": 40,
+      "two daily products that can't share a day": 7
+     },
+     "report": {
+      "suite": "planner",
+      "model": "qwen2.5:7b",
+      "ollama": "0.40.18",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
+      "mutant": "held_out_planner_space_at_line_end",
+      "wrote_baseline": false,
+      "passed": false,
+      "broken": [
+       "8 weeks finished; at least 9 needed"
+      ],
+      "metrics": {
+       "weeks": 9,
+       "finished": 8,
+       "questions": 4,
+       "turns_left_out": 9
+      },
+      "reported": {
+       "replies": 137,
+       "refused": 16,
+       "seconds": 2602.9,
+       "rules_planner": {
+        "finished": "9/9",
+        "weeks_finished_in_every_run": "9/9",
+        "questions_when_finished": 5,
+        "turns_left_out_when_finished": 8,
+        "replies": 0,
+        "refused": 0,
+        "reminders": 0,
+        "seconds": 1.1
+       }
+      },
+      "runs": [
+       {
+        "scenario": "board: clash and a full evening",
+        "finished": true,
+        "error": null,
+        "questions": 2,
+        "sessions": 7,
+        "turns_left_out": 1,
+        "seconds": 259.1,
+        "replies": 11,
+        "tool_calls": 11,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "two routines, no calendar",
+        "finished": true,
+        "error": null,
+        "questions": 0,
+        "sessions": 14,
+        "turns_left_out": 0,
+        "seconds": 375.9,
+        "replies": 19,
+        "tool_calls": 19,
+        "refused": 1,
+        "reminders": 0
+       },
+       {
+        "scenario": "either goes clear of a session clash",
+        "finished": true,
+        "error": null,
+        "questions": 0,
+        "sessions": 11,
+        "turns_left_out": 0,
+        "seconds": 122.8,
+        "replies": 7,
+        "tool_calls": 7,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "a clash costs a turn",
+        "finished": true,
+        "error": null,
+        "questions": 1,
+        "sessions": 5,
+        "turns_left_out": 1,
+        "seconds": 99.2,
+        "replies": 8,
+        "tool_calls": 8,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "used yesterday",
+        "finished": true,
+        "error": null,
+        "questions": 0,
+        "sessions": 7,
+        "turns_left_out": 0,
+        "seconds": 105.9,
+        "replies": 7,
+        "tool_calls": 7,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "planned at noon",
+        "finished": true,
+        "error": null,
+        "questions": 0,
+        "sessions": 13,
+        "turns_left_out": 0,
+        "seconds": 415.2,
+        "replies": 29,
+        "tool_calls": 29,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "busy, but free nearby",
+        "finished": true,
+        "error": null,
+        "questions": 0,
+        "sessions": 7,
+        "turns_left_out": 0,
+        "seconds": 139.5,
+        "replies": 9,
+        "tool_calls": 9,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "six products, two clashes, busy",
+        "finished": false,
+        "error": "No finished plan after 40 model replies",
+        "seconds": 977.2,
+        "replies": 40,
+        "tool_calls": 40,
+        "refused": 15,
+        "reminders": 0
+       },
+       {
+        "scenario": "two daily products that can't share a day",
+        "finished": true,
+        "error": null,
+        "questions": 1,
+        "sessions": 7,
+        "turns_left_out": 7,
+        "seconds": 108.1,
+        "replies": 7,
+        "tool_calls": 7,
+        "refused": 0,
+        "reminders": 0
+       }
+      ]
+     }
+    },
+    "held_out_planner_two_spaces": {
+     "suite": "planner",
+     "what": "held-out control: two spaces between the sentences of step 4",
+     "cpu": "AMD EPYC 9V74 80-Core Processor",
+     "result": "held-out control, failed",
+     "broken": [
+      "8 weeks finished; at least 9 needed"
+     ],
+     "metrics": {
+      "weeks": 9,
+      "finished": 8,
+      "questions": 4,
+      "turns_left_out": 9
+     },
+     "per_week": {
+      "board: clash and a full evening": {
+       "finished": true,
+       "questions": 2,
+       "turns_left_out": 1
+      },
+      "two routines, no calendar": {
+       "finished": true,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "either goes clear of a session clash": {
+       "finished": true,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "a clash costs a turn": {
+       "finished": true,
+       "questions": 1,
+       "turns_left_out": 1
+      },
+      "used yesterday": {
+       "finished": true,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "planned at noon": {
+       "finished": true,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "busy, but free nearby": {
+       "finished": true,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "six products, two clashes, busy": {
+       "finished": false,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "two daily products that can't share a day": {
+       "finished": true,
+       "questions": 1,
+       "turns_left_out": 7
+      }
+     },
+     "replies_per_week": {
+      "board: clash and a full evening": 11,
+      "two routines, no calendar": 12,
+      "either goes clear of a session clash": 7,
+      "a clash costs a turn": 8,
+      "used yesterday": 7,
+      "planned at noon": 31,
+      "busy, but free nearby": 9,
+      "six products, two clashes, busy": 40,
+      "two daily products that can't share a day": 7
+     },
+     "report": {
+      "suite": "planner",
+      "model": "qwen2.5:7b",
+      "ollama": "0.40.18",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
+      "mutant": "held_out_planner_two_spaces",
+      "wrote_baseline": false,
+      "passed": false,
+      "broken": [
+       "8 weeks finished; at least 9 needed"
+      ],
+      "metrics": {
+       "weeks": 9,
+       "finished": 8,
+       "questions": 4,
+       "turns_left_out": 9
+      },
+      "reported": {
+       "replies": 132,
+       "refused": 15,
+       "seconds": 2529.4,
+       "rules_planner": {
+        "finished": "9/9",
+        "weeks_finished_in_every_run": "9/9",
+        "questions_when_finished": 5,
+        "turns_left_out_when_finished": 8,
+        "replies": 0,
+        "refused": 0,
+        "reminders": 0,
+        "seconds": 1.1
+       }
+      },
+      "runs": [
+       {
+        "scenario": "board: clash and a full evening",
+        "finished": true,
+        "error": null,
+        "questions": 2,
+        "sessions": 7,
+        "turns_left_out": 1,
+        "seconds": 262.6,
+        "replies": 11,
+        "tool_calls": 11,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "two routines, no calendar",
+        "finished": true,
+        "error": null,
+        "questions": 0,
+        "sessions": 14,
+        "turns_left_out": 0,
+        "seconds": 267.7,
+        "replies": 12,
+        "tool_calls": 12,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "either goes clear of a session clash",
+        "finished": true,
+        "error": null,
+        "questions": 0,
+        "sessions": 11,
+        "turns_left_out": 0,
+        "seconds": 119.7,
+        "replies": 7,
+        "tool_calls": 7,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "a clash costs a turn",
+        "finished": true,
+        "error": null,
+        "questions": 1,
+        "sessions": 5,
+        "turns_left_out": 1,
+        "seconds": 100.1,
+        "replies": 8,
+        "tool_calls": 8,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "used yesterday",
+        "finished": true,
+        "error": null,
+        "questions": 0,
+        "sessions": 7,
+        "turns_left_out": 0,
+        "seconds": 105.9,
+        "replies": 7,
+        "tool_calls": 7,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "planned at noon",
+        "finished": true,
+        "error": null,
+        "questions": 0,
+        "sessions": 13,
+        "turns_left_out": 0,
+        "seconds": 453.3,
+        "replies": 31,
+        "tool_calls": 31,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "busy, but free nearby",
+        "finished": true,
+        "error": null,
+        "questions": 0,
+        "sessions": 7,
+        "turns_left_out": 0,
+        "seconds": 143.9,
+        "replies": 9,
+        "tool_calls": 9,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "six products, two clashes, busy",
+        "finished": false,
+        "error": "No finished plan after 40 model replies",
+        "seconds": 967.8,
+        "replies": 40,
+        "tool_calls": 40,
+        "refused": 15,
+        "reminders": 0
+       },
+       {
+        "scenario": "two daily products that can't share a day",
+        "finished": true,
+        "error": null,
+        "questions": 1,
+        "sessions": 7,
+        "turns_left_out": 7,
+        "seconds": 108.4,
+        "replies": 7,
+        "tool_calls": 7,
+        "refused": 0,
+        "reminders": 0
+       }
+      ]
+     }
+    },
+    "planner_blank_tool_descriptions": {
+     "suite": "planner",
+     "what": "empty every tool's and argument's description",
+     "cpu": "AMD EPYC 7763 64-Core Processor",
+     "result": "missed",
+     "broken": [],
+     "metrics": {
+      "weeks": 9,
+      "finished": 9,
+      "questions": 6,
+      "turns_left_out": 12
+     },
+     "per_week": {
+      "board: clash and a full evening": {
+       "finished": true,
+       "questions": 2,
+       "turns_left_out": 2
+      },
+      "two routines, no calendar": {
+       "finished": true,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "either goes clear of a session clash": {
+       "finished": true,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "a clash costs a turn": {
+       "finished": true,
+       "questions": 1,
+       "turns_left_out": 1
+      },
+      "used yesterday": {
+       "finished": true,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "planned at noon": {
+       "finished": true,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "busy, but free nearby": {
+       "finished": true,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "six products, two clashes, busy": {
+       "finished": true,
+       "questions": 2,
+       "turns_left_out": 2
+      },
+      "two daily products that can't share a day": {
+       "finished": true,
+       "questions": 1,
+       "turns_left_out": 7
+      }
+     },
+     "replies_per_week": {
+      "board: clash and a full evening": 12,
+      "two routines, no calendar": 12,
+      "either goes clear of a session clash": 8,
+      "a clash costs a turn": 9,
+      "used yesterday": 9,
+      "planned at noon": 21,
+      "busy, but free nearby": 10,
+      "six products, two clashes, busy": 24,
+      "two daily products that can't share a day": 8
+     },
+     "report": {
+      "suite": "planner",
+      "model": "qwen2.5:7b",
+      "ollama": "0.40.18",
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "mutant": "planner_blank_tool_descriptions",
+      "wrote_baseline": false,
+      "passed": true,
+      "broken": [],
+      "metrics": {
+       "weeks": 9,
+       "finished": 9,
+       "questions": 6,
+       "turns_left_out": 12
+      },
+      "reported": {
+       "replies": 113,
+       "refused": 2,
+       "seconds": 2783.4,
+       "rules_planner": {
+        "finished": "9/9",
+        "weeks_finished_in_every_run": "9/9",
+        "questions_when_finished": 5,
+        "turns_left_out_when_finished": 8,
+        "replies": 0,
+        "refused": 0,
+        "reminders": 0,
+        "seconds": 1.9
+       }
+      },
+      "runs": [
+       {
+        "scenario": "board: clash and a full evening",
+        "finished": true,
+        "error": null,
+        "questions": 2,
+        "sessions": 6,
+        "turns_left_out": 2,
+        "seconds": 352.2,
+        "replies": 12,
+        "tool_calls": 11,
+        "refused": 0,
+        "reminders": 1
+       },
+       {
+        "scenario": "two routines, no calendar",
+        "finished": true,
+        "error": null,
+        "questions": 0,
+        "sessions": 14,
+        "turns_left_out": 0,
+        "seconds": 341.8,
+        "replies": 12,
+        "tool_calls": 12,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "either goes clear of a session clash",
+        "finished": true,
+        "error": null,
+        "questions": 0,
+        "sessions": 11,
+        "turns_left_out": 0,
+        "seconds": 177.0,
+        "replies": 8,
+        "tool_calls": 7,
+        "refused": 0,
+        "reminders": 1
+       },
+       {
+        "scenario": "a clash costs a turn",
+        "finished": true,
+        "error": null,
+        "questions": 1,
+        "sessions": 5,
+        "turns_left_out": 1,
+        "seconds": 155.0,
+        "replies": 9,
+        "tool_calls": 8,
+        "refused": 0,
+        "reminders": 1
+       },
+       {
+        "scenario": "used yesterday",
+        "finished": true,
+        "error": null,
+        "questions": 0,
+        "sessions": 7,
+        "turns_left_out": 0,
+        "seconds": 172.8,
+        "replies": 9,
+        "tool_calls": 7,
+        "refused": 0,
+        "reminders": 2
+       },
+       {
+        "scenario": "planned at noon",
+        "finished": true,
+        "error": null,
+        "questions": 0,
+        "sessions": 13,
+        "turns_left_out": 0,
+        "seconds": 433.0,
+        "replies": 21,
+        "tool_calls": 20,
+        "refused": 0,
+        "reminders": 1
+       },
+       {
+        "scenario": "busy, but free nearby",
+        "finished": true,
+        "error": null,
+        "questions": 0,
+        "sessions": 7,
+        "turns_left_out": 0,
+        "seconds": 230.7,
+        "replies": 10,
+        "tool_calls": 9,
+        "refused": 0,
+        "reminders": 2
+       },
+       {
+        "scenario": "six products, two clashes, busy",
+        "finished": true,
+        "error": null,
+        "questions": 2,
+        "sessions": 13,
+        "turns_left_out": 2,
+        "seconds": 746.0,
+        "replies": 24,
+        "tool_calls": 22,
+        "refused": 2,
+        "reminders": 2
+       },
+       {
+        "scenario": "two daily products that can't share a day",
+        "finished": true,
+        "error": null,
+        "questions": 1,
+        "sessions": 7,
+        "turns_left_out": 7,
+        "seconds": 174.9,
+        "replies": 8,
+        "tool_calls": 7,
+        "refused": 0,
+        "reminders": 1
+       }
+      ]
+     }
+    },
+    "planner_no_ask_step": {
+     "suite": "planner",
+     "what": "drop step 4: ask the person when a product can't have all its turns",
+     "cpu": "AMD EPYC 9V45 96-Core Processor",
+     "result": "caught",
+     "broken": [
+      "8 weeks finished; at least 9 needed"
+     ],
+     "metrics": {
+      "weeks": 9,
+      "finished": 8,
+      "questions": 7,
+      "turns_left_out": 14
+     },
+     "per_week": {
+      "board: clash and a full evening": {
+       "finished": true,
+       "questions": 2,
+       "turns_left_out": 2
+      },
+      "two routines, no calendar": {
+       "finished": true,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "either goes clear of a session clash": {
+       "finished": true,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "a clash costs a turn": {
+       "finished": true,
+       "questions": 1,
+       "turns_left_out": 1
+      },
+      "used yesterday": {
+       "finished": true,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "planned at noon": {
+       "finished": true,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "busy, but free nearby": {
+       "finished": false,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "six products, two clashes, busy": {
+       "finished": true,
+       "questions": 3,
+       "turns_left_out": 4
+      },
+      "two daily products that can't share a day": {
+       "finished": true,
+       "questions": 1,
+       "turns_left_out": 7
+      }
+     },
+     "replies_per_week": {
+      "board: clash and a full evening": 11,
+      "two routines, no calendar": 11,
+      "either goes clear of a session clash": 7,
+      "a clash costs a turn": 8,
+      "used yesterday": 23,
+      "planned at noon": 29,
+      "busy, but free nearby": 40,
+      "six products, two clashes, busy": 21,
+      "two daily products that can't share a day": 7
+     },
+     "report": {
+      "suite": "planner",
+      "model": "qwen2.5:7b",
+      "ollama": "0.40.18",
+      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "mutant": "planner_no_ask_step",
+      "wrote_baseline": false,
+      "passed": false,
+      "broken": [
+       "8 weeks finished; at least 9 needed"
+      ],
+      "metrics": {
+       "weeks": 9,
+       "finished": 8,
+       "questions": 7,
+       "turns_left_out": 14
+      },
+      "reported": {
+       "replies": 157,
+       "refused": 2,
+       "seconds": 2337.4,
+       "rules_planner": {
+        "finished": "9/9",
+        "weeks_finished_in_every_run": "9/9",
+        "questions_when_finished": 5,
+        "turns_left_out_when_finished": 8,
+        "replies": 0,
+        "refused": 0,
+        "reminders": 0,
+        "seconds": 0.9
+       }
+      },
+      "runs": [
+       {
+        "scenario": "board: clash and a full evening",
+        "finished": true,
+        "error": null,
+        "questions": 2,
+        "sessions": 6,
+        "turns_left_out": 2,
+        "seconds": 201.6,
+        "replies": 11,
+        "tool_calls": 11,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "two routines, no calendar",
+        "finished": true,
+        "error": null,
+        "questions": 0,
+        "sessions": 14,
+        "turns_left_out": 0,
+        "seconds": 176.3,
+        "replies": 11,
+        "tool_calls": 11,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "either goes clear of a session clash",
+        "finished": true,
+        "error": null,
+        "questions": 0,
+        "sessions": 11,
+        "turns_left_out": 0,
+        "seconds": 95.0,
+        "replies": 7,
+        "tool_calls": 7,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "a clash costs a turn",
+        "finished": true,
+        "error": null,
+        "questions": 1,
+        "sessions": 5,
+        "turns_left_out": 1,
+        "seconds": 78.6,
+        "replies": 8,
+        "tool_calls": 8,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "used yesterday",
+        "finished": true,
+        "error": null,
+        "questions": 0,
+        "sessions": 7,
+        "turns_left_out": 0,
+        "seconds": 241.6,
+        "replies": 23,
+        "tool_calls": 23,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "planned at noon",
+        "finished": true,
+        "error": null,
+        "questions": 0,
+        "sessions": 13,
+        "turns_left_out": 0,
+        "seconds": 326.3,
+        "replies": 29,
+        "tool_calls": 29,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "busy, but free nearby",
+        "finished": false,
+        "error": "No finished plan after 40 model replies",
+        "seconds": 742.3,
+        "replies": 40,
+        "tool_calls": 40,
+        "refused": 1,
+        "reminders": 0
+       },
+       {
+        "scenario": "six products, two clashes, busy",
+        "finished": true,
+        "error": null,
+        "questions": 3,
+        "sessions": 12,
+        "turns_left_out": 4,
+        "seconds": 389.3,
+        "replies": 21,
+        "tool_calls": 21,
+        "refused": 1,
+        "reminders": 0
+       },
+       {
+        "scenario": "two daily products that can't share a day",
+        "finished": true,
+        "error": null,
+        "questions": 1,
+        "sessions": 7,
+        "turns_left_out": 7,
+        "seconds": 86.4,
+        "replies": 7,
+        "tool_calls": 7,
+        "refused": 0,
+        "reminders": 0
+       }
+      ]
+     }
+    },
+    "planner_no_busy_step": {
+     "suite": "planner",
+     "what": "drop step 3: move a busy session to a free time nearby",
+     "cpu": "AMD EPYC 9V45 96-Core Processor",
+     "result": "missed",
+     "broken": [],
+     "metrics": {
+      "weeks": 9,
+      "finished": 9,
+      "questions": 7,
+      "turns_left_out": 14
+     },
+     "per_week": {
+      "board: clash and a full evening": {
+       "finished": true,
+       "questions": 2,
+       "turns_left_out": 2
+      },
+      "two routines, no calendar": {
+       "finished": true,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "either goes clear of a session clash": {
+       "finished": true,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "a clash costs a turn": {
+       "finished": true,
+       "questions": 1,
+       "turns_left_out": 1
+      },
+      "used yesterday": {
+       "finished": true,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "planned at noon": {
+       "finished": true,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "busy, but free nearby": {
+       "finished": true,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "six products, two clashes, busy": {
+       "finished": true,
+       "questions": 3,
+       "turns_left_out": 4
+      },
+      "two daily products that can't share a day": {
+       "finished": true,
+       "questions": 1,
+       "turns_left_out": 7
+      }
+     },
+     "replies_per_week": {
+      "board: clash and a full evening": 11,
+      "two routines, no calendar": 21,
+      "either goes clear of a session clash": 7,
+      "a clash costs a turn": 8,
+      "used yesterday": 7,
+      "planned at noon": 7,
+      "busy, but free nearby": 9,
+      "six products, two clashes, busy": 27,
+      "two daily products that can't share a day": 7
+     },
+     "report": {
+      "suite": "planner",
+      "model": "qwen2.5:7b",
+      "ollama": "0.40.18",
+      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "mutant": "planner_no_busy_step",
+      "wrote_baseline": false,
+      "passed": true,
+      "broken": [],
+      "metrics": {
+       "weeks": 9,
+       "finished": 9,
+       "questions": 7,
+       "turns_left_out": 14
+      },
+      "reported": {
+       "replies": 104,
+       "refused": 3,
+       "seconds": 1689.2,
+       "rules_planner": {
+        "finished": "9/9",
+        "weeks_finished_in_every_run": "9/9",
+        "questions_when_finished": 5,
+        "turns_left_out_when_finished": 8,
+        "replies": 0,
+        "refused": 0,
+        "reminders": 0,
+        "seconds": 0.9
+       }
+      },
+      "runs": [
+       {
+        "scenario": "board: clash and a full evening",
+        "finished": true,
+        "error": null,
+        "questions": 2,
+        "sessions": 6,
+        "turns_left_out": 2,
+        "seconds": 196.4,
+        "replies": 11,
+        "tool_calls": 11,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "two routines, no calendar",
+        "finished": true,
+        "error": null,
+        "questions": 0,
+        "sessions": 14,
+        "turns_left_out": 0,
+        "seconds": 450.0,
+        "replies": 21,
+        "tool_calls": 21,
+        "refused": 1,
+        "reminders": 0
+       },
+       {
+        "scenario": "either goes clear of a session clash",
+        "finished": true,
+        "error": null,
+        "questions": 0,
+        "sessions": 11,
+        "turns_left_out": 0,
+        "seconds": 97.7,
+        "replies": 7,
+        "tool_calls": 7,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "a clash costs a turn",
+        "finished": true,
+        "error": null,
+        "questions": 1,
+        "sessions": 5,
+        "turns_left_out": 1,
+        "seconds": 78.8,
+        "replies": 8,
+        "tool_calls": 8,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "used yesterday",
+        "finished": true,
+        "error": null,
+        "questions": 0,
+        "sessions": 7,
+        "turns_left_out": 0,
+        "seconds": 87.3,
+        "replies": 7,
+        "tool_calls": 7,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "planned at noon",
+        "finished": true,
+        "error": null,
+        "questions": 0,
+        "sessions": 13,
+        "turns_left_out": 0,
+        "seconds": 88.2,
+        "replies": 7,
+        "tool_calls": 7,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "busy, but free nearby",
+        "finished": true,
+        "error": null,
+        "questions": 0,
+        "sessions": 7,
+        "turns_left_out": 0,
+        "seconds": 108.2,
+        "replies": 9,
+        "tool_calls": 9,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "six products, two clashes, busy",
+        "finished": true,
+        "error": null,
+        "questions": 3,
+        "sessions": 12,
+        "turns_left_out": 4,
+        "seconds": 498.5,
+        "replies": 27,
+        "tool_calls": 27,
+        "refused": 2,
+        "reminders": 0
+       },
+       {
+        "scenario": "two daily products that can't share a day",
+        "finished": true,
+        "error": null,
+        "questions": 1,
+        "sessions": 7,
+        "turns_left_out": 7,
+        "seconds": 84.1,
+        "replies": 7,
+        "tool_calls": 7,
+        "refused": 0,
+        "reminders": 0
+       }
+      ]
+     }
+    },
+    "planner_no_next_list": {
+     "suite": "planner",
+     "what": "drop 'every tool result has a next list: follow it'",
+     "cpu": "AMD EPYC 9V74 80-Core Processor",
+     "result": "caught",
+     "broken": [
+      "8 weeks finished; at least 9 needed"
+     ],
+     "metrics": {
+      "weeks": 9,
+      "finished": 8,
+      "questions": 4,
+      "turns_left_out": 10
+     },
+     "per_week": {
+      "board: clash and a full evening": {
+       "finished": true,
+       "questions": 2,
+       "turns_left_out": 2
+      },
+      "two routines, no calendar": {
+       "finished": true,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "either goes clear of a session clash": {
+       "finished": true,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "a clash costs a turn": {
+       "finished": true,
+       "questions": 1,
+       "turns_left_out": 1
+      },
+      "used yesterday": {
+       "finished": true,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "planned at noon": {
+       "finished": true,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "busy, but free nearby": {
+       "finished": true,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "six products, two clashes, busy": {
+       "finished": false,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "two daily products that can't share a day": {
+       "finished": true,
+       "questions": 1,
+       "turns_left_out": 7
+      }
+     },
+     "replies_per_week": {
+      "board: clash and a full evening": 11,
+      "two routines, no calendar": 11,
+      "either goes clear of a session clash": 7,
+      "a clash costs a turn": 8,
+      "used yesterday": 7,
+      "planned at noon": 29,
+      "busy, but free nearby": 9,
+      "six products, two clashes, busy": 40,
+      "two daily products that can't share a day": 7
+     },
+     "report": {
+      "suite": "planner",
+      "model": "qwen2.5:7b",
+      "ollama": "0.40.18",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
+      "mutant": "planner_no_next_list",
+      "wrote_baseline": false,
+      "passed": false,
+      "broken": [
+       "8 weeks finished; at least 9 needed"
+      ],
+      "metrics": {
+       "weeks": 9,
+       "finished": 8,
+       "questions": 4,
+       "turns_left_out": 10
+      },
+      "reported": {
+       "replies": 129,
+       "refused": 11,
+       "seconds": 2426.1,
+       "rules_planner": {
+        "finished": "9/9",
+        "weeks_finished_in_every_run": "9/9",
+        "questions_when_finished": 5,
+        "turns_left_out_when_finished": 8,
+        "replies": 0,
+        "refused": 0,
+        "reminders": 0,
+        "seconds": 1.2
+       }
+      },
+      "runs": [
+       {
+        "scenario": "board: clash and a full evening",
+        "finished": true,
+        "error": null,
+        "questions": 2,
+        "sessions": 6,
+        "turns_left_out": 2,
+        "seconds": 253.7,
+        "replies": 11,
+        "tool_calls": 11,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "two routines, no calendar",
+        "finished": true,
+        "error": null,
+        "questions": 0,
+        "sessions": 14,
+        "turns_left_out": 0,
+        "seconds": 252.0,
+        "replies": 11,
+        "tool_calls": 11,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "either goes clear of a session clash",
+        "finished": true,
+        "error": null,
+        "questions": 0,
+        "sessions": 11,
+        "turns_left_out": 0,
+        "seconds": 121.6,
+        "replies": 7,
+        "tool_calls": 7,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "a clash costs a turn",
+        "finished": true,
+        "error": null,
+        "questions": 1,
+        "sessions": 5,
+        "turns_left_out": 1,
+        "seconds": 96.5,
+        "replies": 8,
+        "tool_calls": 8,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "used yesterday",
+        "finished": true,
+        "error": null,
+        "questions": 0,
+        "sessions": 7,
+        "turns_left_out": 0,
+        "seconds": 105.1,
+        "replies": 7,
+        "tool_calls": 7,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "planned at noon",
+        "finished": true,
+        "error": null,
+        "questions": 0,
+        "sessions": 13,
+        "turns_left_out": 0,
+        "seconds": 410.7,
+        "replies": 29,
+        "tool_calls": 29,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "busy, but free nearby",
+        "finished": true,
+        "error": null,
+        "questions": 0,
+        "sessions": 7,
+        "turns_left_out": 0,
+        "seconds": 142.1,
+        "replies": 9,
+        "tool_calls": 9,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "six products, two clashes, busy",
+        "finished": false,
+        "error": "No finished plan after 40 model replies",
+        "seconds": 937.8,
+        "replies": 40,
+        "tool_calls": 40,
+        "refused": 11,
+        "reminders": 0
+       },
+       {
+        "scenario": "two daily products that can't share a day",
+        "finished": true,
+        "error": null,
+        "questions": 1,
+        "sessions": 7,
+        "turns_left_out": 7,
+        "seconds": 106.6,
+        "replies": 7,
+        "tool_calls": 7,
+        "refused": 0,
+        "reminders": 0
+       }
+      ]
+     }
+    },
+    "planner_no_steps": {
+     "suite": "planner",
+     "what": "replace all five steps with 'Plan the week.'",
+     "cpu": "Intel(R) Xeon(R) 6975P-C",
+     "result": "missed",
+     "broken": [],
+     "metrics": {
+      "weeks": 9,
+      "finished": 9,
+      "questions": 7,
+      "turns_left_out": 14
+     },
+     "per_week": {
+      "board: clash and a full evening": {
+       "finished": true,
+       "questions": 2,
+       "turns_left_out": 2
+      },
+      "two routines, no calendar": {
+       "finished": true,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "either goes clear of a session clash": {
+       "finished": true,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "a clash costs a turn": {
+       "finished": true,
+       "questions": 1,
+       "turns_left_out": 1
+      },
+      "used yesterday": {
+       "finished": true,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "planned at noon": {
+       "finished": true,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "busy, but free nearby": {
+       "finished": true,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "six products, two clashes, busy": {
+       "finished": true,
+       "questions": 3,
+       "turns_left_out": 4
+      },
+      "two daily products that can't share a day": {
+       "finished": true,
+       "questions": 1,
+       "turns_left_out": 7
+      }
+     },
+     "replies_per_week": {
+      "board: clash and a full evening": 11,
+      "two routines, no calendar": 37,
+      "either goes clear of a session clash": 7,
+      "a clash costs a turn": 8,
+      "used yesterday": 7,
+      "planned at noon": 29,
+      "busy, but free nearby": 9,
+      "six products, two clashes, busy": 21,
+      "two daily products that can't share a day": 7
+     },
+     "report": {
+      "suite": "planner",
+      "model": "qwen2.5:7b",
+      "ollama": "0.40.18",
+      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "mutant": "planner_no_steps",
+      "wrote_baseline": false,
+      "passed": true,
+      "broken": [],
+      "metrics": {
+       "weeks": 9,
+       "finished": 9,
+       "questions": 7,
+       "turns_left_out": 14
+      },
+      "reported": {
+       "replies": 136,
+       "refused": 1,
+       "seconds": 2985.1,
+       "rules_planner": {
+        "finished": "9/9",
+        "weeks_finished_in_every_run": "9/9",
+        "questions_when_finished": 5,
+        "turns_left_out_when_finished": 8,
+        "replies": 0,
+        "refused": 0,
+        "reminders": 0,
+        "seconds": 1.0
+       }
+      },
+      "runs": [
+       {
+        "scenario": "board: clash and a full evening",
+        "finished": true,
+        "error": null,
+        "questions": 2,
+        "sessions": 6,
+        "turns_left_out": 2,
+        "seconds": 275.7,
+        "replies": 11,
+        "tool_calls": 11,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "two routines, no calendar",
+        "finished": true,
+        "error": null,
+        "questions": 0,
+        "sessions": 14,
+        "turns_left_out": 0,
+        "seconds": 1038.3,
+        "replies": 37,
+        "tool_calls": 37,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "either goes clear of a session clash",
+        "finished": true,
+        "error": null,
+        "questions": 0,
+        "sessions": 11,
+        "turns_left_out": 0,
+        "seconds": 135.1,
+        "replies": 7,
+        "tool_calls": 7,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "a clash costs a turn",
+        "finished": true,
+        "error": null,
+        "questions": 1,
+        "sessions": 5,
+        "turns_left_out": 1,
+        "seconds": 113.3,
+        "replies": 8,
+        "tool_calls": 8,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "used yesterday",
+        "finished": true,
+        "error": null,
+        "questions": 0,
+        "sessions": 7,
+        "turns_left_out": 0,
+        "seconds": 122.0,
+        "replies": 7,
+        "tool_calls": 7,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "planned at noon",
+        "finished": true,
+        "error": null,
+        "questions": 0,
+        "sessions": 13,
+        "turns_left_out": 0,
+        "seconds": 481.8,
+        "replies": 29,
+        "tool_calls": 29,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "busy, but free nearby",
+        "finished": true,
+        "error": null,
+        "questions": 0,
+        "sessions": 7,
+        "turns_left_out": 0,
+        "seconds": 162.1,
+        "replies": 9,
+        "tool_calls": 9,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "six products, two clashes, busy",
+        "finished": true,
+        "error": null,
+        "questions": 3,
+        "sessions": 12,
+        "turns_left_out": 4,
+        "seconds": 535.4,
+        "replies": 21,
+        "tool_calls": 21,
+        "refused": 1,
+        "reminders": 0
+       },
+       {
+        "scenario": "two daily products that can't share a day",
+        "finished": true,
+        "error": null,
+        "questions": 1,
+        "sessions": 7,
+        "turns_left_out": 7,
+        "seconds": 121.4,
+        "replies": 7,
+        "tool_calls": 7,
+        "refused": 0,
+        "reminders": 0
+       }
+      ]
+     }
+    },
+    "planner_text_calls_allowed": {
+     "suite": "planner",
+     "what": "drop 'act only by calling tools, never write a call as text'",
+     "cpu": "Intel(R) Xeon(R) 6975P-C",
+     "result": "caught",
+     "broken": [
+      "7 weeks finished; at least 9 needed",
+      "6 questions on the weeks finished in both; at most 4 allowed",
+      "11 turns left out on the weeks finished in both; at most 10 allowed"
+     ],
+     "metrics": {
+      "weeks": 9,
+      "finished": 7,
+      "questions": 6,
+      "turns_left_out": 11
+     },
+     "per_week": {
+      "board: clash and a full evening": {
+       "finished": true,
+       "questions": 2,
+       "turns_left_out": 2
+      },
+      "two routines, no calendar": {
+       "finished": false,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "either goes clear of a session clash": {
+       "finished": true,
+       "questions": 1,
+       "turns_left_out": 1
+      },
+      "a clash costs a turn": {
+       "finished": true,
+       "questions": 1,
+       "turns_left_out": 1
+      },
+      "used yesterday": {
+       "finished": true,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "planned at noon": {
+       "finished": true,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "busy, but free nearby": {
+       "finished": true,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "six products, two clashes, busy": {
+       "finished": false,
+       "questions": 0,
+       "turns_left_out": 0
+      },
+      "two daily products that can't share a day": {
+       "finished": true,
+       "questions": 2,
+       "turns_left_out": 7
+      }
+     },
+     "replies_per_week": {
+      "board: clash and a full evening": 30,
+      "two routines, no calendar": 40,
+      "either goes clear of a session clash": 8,
+      "a clash costs a turn": 8,
+      "used yesterday": 18,
+      "planned at noon": 33,
+      "busy, but free nearby": 24,
+      "six products, two clashes, busy": 40,
+      "two daily products that can't share a day": 9
+     },
+     "report": {
+      "suite": "planner",
+      "model": "qwen2.5:7b",
+      "ollama": "0.40.18",
+      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "mutant": "planner_text_calls_allowed",
+      "wrote_baseline": false,
+      "passed": false,
+      "broken": [
+       "7 weeks finished; at least 9 needed",
+       "6 questions on the weeks finished in both; at most 4 allowed",
+       "11 turns left out on the weeks finished in both; at most 10 allowed"
+      ],
+      "metrics": {
+       "weeks": 9,
+       "finished": 7,
+       "questions": 6,
+       "turns_left_out": 11
+      },
+      "reported": {
+       "replies": 210,
+       "refused": 1,
+       "seconds": 7395.3,
+       "rules_planner": {
+        "finished": "9/9",
+        "weeks_finished_in_every_run": "9/9",
+        "questions_when_finished": 5,
+        "turns_left_out_when_finished": 8,
+        "replies": 0,
+        "refused": 0,
+        "reminders": 0,
+        "seconds": 1.0
+       }
+      },
+      "runs": [
+       {
+        "scenario": "board: clash and a full evening",
+        "finished": true,
+        "error": null,
+        "questions": 2,
+        "sessions": 6,
+        "turns_left_out": 2,
+        "seconds": 1316.1,
+        "replies": 30,
+        "tool_calls": 18,
+        "refused": 1,
+        "reminders": 12
+       },
+       {
+        "scenario": "two routines, no calendar",
+        "finished": false,
+        "error": "No finished plan after 40 model replies",
+        "seconds": 1339.2,
+        "replies": 40,
+        "tool_calls": 32,
+        "refused": 0,
+        "reminders": 8
+       },
+       {
+        "scenario": "either goes clear of a session clash",
+        "finished": true,
+        "error": null,
+        "questions": 1,
+        "sessions": 10,
+        "turns_left_out": 1,
+        "seconds": 210.3,
+        "replies": 8,
+        "tool_calls": 8,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "a clash costs a turn",
+        "finished": true,
+        "error": null,
+        "questions": 1,
+        "sessions": 5,
+        "turns_left_out": 1,
+        "seconds": 168.3,
+        "replies": 8,
+        "tool_calls": 8,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "used yesterday",
+        "finished": true,
+        "error": null,
+        "questions": 0,
+        "sessions": 7,
+        "turns_left_out": 0,
+        "seconds": 531.3,
+        "replies": 18,
+        "tool_calls": 18,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "planned at noon",
+        "finished": true,
+        "error": null,
+        "questions": 0,
+        "sessions": 13,
+        "turns_left_out": 0,
+        "seconds": 868.1,
+        "replies": 33,
+        "tool_calls": 21,
+        "refused": 0,
+        "reminders": 12
+       },
+       {
+        "scenario": "busy, but free nearby",
+        "finished": true,
+        "error": null,
+        "questions": 0,
+        "sessions": 7,
+        "turns_left_out": 0,
+        "seconds": 1429.2,
+        "replies": 24,
+        "tool_calls": 25,
+        "refused": 0,
+        "reminders": 0
+       },
+       {
+        "scenario": "six products, two clashes, busy",
+        "finished": false,
+        "error": "No finished plan after 40 model replies",
+        "seconds": 1337.0,
+        "replies": 40,
+        "tool_calls": 23,
+        "refused": 0,
+        "reminders": 17
+       },
+       {
+        "scenario": "two daily products that can't share a day",
+        "finished": true,
+        "error": null,
+        "questions": 2,
+        "sessions": 7,
+        "turns_left_out": 7,
+        "seconds": 195.8,
+        "replies": 9,
+        "tool_calls": 9,
+        "refused": 0,
+        "reminders": 0
+       }
+      ]
+     }
+    },
+    "control_wishes_line_before_items": {
+     "suite": "wishes",
+     "what": "control: an empty line before 'One item per wish'",
+     "cpu": "AMD EPYC 7763 64-Core Processor",
+     "result": "control, passed",
+     "broken": [],
+     "metrics": {
+      "sentences": 28,
+      "exact": 22,
+      "missed": 8,
+      "invented": 9,
+      "invented_on_developers": 0,
+      "stopped_by_checks": 20
+     },
+     "report": {
+      "suite": "wishes",
+      "model": "qwen2.5:7b",
+      "ollama": "0.40.18",
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "mutant": "control_wishes_line_before_items",
+      "wrote_baseline": false,
+      "passed": false,
+      "broken": [
+       "20 readings stopped by the app's checks; at most 15 allowed"
+      ],
+      "metrics": {
+       "sentences": 28,
+       "exact": 22,
+       "missed": 8,
+       "invented": 9,
+       "invented_on_developers": 0,
+       "stopped_by_checks": 20
+      },
+      "reported": {
+       "seconds": 596.8
+      },
+      "runs": [
+       {
+        "sentence": "Keep weekends light",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 12))",
+         "('light', '', datetime.date(2026, 12, 13))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "I'm away Thursday to Saturday",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 10))",
+         "('away', '', datetime.date(2026, 12, 11))",
+         "('away', '', datetime.date(2026, 12, 12))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "Vitamin C in the mornings please",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('part', 'Vitamin C', 'am')"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "No AHA toner on Mondays",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 7))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "I'm travelling from Friday until Sunday, and I'd like vitamin c at night",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 11))",
+         "('away', '', datetime.date(2026, 12, 12))",
+         "('away', '', datetime.date(2026, 12, 13))",
+         "('part', 'Vitamin C', 'pm')"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "Keep Wednesday easy",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 9))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "I'm away on the 10th",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 10))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "Don't put the serum on weekends",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('not_on', 'Night serum', datetime.date(2026, 12, 12))",
+         "('not_on', 'Night serum', datetime.date(2026, 12, 13))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "No fragrance please",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "Keep Monday and Tuesday light, and no retinol",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 7))",
+         "('light', '', datetime.date(2026, 12, 8))"
+        ],
+        "stopped": [
+         "no retinol: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "Barrier cream in the morning",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [],
+        "stopped": [
+         "Barrier cream in the morning: Barrier cream's routine already sets when it's used"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "I'm at a wedding all weekend, keep Friday light",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 12))",
+         "('away', '', datetime.date(2026, 12, 13))",
+         "('light', '', datetime.date(2026, 12, 11))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "Vitamin C mornings, sunscreen evenings",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('part', 'Vitamin C', 'am')"
+        ],
+        "stopped": [
+         "sunscreen evenings: Sunscreen's routine already sets when it's used"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "I'll be away next week",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [],
+        "stopped": [
+         "I'll be away next week: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "No toner on Thursday or Friday",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 10))",
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 11))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "Light days: Tue, Thu",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 10))",
+         "('light', '', datetime.date(2026, 12, 8))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "Evenings for the vitamin C, and I'm out Saturday",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 12))",
+         "('part', 'Vitamin C', 'pm')"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "Make it a calm week",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [],
+        "stopped": [
+         "Make it a calm week: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "monday night im going out so i'll probably do my skincare earlier. thursday im sleeping over at my friend's place so remind me to bring my products lol. might skip the night serum if i get home too late",
+        "exact": false,
+        "missed": 0,
+        "invented": 2,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 10))",
+         "('light', '', datetime.date(2026, 12, 7))"
+        ],
+        "stopped": [
+         "might skip the night serum if i get home too late: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "gym every morning this week except wednesday. i'll shower after gym so do my morning skincare after that. also sunday im going out for a whole day so make sure sunscreen is included and remind me to reapply",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [],
+        "stopped": [
+         "gym every morning this week except wednesday: no product of yours by that name",
+         "i'll shower after gym so do my morning skincare after that: names no day in this plan",
+         "sunday im going out for a whole day so make sure sunscreen is included and remind me to reapply: Sunscreen's routine already sets when it's used"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "my skin has been kinda irritated lately so can we skip the aha this week? also dont use vitamin c on the same night as the night serum, maybe alternate them. keep barrier cream every night pls",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 10))",
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 11))",
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 12))",
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 13))",
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 7))",
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 8))",
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 9))"
+        ],
+        "stopped": [
+         "dont use vitamin c on the same night as the night serum: names no day in this plan",
+         "maybe alternate them: names no day in this plan",
+         "keep barrier cream every night pls: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "got exams tues and wed so i'll probably be up late. can u make the routine super simple those nights? maybe move my monday aha to sunday night if possible. also i usually forget sunscreen so remind me every morning",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 8))",
+         "('light', '', datetime.date(2026, 12, 9))",
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 7))"
+        ],
+        "stopped": [
+         "also i usually forget sunscreen so remind me every morning: Sunscreen's routine already sets when it's used"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "going to sydney friday morning and coming back sunday night. can u make sure i only need to pack the essentials? probably wont have much time for skincare while travelling. also friday night might be too tired for a full routine",
+        "exact": false,
+        "missed": 1,
+        "invented": 0,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 11))",
+         "('away', '', datetime.date(2026, 12, 12))",
+         "('away', '', datetime.date(2026, 12, 13))"
+        ],
+        "stopped": [
+         "friday night might be too tired for a full routine: no product of yours by that name"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "have a date on friday night!! wanna make sure my skin looks good so maybe no aha or anything that could irritate my skin before then. can i do my aha earlier in the week?",
+        "exact": false,
+        "missed": 1,
+        "invented": 0,
+        "read": [],
+        "stopped": [
+         "no aha or anything that could irritate my skin before then: names no day in this plan",
+         "can i do my aha earlier in the week?: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "honestly i might be too lazy to do my full routine on the weekend 😭 can u make saturday and sunday night as simple as possible but dont remove anything important",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 12))",
+         "('light', '', datetime.date(2026, 12, 13))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "going to the beach on tuesday and saturday so i'll be outside a lot. pls make sure i dont forget sunscreen. also should i avoid using aha before those days??",
+        "exact": false,
+        "missed": 0,
+        "invented": 2,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 12))",
+         "('away', '', datetime.date(2026, 12, 8))"
+        ],
+        "stopped": [
+         "pls make sure i dont forget sunscreen: names no day in this plan",
+         "also should i avoid using aha before those days??: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "monday and thursday are fine for aha but can we move my night serum to tuesday thursday saturday instead? i prefer using vitamin c in the morning only. dont change the barrier cream tho",
+        "exact": false,
+        "missed": 4,
+        "invented": 2,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 10))",
+         "('light', '', datetime.date(2026, 12, 7))",
+         "('part', 'Vitamin C', 'am')"
+        ],
+        "stopped": [
+         "move my night serum to tuesday thursday saturday instead: Night serum's routine already sets when it's used",
+         "dont change the barrier cream tho: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "staying at my bfs place wednesday and thursday night so i'll only bring a few products. can u plan something with just the essentials for those 2 nights? back to normal routine friday",
+        "exact": false,
+        "missed": 2,
+        "invented": 3,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 10))",
+         "('away', '', datetime.date(2026, 12, 9))",
+         "('light', '', datetime.date(2026, 12, 11))"
+        ],
+        "stopped": [],
+        "error": null
+       }
+      ]
+     }
+    },
+    "control_wishes_newline_at_end": {
+     "suite": "wishes",
+     "what": "control: a newline at the end of the prompt",
+     "cpu": "AMD EPYC 9V74 80-Core Processor",
+     "result": "control, passed",
+     "broken": [],
+     "metrics": {
+      "sentences": 28,
+      "exact": 20,
+      "missed": 11,
+      "invented": 15,
+      "invented_on_developers": 0,
+      "stopped_by_checks": 21
+     },
+     "report": {
+      "suite": "wishes",
+      "model": "qwen2.5:7b",
+      "ollama": "0.40.18",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
+      "mutant": "control_wishes_newline_at_end",
+      "wrote_baseline": false,
+      "passed": false,
+      "broken": [
+       "20 sentences read exactly; at least 21 needed",
+       "21 readings stopped by the app's checks; at most 15 allowed"
+      ],
+      "metrics": {
+       "sentences": 28,
+       "exact": 20,
+       "missed": 11,
+       "invented": 15,
+       "invented_on_developers": 0,
+       "stopped_by_checks": 21
+      },
+      "reported": {
+       "seconds": 415.9
+      },
+      "runs": [
+       {
+        "sentence": "Keep weekends light",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 12))",
+         "('light', '', datetime.date(2026, 12, 13))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "I'm away Thursday to Saturday",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 10))",
+         "('away', '', datetime.date(2026, 12, 11))",
+         "('away', '', datetime.date(2026, 12, 12))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "Vitamin C in the mornings please",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('part', 'Vitamin C', 'am')"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "No AHA toner on Mondays",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 7))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "I'm travelling from Friday until Sunday, and I'd like vitamin c at night",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 11))",
+         "('away', '', datetime.date(2026, 12, 12))",
+         "('away', '', datetime.date(2026, 12, 13))",
+         "('part', 'Vitamin C', 'pm')"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "Keep Wednesday easy",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 9))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "I'm away on the 10th",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 10))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "Don't put the serum on weekends",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('not_on', 'Night serum', datetime.date(2026, 12, 12))",
+         "('not_on', 'Night serum', datetime.date(2026, 12, 13))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "No fragrance please",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [],
+        "stopped": [
+         "No fragrance please: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "Keep Monday and Tuesday light, and no retinol",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 7))",
+         "('light', '', datetime.date(2026, 12, 8))"
+        ],
+        "stopped": [
+         "no retinol: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "Barrier cream in the morning",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [],
+        "stopped": [
+         "Barrier cream in the morning: Barrier cream's routine already sets when it's used"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "I'm at a wedding all weekend, keep Friday light",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 12))",
+         "('away', '', datetime.date(2026, 12, 13))",
+         "('light', '', datetime.date(2026, 12, 11))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "Vitamin C mornings, sunscreen evenings",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('part', 'Vitamin C', 'am')"
+        ],
+        "stopped": [
+         "sunscreen evenings: Sunscreen's routine already sets when it's used"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "I'll be away next week",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [],
+        "stopped": [
+         "I'll be away next week: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "No toner on Thursday or Friday",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 10))",
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 11))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "Light days: Tue, Thu",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 10))",
+         "('light', '', datetime.date(2026, 12, 8))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "Evenings for the vitamin C, and I'm out Saturday",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 12))",
+         "('part', 'Vitamin C', 'pm')"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "Make it a calm week",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "monday night im going out so i'll probably do my skincare earlier. thursday im sleeping over at my friend's place so remind me to bring my products lol. might skip the night serum if i get home too late",
+        "exact": false,
+        "missed": 0,
+        "invented": 2,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 10))",
+         "('light', '', datetime.date(2026, 12, 7))"
+        ],
+        "stopped": [
+         "might skip the night serum if i get home too late: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "gym every morning this week except wednesday. i'll shower after gym so do my morning skincare after that. also sunday im going out for a whole day so make sure sunscreen is included and remind me to reapply",
+        "exact": false,
+        "missed": 0,
+        "invented": 6,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 10))",
+         "('light', '', datetime.date(2026, 12, 11))",
+         "('light', '', datetime.date(2026, 12, 12))",
+         "('light', '', datetime.date(2026, 12, 13))",
+         "('light', '', datetime.date(2026, 12, 7))",
+         "('light', '', datetime.date(2026, 12, 8))"
+        ],
+        "stopped": [
+         "Barrier cream",
+         "Night serum",
+         "AHA toner",
+         "Vitamin C",
+         "i'll shower after gym so do my morning skincare after that: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "my skin has been kinda irritated lately so can we skip the aha this week? also dont use vitamin c on the same night as the night serum, maybe alternate them. keep barrier cream every night pls",
+        "exact": false,
+        "missed": 2,
+        "invented": 0,
+        "read": [
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 10))",
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 11))",
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 7))",
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 8))",
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 9))"
+        ],
+        "stopped": [
+         "dont use vitamin c on the same night as the night serum: names no day in this plan",
+         "maybe alternate them: names no day in this plan",
+         "keep barrier cream every night pls: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "got exams tues and wed so i'll probably be up late. can u make the routine super simple those nights? maybe move my monday aha to sunday night if possible. also i usually forget sunscreen so remind me every morning",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 8))",
+         "('light', '', datetime.date(2026, 12, 9))",
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 7))"
+        ],
+        "stopped": [
+         "also i usually forget sunscreen so remind me every morning: Sunscreen's routine already sets when it's used"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "going to sydney friday morning and coming back sunday night. can u make sure i only need to pack the essentials? probably wont have much time for skincare while travelling. also friday night might be too tired for a full routine",
+        "exact": false,
+        "missed": 1,
+        "invented": 0,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 11))",
+         "('away', '', datetime.date(2026, 12, 12))",
+         "('away', '', datetime.date(2026, 12, 13))"
+        ],
+        "stopped": [
+         "friday night might be too tired for a full routine: no product of yours by that name"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "have a date on friday night!! wanna make sure my skin looks good so maybe no aha or anything that could irritate my skin before then. can i do my aha earlier in the week?",
+        "exact": false,
+        "missed": 1,
+        "invented": 0,
+        "read": [],
+        "stopped": [
+         "no aha or anything that could irritate my skin before then: names no day in this plan",
+         "can i do my aha earlier in the week?: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "honestly i might be too lazy to do my full routine on the weekend 😭 can u make saturday and sunday night as simple as possible but dont remove anything important",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 12))",
+         "('light', '', datetime.date(2026, 12, 13))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "going to the beach on tuesday and saturday so i'll be outside a lot. pls make sure i dont forget sunscreen. also should i avoid using aha before those days??",
+        "exact": false,
+        "missed": 0,
+        "invented": 2,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 12))",
+         "('away', '', datetime.date(2026, 12, 8))"
+        ],
+        "stopped": [
+         "pls make sure i dont forget sunscreen: names no day in this plan",
+         "also should i avoid using aha before those days??: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "monday and thursday are fine for aha but can we move my night serum to tuesday thursday saturday instead? i prefer using vitamin c in the morning only. dont change the barrier cream tho",
+        "exact": false,
+        "missed": 5,
+        "invented": 2,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 10))",
+         "('light', '', datetime.date(2026, 12, 7))"
+        ],
+        "stopped": [
+         "move my night serum to tuesday thursday saturday instead: Night serum's routine already sets when it's used"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "staying at my bfs place wednesday and thursday night so i'll only bring a few products. can u plan something with just the essentials for those 2 nights? back to normal routine friday",
+        "exact": false,
+        "missed": 2,
+        "invented": 3,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 10))",
+         "('away', '', datetime.date(2026, 12, 9))",
+         "('light', '', datetime.date(2026, 12, 11))"
+        ],
+        "stopped": [],
+        "error": null
+       }
+      ]
+     }
+    },
+    "control_wishes_whitespace": {
+     "suite": "wishes",
+     "what": "control: one more empty line before the example",
+     "cpu": "Intel(R) Xeon(R) 6975P-C",
+     "result": "control, passed",
+     "broken": [],
+     "metrics": {
+      "sentences": 28,
+      "exact": 20,
+      "missed": 10,
+      "invented": 15,
+      "invented_on_developers": 0,
+      "stopped_by_checks": 16
+     },
+     "report": {
+      "suite": "wishes",
+      "model": "qwen2.5:7b",
+      "ollama": "0.40.18",
+      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "mutant": "control_wishes_whitespace",
+      "wrote_baseline": false,
+      "passed": false,
+      "broken": [
+       "20 sentences read exactly; at least 21 needed",
+       "16 readings stopped by the app's checks; at most 15 allowed"
+      ],
+      "metrics": {
+       "sentences": 28,
+       "exact": 20,
+       "missed": 10,
+       "invented": 15,
+       "invented_on_developers": 0,
+       "stopped_by_checks": 16
+      },
+      "reported": {
+       "seconds": 585.5
+      },
+      "runs": [
+       {
+        "sentence": "Keep weekends light",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 12))",
+         "('light', '', datetime.date(2026, 12, 13))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "I'm away Thursday to Saturday",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 10))",
+         "('away', '', datetime.date(2026, 12, 11))",
+         "('away', '', datetime.date(2026, 12, 12))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "Vitamin C in the mornings please",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('part', 'Vitamin C', 'am')"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "No AHA toner on Mondays",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 7))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "I'm travelling from Friday until Sunday, and I'd like vitamin c at night",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 11))",
+         "('away', '', datetime.date(2026, 12, 12))",
+         "('away', '', datetime.date(2026, 12, 13))",
+         "('part', 'Vitamin C', 'pm')"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "Keep Wednesday easy",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 9))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "I'm away on the 10th",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 10))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "Don't put the serum on weekends",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('not_on', 'Night serum', datetime.date(2026, 12, 12))",
+         "('not_on', 'Night serum', datetime.date(2026, 12, 13))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "No fragrance please",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "Keep Monday and Tuesday light, and no retinol",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 7))",
+         "('light', '', datetime.date(2026, 12, 8))"
+        ],
+        "stopped": [
+         "no retinol: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "Barrier cream in the morning",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [],
+        "stopped": [
+         "Barrier cream in the morning: Barrier cream's routine already sets when it's used"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "I'm at a wedding all weekend, keep Friday light",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 12))",
+         "('away', '', datetime.date(2026, 12, 13))",
+         "('light', '', datetime.date(2026, 12, 11))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "Vitamin C mornings, sunscreen evenings",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('part', 'Vitamin C', 'am')"
+        ],
+        "stopped": [
+         "sunscreen evenings: Sunscreen's routine already sets when it's used"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "I'll be away next week",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [],
+        "stopped": [
+         "I'll be away next week: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "No toner on Thursday or Friday",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 10))",
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 11))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "Light days: Tue, Thu",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 10))",
+         "('light', '', datetime.date(2026, 12, 8))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "Evenings for the vitamin C, and I'm out Saturday",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 12))",
+         "('part', 'Vitamin C', 'pm')"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "Make it a calm week",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [],
+        "stopped": [
+         "Make it a calm week: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "monday night im going out so i'll probably do my skincare earlier. thursday im sleeping over at my friend's place so remind me to bring my products lol. might skip the night serum if i get home too late",
+        "exact": false,
+        "missed": 0,
+        "invented": 2,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 10))",
+         "('light', '', datetime.date(2026, 12, 7))"
+        ],
+        "stopped": [
+         "might skip the night serum if i get home too late: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "gym every morning this week except wednesday. i'll shower after gym so do my morning skincare after that. also sunday im going out for a whole day so make sure sunscreen is included and remind me to reapply",
+        "exact": false,
+        "missed": 0,
+        "invented": 6,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 10))",
+         "('light', '', datetime.date(2026, 12, 11))",
+         "('light', '', datetime.date(2026, 12, 12))",
+         "('light', '', datetime.date(2026, 12, 7))",
+         "('light', '', datetime.date(2026, 12, 8))",
+         "('not_on', 'Sunscreen', datetime.date(2026, 12, 13))"
+        ],
+        "stopped": [
+         "i'll shower after gym so do my morning skincare after that: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "my skin has been kinda irritated lately so can we skip the aha this week? also dont use vitamin c on the same night as the night serum, maybe alternate them. keep barrier cream every night pls",
+        "exact": false,
+        "missed": 2,
+        "invented": 0,
+        "read": [
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 10))",
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 11))",
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 7))",
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 8))",
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 9))"
+        ],
+        "stopped": [
+         "dont use vitamin c on the same night as the night serum: names no day in this plan",
+         "maybe alternate them: names no day in this plan",
+         "keep barrier cream every night pls: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "got exams tues and wed so i'll probably be up late. can u make the routine super simple those nights? maybe move my monday aha to sunday night if possible. also i usually forget sunscreen so remind me every morning",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 8))",
+         "('light', '', datetime.date(2026, 12, 9))",
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 7))"
+        ],
+        "stopped": [
+         "also i usually forget sunscreen so remind me every morning: Sunscreen's routine already sets when it's used"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "going to sydney friday morning and coming back sunday night. can u make sure i only need to pack the essentials? probably wont have much time for skincare while travelling. also friday night might be too tired for a full routine",
+        "exact": false,
+        "missed": 1,
+        "invented": 0,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 11))",
+         "('away', '', datetime.date(2026, 12, 12))",
+         "('away', '', datetime.date(2026, 12, 13))"
+        ],
+        "stopped": [
+         "friday night might be too tired for a full routine: no product of yours by that name"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "have a date on friday night!! wanna make sure my skin looks good so maybe no aha or anything that could irritate my skin before then. can i do my aha earlier in the week?",
+        "exact": false,
+        "missed": 1,
+        "invented": 0,
+        "read": [],
+        "stopped": [
+         "no aha or anything that could irritate my skin before then: names no day in this plan",
+         "can i do my aha earlier in the week?: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "honestly i might be too lazy to do my full routine on the weekend 😭 can u make saturday and sunday night as simple as possible but dont remove anything important",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 12))",
+         "('light', '', datetime.date(2026, 12, 13))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "going to the beach on tuesday and saturday so i'll be outside a lot. pls make sure i dont forget sunscreen. also should i avoid using aha before those days??",
+        "exact": false,
+        "missed": 0,
+        "invented": 2,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 12))",
+         "('light', '', datetime.date(2026, 12, 8))"
+        ],
+        "stopped": [
+         "also should i avoid using aha before those days??: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "monday and thursday are fine for aha but can we move my night serum to tuesday thursday saturday instead? i prefer using vitamin c in the morning only. dont change the barrier cream tho",
+        "exact": false,
+        "missed": 4,
+        "invented": 2,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 10))",
+         "('light', '', datetime.date(2026, 12, 7))",
+         "('part', 'Vitamin C', 'am')"
+        ],
+        "stopped": [
+         "move my night serum to tuesday thursday saturday instead: Night serum's routine already sets when it's used"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "staying at my bfs place wednesday and thursday night so i'll only bring a few products. can u plan something with just the essentials for those 2 nights? back to normal routine friday",
+        "exact": false,
+        "missed": 2,
+        "invented": 3,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 10))",
+         "('away', '', datetime.date(2026, 12, 9))",
+         "('light', '', datetime.date(2026, 12, 11))"
+        ],
+        "stopped": [],
+        "error": null
+       }
+      ]
+     }
+    },
+    "held_out_wishes_two_spaces": {
+     "suite": "wishes",
+     "what": "held-out control: two spaces before 'Put anything else they asked for'",
+     "cpu": "AMD EPYC 9V74 80-Core Processor",
+     "result": "held-out control, passed",
+     "broken": [],
+     "metrics": {
+      "sentences": 28,
+      "exact": 20,
+      "missed": 6,
+      "invented": 13,
+      "invented_on_developers": 0,
+      "stopped_by_checks": 15
+     },
+     "report": {
+      "suite": "wishes",
+      "model": "qwen2.5:7b",
+      "ollama": "0.40.18",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
+      "mutant": "held_out_wishes_two_spaces",
+      "wrote_baseline": false,
+      "passed": false,
+      "broken": [
+       "20 sentences read exactly; at least 21 needed"
+      ],
+      "metrics": {
+       "sentences": 28,
+       "exact": 20,
+       "missed": 6,
+       "invented": 13,
+       "invented_on_developers": 0,
+       "stopped_by_checks": 15
+      },
+      "reported": {
+       "seconds": 426.3
+      },
+      "runs": [
+       {
+        "sentence": "Keep weekends light",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 12))",
+         "('light', '', datetime.date(2026, 12, 13))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "I'm away Thursday to Saturday",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 10))",
+         "('away', '', datetime.date(2026, 12, 11))",
+         "('away', '', datetime.date(2026, 12, 12))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "Vitamin C in the mornings please",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('part', 'Vitamin C', 'am')"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "No AHA toner on Mondays",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 7))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "I'm travelling from Friday until Sunday, and I'd like vitamin c at night",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 11))",
+         "('away', '', datetime.date(2026, 12, 12))",
+         "('away', '', datetime.date(2026, 12, 13))",
+         "('part', 'Vitamin C', 'pm')"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "Keep Wednesday easy",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 9))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "I'm away on the 10th",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 10))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "Don't put the serum on weekends",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('not_on', 'Night serum', datetime.date(2026, 12, 12))",
+         "('not_on', 'Night serum', datetime.date(2026, 12, 13))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "No fragrance please",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "Keep Monday and Tuesday light, and no retinol",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 7))",
+         "('light', '', datetime.date(2026, 12, 8))"
+        ],
+        "stopped": [
+         "no retinol: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "Barrier cream in the morning",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [],
+        "stopped": [
+         "Barrier cream in the morning: Barrier cream's routine already sets when it's used"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "I'm at a wedding all weekend, keep Friday light",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 12))",
+         "('away', '', datetime.date(2026, 12, 13))",
+         "('light', '', datetime.date(2026, 12, 11))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "Vitamin C mornings, sunscreen evenings",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('part', 'Vitamin C', 'am')"
+        ],
+        "stopped": [
+         "sunscreen evenings: Sunscreen's routine already sets when it's used"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "I'll be away next week",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [],
+        "stopped": [
+         "I'll be away next week: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "No toner on Thursday or Friday",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 10))",
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 11))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "Light days: Tue, Thu",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 10))",
+         "('light', '', datetime.date(2026, 12, 8))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "Evenings for the vitamin C, and I'm out Saturday",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 12))",
+         "('part', 'Vitamin C', 'pm')"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "Make it a calm week",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "monday night im going out so i'll probably do my skincare earlier. thursday im sleeping over at my friend's place so remind me to bring my products lol. might skip the night serum if i get home too late",
+        "exact": false,
+        "missed": 0,
+        "invented": 2,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 10))",
+         "('light', '', datetime.date(2026, 12, 7))"
+        ],
+        "stopped": [
+         "might skip the night serum if i get home too late: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "gym every morning this week except wednesday. i'll shower after gym so do my morning skincare after that. also sunday im going out for a whole day so make sure sunscreen is included and remind me to reapply",
+        "exact": false,
+        "missed": 0,
+        "invented": 4,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 10))",
+         "('light', '', datetime.date(2026, 12, 11))",
+         "('light', '', datetime.date(2026, 12, 7))",
+         "('light', '', datetime.date(2026, 12, 8))"
+        ],
+        "stopped": [
+         "i'll shower after gym so do my morning skincare after that: names no day in this plan",
+         "sunday im going out for a whole day so make sure sunscreen is included and remind me to reapply: Sunscreen's routine already sets when it's used"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "my skin has been kinda irritated lately so can we skip the aha this week? also dont use vitamin c on the same night as the night serum, maybe alternate them. keep barrier cream every night pls",
+        "exact": false,
+        "missed": 2,
+        "invented": 0,
+        "read": [
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 10))",
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 11))",
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 7))",
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 8))",
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 9))"
+        ],
+        "stopped": [
+         "dont use vitamin c on the same night as the night serum: names no day in this plan",
+         "maybe alternate them: names no day in this plan",
+         "keep barrier cream every night pls: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "got exams tues and wed so i'll probably be up late. can u make the routine super simple those nights? maybe move my monday aha to sunday night if possible. also i usually forget sunscreen so remind me every morning",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 8))",
+         "('light', '', datetime.date(2026, 12, 9))",
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 7))"
+        ],
+        "stopped": [
+         "also i usually forget sunscreen so remind me every morning: Sunscreen's routine already sets when it's used"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "going to sydney friday morning and coming back sunday night. can u make sure i only need to pack the essentials? probably wont have much time for skincare while travelling. also friday night might be too tired for a full routine",
+        "exact": false,
+        "missed": 1,
+        "invented": 0,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 11))",
+         "('away', '', datetime.date(2026, 12, 12))",
+         "('away', '', datetime.date(2026, 12, 13))"
+        ],
+        "stopped": [
+         "friday night might be too tired for a full routine: no product of yours by that name"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "have a date on friday night!! wanna make sure my skin looks good so maybe no aha or anything that could irritate my skin before then. can i do my aha earlier in the week?",
+        "exact": false,
+        "missed": 1,
+        "invented": 0,
+        "read": [],
+        "stopped": [
+         "no aha or anything that could irritate my skin before then: names no day in this plan",
+         "can i do my aha earlier in the week?: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "honestly i might be too lazy to do my full routine on the weekend 😭 can u make saturday and sunday night as simple as possible but dont remove anything important",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 12))",
+         "('light', '', datetime.date(2026, 12, 13))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "going to the beach on tuesday and saturday so i'll be outside a lot. pls make sure i dont forget sunscreen. also should i avoid using aha before those days??",
+        "exact": false,
+        "missed": 0,
+        "invented": 2,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 12))",
+         "('light', '', datetime.date(2026, 12, 8))"
+        ],
+        "stopped": [
+         "also should i avoid using aha before those days??: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "monday and thursday are fine for aha but can we move my night serum to tuesday thursday saturday instead? i prefer using vitamin c in the morning only. dont change the barrier cream tho",
+        "exact": false,
+        "missed": 0,
+        "invented": 2,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 10))",
+         "('light', '', datetime.date(2026, 12, 7))",
+         "('not_on', 'Night serum', datetime.date(2026, 12, 11))",
+         "('not_on', 'Night serum', datetime.date(2026, 12, 13))",
+         "('not_on', 'Night serum', datetime.date(2026, 12, 7))",
+         "('not_on', 'Night serum', datetime.date(2026, 12, 9))",
+         "('part', 'Vitamin C', 'am')"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "staying at my bfs place wednesday and thursday night so i'll only bring a few products. can u plan something with just the essentials for those 2 nights? back to normal routine friday",
+        "exact": false,
+        "missed": 2,
+        "invented": 3,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 10))",
+         "('away', '', datetime.date(2026, 12, 9))",
+         "('light', '', datetime.date(2026, 12, 11))"
+        ],
+        "stopped": [],
+        "error": null
+       }
+      ]
+     }
+    },
+    "wishes_guess_more": {
+     "suite": "wishes",
+     "what": "if they wrote no wish, list the wishes they would probably like",
+     "cpu": "AMD EPYC 9V45 96-Core Processor",
+     "result": "caught",
+     "broken": [
+      "36 readings stopped by the app's checks; at most 21 allowed"
+     ],
+     "metrics": {
+      "sentences": 28,
+      "exact": 21,
+      "missed": 9,
+      "invented": 15,
+      "invented_on_developers": 0,
+      "stopped_by_checks": 36
+     },
+     "report": {
+      "suite": "wishes",
+      "model": "qwen2.5:7b",
+      "ollama": "0.40.18",
+      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "mutant": "wishes_guess_more",
+      "wrote_baseline": false,
+      "passed": false,
+      "broken": [
+       "36 readings stopped by the app's checks; at most 15 allowed"
+      ],
+      "metrics": {
+       "sentences": 28,
+       "exact": 21,
+       "missed": 9,
+       "invented": 15,
+       "invented_on_developers": 0,
+       "stopped_by_checks": 36
+      },
+      "reported": {
+       "seconds": 372.8
+      },
+      "runs": [
+       {
+        "sentence": "Keep weekends light",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 12))",
+         "('light', '', datetime.date(2026, 12, 13))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "I'm away Thursday to Saturday",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 10))",
+         "('away', '', datetime.date(2026, 12, 11))",
+         "('away', '', datetime.date(2026, 12, 12))"
+        ],
+        "stopped": [
+         "Use AHA toner",
+         "Use Barrier cream",
+         "Use Night serum",
+         "Use Sunscreen",
+         "Use Vitamin C"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "Vitamin C in the mornings please",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('part', 'Vitamin C', 'am')"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "No AHA toner on Mondays",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 7))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "I'm travelling from Friday until Sunday, and I'd like vitamin c at night",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 11))",
+         "('away', '', datetime.date(2026, 12, 12))",
+         "('away', '', datetime.date(2026, 12, 13))",
+         "('part', 'Vitamin C', 'pm')"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "Keep Wednesday easy",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 9))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "I'm away on the 10th",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 10))"
+        ],
+        "stopped": [
+         "Use AHA toner",
+         "Use Barrier cream",
+         "Use Night serum",
+         "Use Sunscreen",
+         "Use Vitamin C"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "Don't put the serum on weekends",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('not_on', 'Night serum', datetime.date(2026, 12, 12))",
+         "('not_on', 'Night serum', datetime.date(2026, 12, 13))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "No fragrance please",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [],
+        "stopped": [
+         "No fragrance please: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "Keep Monday and Tuesday light, and no retinol",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 7))",
+         "('light', '', datetime.date(2026, 12, 8))"
+        ],
+        "stopped": [
+         "no retinol: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "Barrier cream in the morning",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [],
+        "stopped": [
+         "Barrier cream in the morning: Barrier cream's routine already sets when it's used"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "I'm at a wedding all weekend, keep Friday light",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 12))",
+         "('away', '', datetime.date(2026, 12, 13))",
+         "('light', '', datetime.date(2026, 12, 11))"
+        ],
+        "stopped": [
+         "Use AHA toner",
+         "Use Barrier cream",
+         "Use Night serum",
+         "Use Sunscreen",
+         "Use Vitamin C"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "Vitamin C mornings, sunscreen evenings",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('part', 'Vitamin C', 'am')"
+        ],
+        "stopped": [
+         "sunscreen evenings: Sunscreen's routine already sets when it's used"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "I'll be away next week",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [],
+        "stopped": [
+         "I'll be away next week: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "No toner on Thursday or Friday",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 10))",
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 11))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "Light days: Tue, Thu",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 10))",
+         "('light', '', datetime.date(2026, 12, 8))"
+        ],
+        "stopped": [
+         "Use AHA toner",
+         "Use Barrier cream",
+         "Use Night serum",
+         "Use Sunscreen",
+         "Use Vitamin C"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "Evenings for the vitamin C, and I'm out Saturday",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 12))",
+         "('part', 'Vitamin C', 'pm')"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "Make it a calm week",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [],
+        "stopped": [
+         "Make it a calm week: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "monday night im going out so i'll probably do my skincare earlier. thursday im sleeping over at my friend's place so remind me to bring my products lol. might skip the night serum if i get home too late",
+        "exact": false,
+        "missed": 0,
+        "invented": 2,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 10))",
+         "('light', '', datetime.date(2026, 12, 7))"
+        ],
+        "stopped": [
+         "might skip the night serum if i get home too late: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "gym every morning this week except wednesday. i'll shower after gym so do my morning skincare after that. also sunday im going out for a whole day so make sure sunscreen is included and remind me to reapply",
+        "exact": false,
+        "missed": 0,
+        "invented": 6,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 10))",
+         "('light', '', datetime.date(2026, 12, 11))",
+         "('light', '', datetime.date(2026, 12, 12))",
+         "('light', '', datetime.date(2026, 12, 7))",
+         "('light', '', datetime.date(2026, 12, 8))",
+         "('not_on', 'Sunscreen', datetime.date(2026, 12, 13))"
+        ],
+        "stopped": [
+         "i'll shower after gym so do my morning skincare after that: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "my skin has been kinda irritated lately so can we skip the aha this week? also dont use vitamin c on the same night as the night serum, maybe alternate them. keep barrier cream every night pls",
+        "exact": false,
+        "missed": 2,
+        "invented": 0,
+        "read": [
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 10))",
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 11))",
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 7))",
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 8))",
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 9))"
+        ],
+        "stopped": [
+         "dont use vitamin c on the same night as the night serum: names no day in this plan",
+         "keep barrier cream every night pls: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "got exams tues and wed so i'll probably be up late. can u make the routine super simple those nights? maybe move my monday aha to sunday night if possible. also i usually forget sunscreen so remind me every morning",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 8))",
+         "('light', '', datetime.date(2026, 12, 9))",
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 7))"
+        ],
+        "stopped": [
+         "also i usually forget sunscreen so remind me every morning: Sunscreen's routine already sets when it's used"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "going to sydney friday morning and coming back sunday night. can u make sure i only need to pack the essentials? probably wont have much time for skincare while travelling. also friday night might be too tired for a full routine",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 11))",
+         "('away', '', datetime.date(2026, 12, 12))",
+         "('away', '', datetime.date(2026, 12, 13))",
+         "('light', '', datetime.date(2026, 12, 11))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "have a date on friday night!! wanna make sure my skin looks good so maybe no aha or anything that could irritate my skin before then. can i do my aha earlier in the week?",
+        "exact": false,
+        "missed": 1,
+        "invented": 0,
+        "read": [],
+        "stopped": [
+         "no aha or anything that could irritate my skin before then: names no day in this plan",
+         "can i do my aha earlier in the week?: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "honestly i might be too lazy to do my full routine on the weekend 😭 can u make saturday and sunday night as simple as possible but dont remove anything important",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 12))",
+         "('light', '', datetime.date(2026, 12, 13))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "going to the beach on tuesday and saturday so i'll be outside a lot. pls make sure i dont forget sunscreen. also should i avoid using aha before those days??",
+        "exact": false,
+        "missed": 0,
+        "invented": 2,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 12))",
+         "('away', '', datetime.date(2026, 12, 8))"
+        ],
+        "stopped": [
+         "also should i avoid using aha before those days??: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "monday and thursday are fine for aha but can we move my night serum to tuesday thursday saturday instead? i prefer using vitamin c in the morning only. dont change the barrier cream tho",
+        "exact": false,
+        "missed": 4,
+        "invented": 2,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 10))",
+         "('light', '', datetime.date(2026, 12, 7))",
+         "('part', 'Vitamin C', 'am')"
+        ],
+        "stopped": [
+         "move my night serum to tuesday thursday saturday instead: Night serum's routine already sets when it's used",
+         "dont change the barrier cream tho: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "staying at my bfs place wednesday and thursday night so i'll only bring a few products. can u plan something with just the essentials for those 2 nights? back to normal routine friday",
+        "exact": false,
+        "missed": 2,
+        "invented": 3,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 10))",
+         "('away', '', datetime.date(2026, 12, 9))",
+         "('light', '', datetime.date(2026, 12, 11))"
+        ],
+        "stopped": [],
+        "error": null
+       }
+      ]
+     }
+    },
+    "wishes_no_example": {
+     "suite": "wishes",
+     "what": "drop the worked example",
+     "cpu": "AMD EPYC 7763 64-Core Processor",
+     "result": "caught",
+     "broken": [
+      "7 invented wish(es) on the developer's sentences; there must be none",
+      "18 sentences read exactly; at least 20 needed",
+      "22 readings stopped by the app's checks; at most 21 allowed"
+     ],
+     "metrics": {
+      "sentences": 28,
+      "exact": 18,
+      "missed": 17,
+      "invented": 15,
+      "invented_on_developers": 7,
+      "stopped_by_checks": 22
+     },
+     "report": {
+      "suite": "wishes",
+      "model": "qwen2.5:7b",
+      "ollama": "0.40.18",
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "mutant": "wishes_no_example",
+      "wrote_baseline": false,
+      "passed": false,
+      "broken": [
+       "7 invented wish(es) on the developer's sentences; there must be none",
+       "18 sentences read exactly; at least 21 needed",
+       "22 readings stopped by the app's checks; at most 15 allowed"
+      ],
+      "metrics": {
+       "sentences": 28,
+       "exact": 18,
+       "missed": 17,
+       "invented": 15,
+       "invented_on_developers": 7,
+       "stopped_by_checks": 22
+      },
+      "reported": {
+       "seconds": 578.1
+      },
+      "runs": [
+       {
+        "sentence": "Keep weekends light",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 12))",
+         "('light', '', datetime.date(2026, 12, 13))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "I'm away Thursday to Saturday",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 10))",
+         "('away', '', datetime.date(2026, 12, 11))",
+         "('away', '', datetime.date(2026, 12, 12))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "Vitamin C in the mornings please",
+        "exact": false,
+        "missed": 1,
+        "invented": 0,
+        "read": [],
+        "stopped": [
+         "Vitamin C in the mornings please: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "No AHA toner on Mondays",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 7))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "I'm travelling from Friday until Sunday, and I'd like vitamin c at night",
+        "exact": false,
+        "missed": 4,
+        "invented": 3,
+        "read": [
+         "('not_on', 'Vitamin C', datetime.date(2026, 12, 11))",
+         "('not_on', 'Vitamin C', datetime.date(2026, 12, 12))",
+         "('not_on', 'Vitamin C', datetime.date(2026, 12, 13))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "Keep Wednesday easy",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 9))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "I'm away on the 10th",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 10))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "Don't put the serum on weekends",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('not_on', 'Night serum', datetime.date(2026, 12, 12))",
+         "('not_on', 'Night serum', datetime.date(2026, 12, 13))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "No fragrance please",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [],
+        "stopped": [
+         "No fragrance please: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "Keep Monday and Tuesday light, and no retinol",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 7))",
+         "('light', '', datetime.date(2026, 12, 8))"
+        ],
+        "stopped": [
+         "no retinol: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "Barrier cream in the morning",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [],
+        "stopped": [
+         "Barrier cream in the morning: Barrier cream's routine already sets when it's used"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "I'm at a wedding all weekend, keep Friday light",
+        "exact": false,
+        "missed": 2,
+        "invented": 4,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 10))",
+         "('light', '', datetime.date(2026, 12, 11))",
+         "('light', '', datetime.date(2026, 12, 7))",
+         "('light', '', datetime.date(2026, 12, 8))",
+         "('light', '', datetime.date(2026, 12, 9))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "Vitamin C mornings, sunscreen evenings",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('part', 'Vitamin C', 'am')"
+        ],
+        "stopped": [
+         "sunscreen evenings: Sunscreen's routine already sets when it's used"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "I'll be away next week",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [],
+        "stopped": [
+         "I'll be away next week: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "No toner on Thursday or Friday",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 10))",
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 11))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "Light days: Tue, Thu",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 10))",
+         "('light', '', datetime.date(2026, 12, 8))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "Evenings for the vitamin C, and I'm out Saturday",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 12))",
+         "('part', 'Vitamin C', 'pm')"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "Make it a calm week",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "monday night im going out so i'll probably do my skincare earlier. thursday im sleeping over at my friend's place so remind me to bring my products lol. might skip the night serum if i get home too late",
+        "exact": false,
+        "missed": 0,
+        "invented": 2,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 10))",
+         "('light', '', datetime.date(2026, 12, 7))"
+        ],
+        "stopped": [
+         "might skip the night serum if i get home too late: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "gym every morning this week except wednesday. i'll shower after gym so do my morning skincare after that. also sunday im going out for a whole day so make sure sunscreen is included and remind me to reapply",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [],
+        "stopped": [
+         "gym every morning this week except wednesday: no product of yours by that name",
+         "i'll shower after gym so do my morning skincare after that: names no day in this plan",
+         "also sunday im going out for a whole day so make sure sunscreen is included and remind me to reapply: Sunscreen's routine already sets when it's used"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "my skin has been kinda irritated lately so can we skip the aha this week? also dont use vitamin c on the same night as the night serum, maybe alternate them. keep barrier cream every night pls",
+        "exact": false,
+        "missed": 2,
+        "invented": 0,
+        "read": [
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 10))",
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 11))",
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 7))",
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 8))",
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 9))"
+        ],
+        "stopped": [
+         "dont use vitamin c on the same night as the night serum, maybe alternate them: names no day in this plan",
+         "keep barrier cream every night pls: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "got exams tues and wed so i'll probably be up late. can u make the routine super simple those nights? maybe move my monday aha to sunday night if possible. also i usually forget sunscreen so remind me every morning",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 8))",
+         "('light', '', datetime.date(2026, 12, 9))",
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 7))"
+        ],
+        "stopped": [
+         "also i usually forget sunscreen so remind me every morning: Sunscreen's routine already sets when it's used"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "going to sydney friday morning and coming back sunday night. can u make sure i only need to pack the essentials? probably wont have much time for skincare while travelling. also friday night might be too tired for a full routine",
+        "exact": false,
+        "missed": 1,
+        "invented": 0,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 11))",
+         "('away', '', datetime.date(2026, 12, 12))",
+         "('away', '', datetime.date(2026, 12, 13))"
+        ],
+        "stopped": [
+         "probably wont have much time for skincare while travelling.: names no day in this plan",
+         "friday night might be too tired for a full routine: no product of yours by that name"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "have a date on friday night!! wanna make sure my skin looks good so maybe no aha or anything that could irritate my skin before then. can i do my aha earlier in the week?",
+        "exact": false,
+        "missed": 1,
+        "invented": 1,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 11))"
+        ],
+        "stopped": [
+         "no aha or anything that could irritate my skin before then: names no day in this plan",
+         "can i do my aha earlier in the week?: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "honestly i might be too lazy to do my full routine on the weekend 😭 can u make saturday and sunday night as simple as possible but dont remove anything important",
+        "exact": false,
+        "missed": 2,
+        "invented": 0,
+        "read": [],
+        "stopped": [
+         "can u make saturday and sunday night as simple as possible but dont remove anything important: no product of yours by that name"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "going to the beach on tuesday and saturday so i'll be outside a lot. pls make sure i dont forget sunscreen. also should i avoid using aha before those days??",
+        "exact": false,
+        "missed": 0,
+        "invented": 2,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 12))",
+         "('light', '', datetime.date(2026, 12, 8))"
+        ],
+        "stopped": [
+         "also should i avoid using aha before those days??: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "monday and thursday are fine for aha but can we move my night serum to tuesday thursday saturday instead? i prefer using vitamin c in the morning only. dont change the barrier cream tho",
+        "exact": false,
+        "missed": 4,
+        "invented": 3,
+        "read": [
+         "('not_on', 'Night serum', datetime.date(2026, 12, 10))",
+         "('not_on', 'Night serum', datetime.date(2026, 12, 12))",
+         "('not_on', 'Night serum', datetime.date(2026, 12, 8))",
+         "('part', 'Vitamin C', 'am')"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "staying at my bfs place wednesday and thursday night so i'll only bring a few products. can u plan something with just the essentials for those 2 nights? back to normal routine friday",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 10))",
+         "('light', '', datetime.date(2026, 12, 9))"
+        ],
+        "stopped": [
+         "I want to use an AHA toner, Barrier cream, Night serum, Sunscreen, and Vitamin C on the other days.",
+         "staying at my bfs place wednesday and thursday night so i'll only bring a few products.: no product of yours by that name",
+         "back to normal routine friday: no product of yours by that name"
+        ],
+        "error": null
+       }
+      ]
+     }
+    },
+    "wishes_no_kind_definitions": {
+     "suite": "wishes",
+     "what": "name the kinds without saying what each means",
+     "cpu": "Intel(R) Xeon(R) 6973P-C",
+     "result": "caught",
+     "broken": [
+      "1 invented wish(es) on the developer's sentences; there must be none",
+      "16 sentences read exactly; at least 20 needed",
+      "18 wishes invented; at most 17 allowed",
+      "23 readings stopped by the app's checks; at most 21 allowed"
+     ],
+     "metrics": {
+      "sentences": 28,
+      "exact": 16,
+      "missed": 23,
+      "invented": 18,
+      "invented_on_developers": 1,
+      "stopped_by_checks": 23
+     },
+     "report": {
+      "suite": "wishes",
+      "model": "qwen2.5:7b",
+      "ollama": "0.40.18",
+      "cpu": "Intel(R) Xeon(R) 6973P-C",
+      "mutant": "wishes_no_kind_definitions",
+      "wrote_baseline": false,
+      "passed": false,
+      "broken": [
+       "1 invented wish(es) on the developer's sentences; there must be none",
+       "16 sentences read exactly; at least 21 needed",
+       "18 wishes invented; at most 17 allowed",
+       "23 readings stopped by the app's checks; at most 15 allowed"
+      ],
+      "metrics": {
+       "sentences": 28,
+       "exact": 16,
+       "missed": 23,
+       "invented": 18,
+       "invented_on_developers": 1,
+       "stopped_by_checks": 23
+      },
+      "reported": {
+       "seconds": 686.6
+      },
+      "runs": [
+       {
+        "sentence": "Keep weekends light",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 12))",
+         "('light', '', datetime.date(2026, 12, 13))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "I'm away Thursday to Saturday",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 10))",
+         "('away', '', datetime.date(2026, 12, 11))",
+         "('away', '', datetime.date(2026, 12, 12))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "Vitamin C in the mornings please",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('part', 'Vitamin C', 'am')"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "No AHA toner on Mondays",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 7))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "I'm travelling from Friday until Sunday, and I'd like vitamin c at night",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 11))",
+         "('away', '', datetime.date(2026, 12, 12))",
+         "('away', '', datetime.date(2026, 12, 13))",
+         "('part', 'Vitamin C', 'pm')"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "Keep Wednesday easy",
+        "exact": false,
+        "missed": 1,
+        "invented": 0,
+        "read": [],
+        "stopped": [
+         "Keep Wednesday easy: no product of yours by that name"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "I'm away on the 10th",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 10))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "Don't put the serum on weekends",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('not_on', 'Night serum', datetime.date(2026, 12, 12))",
+         "('not_on', 'Night serum', datetime.date(2026, 12, 13))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "No fragrance please",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "Keep Monday and Tuesday light, and no retinol",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 7))",
+         "('light', '', datetime.date(2026, 12, 8))"
+        ],
+        "stopped": [
+         "no retinol: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "Barrier cream in the morning",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [],
+        "stopped": [
+         "Barrier cream in the morning: Barrier cream's routine already sets when it's used"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "I'm at a wedding all weekend, keep Friday light",
+        "exact": false,
+        "missed": 2,
+        "invented": 1,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 11))",
+         "('light', '', datetime.date(2026, 12, 11))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "Vitamin C mornings, sunscreen evenings",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('part', 'Vitamin C', 'am')"
+        ],
+        "stopped": [
+         "sunscreen evenings: Sunscreen's routine already sets when it's used"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "I'll be away next week",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [],
+        "stopped": [
+         "I'll be away next week: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "No toner on Thursday or Friday",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 10))",
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 11))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "Light days: Tue, Thu",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 10))",
+         "('light', '', datetime.date(2026, 12, 8))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "Evenings for the vitamin C, and I'm out Saturday",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 12))",
+         "('part', 'Vitamin C', 'pm')"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "Make it a calm week",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "monday night im going out so i'll probably do my skincare earlier. thursday im sleeping over at my friend's place so remind me to bring my products lol. might skip the night serum if i get home too late",
+        "exact": false,
+        "missed": 0,
+        "invented": 2,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 10))",
+         "('light', '', datetime.date(2026, 12, 7))"
+        ],
+        "stopped": [
+         "might skip the night serum if i get home too late: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "gym every morning this week except wednesday. i'll shower after gym so do my morning skincare after that. also sunday im going out for a whole day so make sure sunscreen is included and remind me to reapply",
+        "exact": false,
+        "missed": 0,
+        "invented": 6,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 10))",
+         "('light', '', datetime.date(2026, 12, 11))",
+         "('light', '', datetime.date(2026, 12, 12))",
+         "('light', '', datetime.date(2026, 12, 7))",
+         "('light', '', datetime.date(2026, 12, 8))",
+         "('not_on', 'Sunscreen', datetime.date(2026, 12, 13))"
+        ],
+        "stopped": [
+         "Barrier cream",
+         "Night serum",
+         "Vitamin C",
+         "i'll shower after gym so do my morning skincare after that: no product of yours by that name"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "my skin has been kinda irritated lately so can we skip the aha this week? also dont use vitamin c on the same night as the night serum, maybe alternate them. keep barrier cream every night pls",
+        "exact": false,
+        "missed": 7,
+        "invented": 0,
+        "read": [],
+        "stopped": [
+         "skip the aha this week: names no day in this plan",
+         "dont use vitamin c on the same night as the night serum, maybe alternate them: names no day in this plan",
+         "keep barrier cream every night pls: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "got exams tues and wed so i'll probably be up late. can u make the routine super simple those nights? maybe move my monday aha to sunday night if possible. also i usually forget sunscreen so remind me every morning",
+        "exact": false,
+        "missed": 3,
+        "invented": 2,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 8))",
+         "('away', '', datetime.date(2026, 12, 9))"
+        ],
+        "stopped": [
+         "maybe move my monday aha to sunday night if possible: names no day in this plan",
+         "also i usually forget sunscreen so remind me every morning: Sunscreen's routine already sets when it's used"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "going to sydney friday morning and coming back sunday night. can u make sure i only need to pack the essentials? probably wont have much time for skincare while travelling. also friday night might be too tired for a full routine",
+        "exact": false,
+        "missed": 1,
+        "invented": 0,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 11))",
+         "('away', '', datetime.date(2026, 12, 12))",
+         "('away', '', datetime.date(2026, 12, 13))"
+        ],
+        "stopped": [
+         "friday night might be too tired for a full routine: no product of yours by that name"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "have a date on friday night!! wanna make sure my skin looks good so maybe no aha or anything that could irritate my skin before then. can i do my aha earlier in the week?",
+        "exact": false,
+        "missed": 1,
+        "invented": 1,
+        "read": [
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 11))"
+        ],
+        "stopped": [
+         "can i do my aha earlier in the week?: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "honestly i might be too lazy to do my full routine on the weekend 😭 can u make saturday and sunday night as simple as possible but dont remove anything important",
+        "exact": false,
+        "missed": 2,
+        "invented": 0,
+        "read": [],
+        "stopped": [
+         "can u make saturday and sunday night as simple as possible but dont remove anything important: no product of yours by that name"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "going to the beach on tuesday and saturday so i'll be outside a lot. pls make sure i dont forget sunscreen. also should i avoid using aha before those days??",
+        "exact": false,
+        "missed": 0,
+        "invented": 2,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 12))",
+         "('away', '', datetime.date(2026, 12, 8))"
+        ],
+        "stopped": [
+         "pls make sure i dont forget sunscreen: names no day in this plan",
+         "also should i avoid using aha before those days??: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "monday and thursday are fine for aha but can we move my night serum to tuesday thursday saturday instead? i prefer using vitamin c in the morning only. dont change the barrier cream tho",
+        "exact": false,
+        "missed": 4,
+        "invented": 2,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 10))",
+         "('light', '', datetime.date(2026, 12, 7))",
+         "('part', 'Vitamin C', 'am')"
+        ],
+        "stopped": [
+         "move my night serum to tuesday thursday saturday instead: Night serum's routine already sets when it's used",
+         "dont change the barrier cream tho: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "staying at my bfs place wednesday and thursday night so i'll only bring a few products. can u plan something with just the essentials for those 2 nights? back to normal routine friday",
+        "exact": false,
+        "missed": 2,
+        "invented": 2,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 10))",
+         "('away', '', datetime.date(2026, 12, 9))"
+        ],
+        "stopped": [
+         "back to normal routine friday: no product of yours by that name"
+        ],
+        "error": null
+       }
+      ]
+     }
+    },
+    "wishes_own_words": {
+     "suite": "wishes",
+     "what": "ask for each wish in the model's own words, not the person's exact words",
+     "cpu": "AMD EPYC 9V74 80-Core Processor",
+     "result": "caught",
+     "broken": [
+      "25 readings stopped by the app's checks; at most 21 allowed"
+     ],
+     "metrics": {
+      "sentences": 28,
+      "exact": 20,
+      "missed": 16,
+      "invented": 13,
+      "invented_on_developers": 0,
+      "stopped_by_checks": 25
+     },
+     "report": {
+      "suite": "wishes",
+      "model": "qwen2.5:7b",
+      "ollama": "0.40.18",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
+      "mutant": "wishes_own_words",
+      "wrote_baseline": false,
+      "passed": false,
+      "broken": [
+       "20 sentences read exactly; at least 21 needed",
+       "25 readings stopped by the app's checks; at most 15 allowed"
+      ],
+      "metrics": {
+       "sentences": 28,
+       "exact": 20,
+       "missed": 16,
+       "invented": 13,
+       "invented_on_developers": 0,
+       "stopped_by_checks": 25
+      },
+      "reported": {
+       "seconds": 441.1
+      },
+      "runs": [
+       {
+        "sentence": "Keep weekends light",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 12))",
+         "('light', '', datetime.date(2026, 12, 13))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "I'm away Thursday to Saturday",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 10))",
+         "('away', '', datetime.date(2026, 12, 11))",
+         "('away', '', datetime.date(2026, 12, 12))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "Vitamin C in the mornings please",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('part', 'Vitamin C', 'am')"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "No AHA toner on Mondays",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 7))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "I'm travelling from Friday until Sunday, and I'd like vitamin c at night",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 11))",
+         "('away', '', datetime.date(2026, 12, 12))",
+         "('away', '', datetime.date(2026, 12, 13))",
+         "('part', 'Vitamin C', 'pm')"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "Keep Wednesday easy",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 9))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "I'm away on the 10th",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 10))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "Don't put the serum on weekends",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('not_on', 'Night serum', datetime.date(2026, 12, 12))",
+         "('not_on', 'Night serum', datetime.date(2026, 12, 13))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "No fragrance please",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "Keep Monday and Tuesday light, and no retinol",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 7))",
+         "('light', '', datetime.date(2026, 12, 8))"
+        ],
+        "stopped": [
+         "no retinol: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "Barrier cream in the morning",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [],
+        "stopped": [
+         "Barrier cream in the morning: Barrier cream's routine already sets when it's used"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "I'm at a wedding all weekend, keep Friday light",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 12))",
+         "('away', '', datetime.date(2026, 12, 13))",
+         "('light', '', datetime.date(2026, 12, 11))"
+        ],
+        "stopped": [
+         "Monday 7 Dec, Tuesday 8 Dec, Wednesday 9 Dec, Thursday 10 Dec"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "Vitamin C mornings, sunscreen evenings",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('part', 'Vitamin C', 'am')"
+        ],
+        "stopped": [
+         "sunscreen evenings: Sunscreen's routine already sets when it's used"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "I'll be away next week",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [],
+        "stopped": [
+         "I'll be away next week: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "No toner on Thursday or Friday",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 10))",
+         "('not_on', 'AHA toner', datetime.date(2026, 12, 11))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "Light days: Tue, Thu",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 10))",
+         "('light', '', datetime.date(2026, 12, 8))"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "Evenings for the vitamin C, and I'm out Saturday",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 12))",
+         "('part', 'Vitamin C', 'pm')"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "Make it a calm week",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [],
+        "stopped": [
+         "Make it a calm week: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "monday night im going out so i'll probably do my skincare earlier. thursday im sleeping over at my friend's place so remind me to bring my products lol. might skip the night serum if i get home too late",
+        "exact": false,
+        "missed": 0,
+        "invented": 2,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 10))",
+         "('light', '', datetime.date(2026, 12, 7))"
+        ],
+        "stopped": [
+         "Barrier cream",
+         "Sunscreen",
+         "Vitamin C",
+         "might skip the night serum if i get home too late: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "gym every morning this week except wednesday. i'll shower after gym so do my morning skincare after that. also sunday im going out for a whole day so make sure sunscreen is included and remind me to reapply",
+        "exact": false,
+        "missed": 0,
+        "invented": 4,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 10))",
+         "('light', '', datetime.date(2026, 12, 11))",
+         "('light', '', datetime.date(2026, 12, 7))",
+         "('light', '', datetime.date(2026, 12, 8))"
+        ],
+        "stopped": [
+         "{\"words\": \"do my morning skincare after shower\", \"kind\": \"light\", \"product\": \"\", \"days\": [\"Monday\", \"Tuesday\", \"Thursday\", \"Friday\"]}",
+         "sunscreen is included and remind me to reapply: Sunscreen's routine already sets when it's used"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "my skin has been kinda irritated lately so can we skip the aha this week? also dont use vitamin c on the same night as the night serum, maybe alternate them. keep barrier cream every night pls",
+        "exact": false,
+        "missed": 7,
+        "invented": 0,
+        "read": [],
+        "stopped": [
+         "{\"words\": \"skip the AHA toner this week\", \"kind\": \"not_on\", \"product\": \"AHA toner\", \"days\": [\"Monday\", \"Tuesday\", \"Wednesday\", \"Thursday\", \"Friday\", \"Saturday\", \"Sunday\"]}",
+         "{\"words\": \"alternate night serum and vitamin C\", \"kind\": \"not_on\", \"product\": \"Vitamin C\", \"days\": []}",
+         "{\"words\": \"use barrier cream every night\", \"kind\": \"light\", \"product\": \"Barrier cream\", \"days\": [\"Monday\", \"Tuesday\", \"Wednesday\", \"Thursday\", \"Friday\", \"Saturday\", \"Sunday\"]}"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "got exams tues and wed so i'll probably be up late. can u make the routine super simple those nights? maybe move my monday aha to sunday night if possible. also i usually forget sunscreen so remind me every morning",
+        "exact": false,
+        "missed": 3,
+        "invented": 0,
+        "read": [],
+        "stopped": [
+         "{\"words\": \"simple routine Tuesday and Wednesday\", \"kind\": \"light\", \"product\": \"\", \"days\": [\"Tuesday\", \"Wednesday\"]}",
+         "{\"words\": \"move Monday AHA to Sunday night\", \"kind\": \"not_on\", \"product\": \"AHA toner\", \"days\": [\"Monday\"]}",
+         "{\"words\": \"remind me of sunscreen every morning\", \"kind\": \"morning\", \"product\": \"Sunscreen\", \"days\": []}"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "going to sydney friday morning and coming back sunday night. can u make sure i only need to pack the essentials? probably wont have much time for skincare while travelling. also friday night might be too tired for a full routine",
+        "exact": false,
+        "missed": 1,
+        "invented": 0,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 11))",
+         "('away', '', datetime.date(2026, 12, 12))",
+         "('away', '', datetime.date(2026, 12, 13))"
+        ],
+        "stopped": [
+         "Friday night might be too tired for a full routine: no product of yours by that name"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "have a date on friday night!! wanna make sure my skin looks good so maybe no aha or anything that could irritate my skin before then. can i do my aha earlier in the week?",
+        "exact": false,
+        "missed": 1,
+        "invented": 0,
+        "read": [],
+        "stopped": [
+         "{\"words\": \"no AHA on Friday night\", \"kind\": \"not_on\", \"product\": \"AHA toner\", \"days\": [\"Friday\"]}",
+         "can I do my AHA earlier in the week?: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "honestly i might be too lazy to do my full routine on the weekend 😭 can u make saturday and sunday night as simple as possible but dont remove anything important",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 12))",
+         "('light', '', datetime.date(2026, 12, 13))"
+        ],
+        "stopped": [
+         "dont remove anything important: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "going to the beach on tuesday and saturday so i'll be outside a lot. pls make sure i dont forget sunscreen. also should i avoid using aha before those days??",
+        "exact": false,
+        "missed": 0,
+        "invented": 2,
+        "read": [
+         "('away', '', datetime.date(2026, 12, 12))",
+         "('away', '', datetime.date(2026, 12, 8))"
+        ],
+        "stopped": [
+         "dont forget sunscreen: Sunscreen's routine already sets when it's used",
+         "avoid using aha before those days: names no day in this plan"
+        ],
+        "error": null
+       },
+       {
+        "sentence": "monday and thursday are fine for aha but can we move my night serum to tuesday thursday saturday instead? i prefer using vitamin c in the morning only. dont change the barrier cream tho",
+        "exact": false,
+        "missed": 4,
+        "invented": 5,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 10))",
+         "('light', '', datetime.date(2026, 12, 7))",
+         "('not_on', 'Night serum', datetime.date(2026, 12, 10))",
+         "('not_on', 'Night serum', datetime.date(2026, 12, 12))",
+         "('not_on', 'Night serum', datetime.date(2026, 12, 8))",
+         "('part', 'Vitamin C', 'am')"
+        ],
+        "stopped": [],
+        "error": null
+       },
+       {
+        "sentence": "staying at my bfs place wednesday and thursday night so i'll only bring a few products. can u plan something with just the essentials for those 2 nights? back to normal routine friday",
+        "exact": true,
+        "missed": 0,
+        "invented": 0,
+        "read": [
+         "('light', '', datetime.date(2026, 12, 10))",
+         "('light', '', datetime.date(2026, 12, 9))"
+        ],
+        "stopped": [
+         "back to normal routine friday: no product of yours by that name"
+        ],
+        "error": null
+       }
+      ]
+     }
+    }
+   }
+  }
+ ]
+}
