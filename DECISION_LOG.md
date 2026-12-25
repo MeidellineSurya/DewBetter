@@ -1299,7 +1299,7 @@ Every non-trivial architecture decision, the alternatives rejected, and why. Ent
   - **Both read activities on named days as away:** swimming on Monday, Wednesday and Friday evenings, and camping from Friday to Sunday, so those days would get no sessions.
   - **Both misread routines and vague requests:** "aha monday and thursday, night serum every other night starting monday … dont move anything" became products kept off days, in v2 the toner off exactly its own two days. "running at 6am every day this week" became five light days.
 - **What it shows:**
-  - **The fixes helped the shipped model a little on sentences no one had tuned against:** 2 more of 20 read exactly and 1 fewer invented wish. They were aimed at invented wishes, and most errors here are misses.
+  - **The fixes helped the shipped model a little on sentences no one had tuned against, and only by inventing less:** 2 more of 20 read exactly and 1 fewer invented wish. Both gains were on sentences that ask for nothing the app can act on. On the 9 that hold a wish, each reader read 2 exactly. The fixes were aimed at invented wishes, and most errors here are misses.
   - **The two rounds' exact rates can't be compared:** 11 of these 20 sentences have nothing the app can act on, where reading nothing is right, against 3 of the first 10. The fair comparison is v1 against v2 on the same 20.
   - **The day check is now the biggest cause of misses,** and loosening it is the trade-off fix 3 ran into: the check stops invented days by insisting the quote names one.
   - **The prompt change hurt the smaller models,** qwen2.5:3b most (invented 10 → 40). The app uses qwen2.5:7b.
