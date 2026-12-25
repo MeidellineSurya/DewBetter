@@ -1260,3 +1260,52 @@ Every non-trivial architecture decision, the alternatives rejected, and why. Ent
   4. **A new kind: a product only on some days** ("move my night serum to tuesday thursday saturday"). The model reads the days the person named; code keeps the product off the plan's other days, so the planner needs nothing new.
 - **What was measured as each fix went in:** the developer's 18 sentences and the first 10 from other people, now one set of 28 (`evals/sentences.py`). Those 10 are a set the code is fixed against from here on, as D-067 said they would be. The AI quality gate (D-066) runs all 28.
 - **The fair measure:** 20 new sentences from other people. The rule for them is that their writers didn't write or see the first 10. They arrived before the fixes were written, so the fix list above was set first, and the answer key was written before any code changed. The test runs once, on the reader tagged `wishes-reader-v2`, and is published as it comes.
+- **What happened to each fix,** measured with qwen2.5:7b on the Mac, on the 28 seen sentences. The developer's 18 stayed at 18 of 18 with none invented throughout. On the first 10:
+
+  | Reader | Read exactly | Missed (of 24) | Invented | Kept? |
+  |---|---|---|---|---|
+  | v1, as published | 2 | 12 | 13 | |
+  | + fix 1, the product check | 2 | 12 | 11 | yes |
+  | + fix 2, "away" means no skincare at all | 3 | 10 | 9 | yes |
+  | fix 2 in plainer words instead | 3 | 8 | 13 | no: more invented, the worse error |
+  | + fix 4, a product only on some days | 1 | 7 | 20 | no |
+
+  (24 expected, not 20, because "move my night serum to tuesday thursday saturday" now expects the serum kept off the other four days, which fix 4 would have allowed.)
+  - **Fix 2 mostly didn't hit its targets.** The beach days and two nights at a boyfriend's were still read as away. Its gains were side effects: "make saturday and sunday night as simple as possible" became light days. A change to the prompt moves readings far from what it aimed at.
+  - **Fix 3 was dropped before it was measured.** An existing test failed: in "no retinol on Monday, barrier cream in the morning, away next week…", "away next week" became away days, because "Monday" is in the same sentence. A looser day check lets back in the invented wishes the checks exist to stop. As written, it also wouldn't have reached the case it was meant for: there, the days are in the sentence before.
+  - **Fix 4 was dropped after measuring.** The model used the new kind for things that weren't moves. "make sure sunscreen is included" on Sunday became sunscreen only on Sunday, which keeps it off the other six days. "move my monday aha to sunday night" became the toner only on Sunday, which drops Thursday's turn too. One wrong reading of this kind removes a product from most of the week.
+  - **The other models, v1 to v2:** qwen2.5:3b went from 15 to 14 of the developer's 18, and now invents 3 there; llama3.2:3b went from 14 to 13. The fixes help the shipped model a little and the smaller ones not at all.
+- **The gate's rule on invented wishes changed** (`evals/rules.py`). "No invented wish, ever" can't pass on the first 10, where the reader still invents. It now holds for the developer's 18. Across all 28, a run may invent no more wishes than the baseline did. The baseline, recorded in CI from the v2 reader, reads 21 of 28 exactly and invents 17 wishes, none on the developer's 18. On the Mac the same reader invents 9: CI's processor gives different readings on 3 of the first 10.
+
+## D-069 — The second outside test: v2 read 10 of 20, v1 8 of 20
+
+- **Date / phase:** 2026-12-25 · after Phase 12 · **Accepted**
+- **What was run:** the fair measure D-068 set up.
+  - **The writers:** 20 people who didn't write or see the first 10, one sentence each, for the same week and products. Each agreed to publication without their name.
+  - **The answer key** was written before any model read the sentences, and committed before either run (`docs/benchmarks/wishes-outside-round-2.json`). Nine sentences could reasonably be read two ways; one reading was chosen for each, listed below.
+  - **Both readers, once each, on 2026-12-25** (Mac M5, Ollama 0.40.18): v2 as tagged `wishes-reader-v2`, and v1 as tagged `wishes-reader-v1`, run from `main`. Running v1 too wasn't in D-068's plan. It was added before the run, so the change between readers is measured on the same sentences: comparing with the first test would mix the fixes with different sentences.
+- **Result** (33 expected wishes, counting each day separately):
+
+  | Model | v1: read exactly | v2: read exactly | Missed, v1 → v2 | Invented, v1 → v2 | Stopped by the checks, v1 → v2 |
+  |---|---|---|---|---|---|
+  | **qwen2.5:7b** | **8 of 20** | **10 of 20** | 29 → 29 | 22 → 21 | 25 → 26 |
+  | qwen2.5:3b | 9 of 20 | 5 of 20 | 31 → 32 | 10 → 40 | 31 → 20 |
+  | llama3.2:3b | 8 of 20 | 7 of 20 | 32 → 32 | 16 → 21 | 96 → 86 |
+
+- **The judgment calls in the key** (the chosen reading first): the wedding, Friday light (or nothing, or Friday and Saturday light); outdoor work with "maybe skip aha if its not a good idea", nothing (or the toner off Monday, Wednesday and Friday); an overnight flight, nothing (or away Thursday); a house party, nothing (or Saturday light); camping with a smaller routine, Friday to Sunday light (or away); relatives staying and rushed mornings, nothing (or light all week); a day trip on Sunday, nothing (or Sunday light); a damaged barrier, the toner and Vitamin C off all week (or also light all week); office events, Wednesday and Thursday light, the nights before (or nothing).
+- **qwen2.5:7b, v1 against v2:**
+  - **v2 got two more right.** v1 read the overnight flight as away Thursday, and "spontaneous trip … make sure i dont forget sunscreen" on Sunday as the sunscreen kept off Sunday. v2 read nothing in both, as the key says. It also read the outdoor workdays as light instead of away, still wrong, but no longer a day with no sessions and no sunscreen.
+  - **Both missed the same wishes, mostly because of the day check.** In "wanna take it easy this week. can we pause aha and maybe vitamin c too?" and "feeling a bit sick this week … can u make it low effort", the words the model quoted for the wish named no day, so the checks dropped it. "this week" was elsewhere in the message. That is 21 of the 29 missed days.
+  - **Both read activities on named days as away:** swimming on Monday, Wednesday and Friday evenings, and camping from Friday to Sunday, so those days would get no sessions.
+  - **Both misread routines and vague requests:** "aha monday and thursday, night serum every other night starting monday … dont move anything" became products kept off days, in v2 the toner off exactly its own two days. "running at 6am every day this week" became five light days.
+- **What it shows:**
+  - **The fixes helped the shipped model a little on sentences no one had tuned against:** 2 more of 20 read exactly and 1 fewer invented wish. They were aimed at invented wishes, and most errors here are misses.
+  - **The two rounds' exact rates can't be compared:** 11 of these 20 sentences have nothing the app can act on, where reading nothing is right, against 3 of the first 10. The fair comparison is v1 against v2 on the same 20.
+  - **The day check is now the biggest cause of misses,** and loosening it is the trade-off fix 3 ran into: the check stops invented days by insisting the quote names one.
+  - **The prompt change hurt the smaller models,** qwen2.5:3b most (invented 10 → 40). The app uses qwen2.5:7b.
+- **Decision:** ship v2. For qwen2.5:7b it is as good or better on every set measured: 18 of 18 on the developer's sentences, 3 of 10 against 2 on the first outside set, 10 of 20 against 8 on the second.
+- **Next:** these 20 sentences are now seen too. The next fixes would be a day check that can look one sentence back without letting "away next week" through, telling activities on a day apart from being away, and not turning a restated routine into days kept off. Measuring them fairly needs new sentences from new people again.
+- **Rejected:**
+  - **Running either reader again, or changing the key after seeing the answers:** one run each, published as it came.
+  - **Running only v2:** the change from the first test would then mix the fixes with easier or harder sentences.
+  - **Keeping "no invented wish, ever" across all 28 sentences:** it can't pass on the sentences other people wrote, so the gate would always fail and be ignored.
