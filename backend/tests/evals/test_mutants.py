@@ -103,7 +103,7 @@ def test_tally_judges_each_report_against_the_baseline() -> None:
 def test_the_controls_set_the_tolerance_and_the_same_reports_are_judged_again() -> None:
     assert controls_moved(REPORTS, BASELINE) == {
         "planner": {"finished": 1, "questions": 0, "turns_left_out": 0},
-        "wishes": {"exact": 0, "stopped_by_checks": 0},
+        "wishes": {"exact": 0, "invented": 0, "stopped_by_checks": 0},
     }
     tolerant = {**BASELINE, "planner": planner_baseline(finished=1)}
     text = tally(REPORTS, tolerant)

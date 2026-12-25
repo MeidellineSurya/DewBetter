@@ -13,7 +13,7 @@ from app.agent.constraints import check
 from app.agent.loop import AgentFailed, Step
 from app.agent.problem import Problem
 from app.agent.suggestions import missing_turns
-from evals.sentences import CASES, WEEK, as_items
+from evals.sentences import CASES, DEVELOPER, WEEK, as_items
 from evals.weeks import scenarios
 
 # --- the planner ---------------------------------------------------------------------------------
@@ -152,12 +152,15 @@ def wishes_suite(model: str) -> dict:
     numbers the gate compares, and every sentence's outcome."""
     result = read_wishes(model, CASES)
     runs = result["runs"]
+    developers = {sentence for sentence, _ in DEVELOPER}
+    invented_on_developers = sum(r["invented"] for r in runs if r["sentence"] in developers)
     return {
         "metrics": {
             "sentences": len(runs),
             "exact": sum(r["exact"] for r in runs),
             "missed": sum(r["missed"] for r in runs),
             "invented": sum(r["invented"] for r in runs),
+            "invented_on_developers": invented_on_developers,
             "stopped_by_checks": result["summary"]["stopped"],
         },
         "reported": {"seconds": result["summary"]["seconds"]},

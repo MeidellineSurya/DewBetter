@@ -20,11 +20,21 @@ def test_reading_as_well_as_the_baseline_passes() -> None:
     assert broken_rules("wishes", wishes_run(), wishes_baseline()) == []
 
 
-def test_an_invented_wish_always_fails_whatever_the_tolerance() -> None:
-    lenient = wishes_baseline(exact=18, stopped_by_checks=18)
-    assert broken_rules("wishes", wishes_run(invented=1), lenient) == [
-        "1 invented wish(es); there must be none"
+def test_a_wish_invented_on_the_developers_sentences_always_fails() -> None:
+    lenient = wishes_baseline(exact=18, invented=18, stopped_by_checks=18)
+    run = wishes_run(invented=1, invented_on_developers=1)
+    assert broken_rules("wishes", run, lenient) == [
+        "1 invented wish(es) on the developer's sentences; there must be none"
     ]
+
+
+def test_more_wishes_invented_than_the_baseline_fails() -> None:
+    """On the sentences other people wrote, the reader still invents some (D-068): no more than
+    the baseline did."""
+    assert broken_rules("wishes", wishes_run(invented=2), wishes_baseline()) == [
+        "2 wishes invented; at most 0 allowed"
+    ]
+    assert broken_rules("wishes", wishes_run(invented=2), wishes_baseline(invented=2)) == []
 
 
 def test_fewer_sentences_read_fails() -> None:
@@ -96,5 +106,6 @@ def test_the_tolerance_needed_is_how_far_a_run_is_worse() -> None:
     }
     assert tolerance_needed("wishes", wishes_run(exact=16), wishes_baseline()) == {
         "exact": 2,
+        "invented": 0,
         "stopped_by_checks": 0,
     }

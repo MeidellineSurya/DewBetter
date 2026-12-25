@@ -52,7 +52,14 @@ def planner_baseline(outcomes: list = CI_WEEKS, **tolerance: int) -> dict:
     }
 
 
-WISHES_METRICS = {"sentences": 28, "exact": 18, "missed": 0, "invented": 0, "stopped_by_checks": 4}
+WISHES_METRICS = {
+    "sentences": 28,
+    "exact": 18,
+    "missed": 0,
+    "invented": 0,
+    "invented_on_developers": 0,
+    "stopped_by_checks": 4,
+}
 SENTENCES = [sentence for sentence, _ in CASES]
 
 

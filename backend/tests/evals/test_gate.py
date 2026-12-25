@@ -78,11 +78,12 @@ def test_record_a_baseline_then_pass_against_it(
         "exact": len(nothing_to_read),  # reading nothing is right only where there's nothing
         "missed": sum(len(wanted["items"]) for _, wanted in CASES),
         "invented": 0,
+        "invented_on_developers": 0,
         "stopped_by_checks": 0,
     }
     # each sentence's outcome, so a baseline for other sentences can't be compared
     assert recorded["per_sentence"] == {s: s in nothing_to_read for s, _ in CASES}
-    assert recorded["tolerance"] == {"exact": 1, "stopped_by_checks": 0}  # kept, and completed
+    assert recorded["tolerance"] == {"exact": 1, "invented": 0, "stopped_by_checks": 0}  # kept
 
     assert gate.main(args) == 0
 
@@ -113,7 +114,7 @@ def test_an_inventing_reader_fails_the_gate(
     assert code == 1
     result = json.loads(report.read_text())
     assert not result["passed"] and result["metrics"]["invented"] > 0
-    assert "invented wish(es); there must be none" in result["broken"][0]
+    assert "on the developer's sentences; there must be none" in result["broken"][0]
     assert "**Failed:**" in summary.read_text()
 
 

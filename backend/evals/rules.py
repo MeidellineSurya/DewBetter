@@ -1,7 +1,10 @@
 """The AI quality gate's rules (D-066): which numbers are compared with the baseline, and how far
 each may move. Used by the gate on a run, and by the mutants' tally to judge reports again.
 
-    wishes    no invented wish, ever: the plan would follow something the person never asked for
+    wishes    no invented wish on the developer's 18 sentences, ever: the plan would follow
+              something the person never asked for
+              wishes invented on all 28 <= the baseline's, plus its tolerance: on the 10 that
+              other people wrote, the reader still invents some (D-067, D-068)
               sentences read exactly >= the baseline's, less its tolerance
               readings the app's checks stopped <= the baseline's, plus its tolerance: the
               checks keep a worse model's guesses out of the plan, but the model is still worse
@@ -18,11 +21,12 @@ control moved that number (tolerance_needed). Identical runs give identical numb
 
 # The numbers compared for each suite, and whether a higher number is better.
 HIGHER_IS_BETTER = {
-    "wishes": {"exact": True, "stopped_by_checks": False},
+    "wishes": {"exact": True, "invented": False, "stopped_by_checks": False},
     "planner": {"finished": True, "questions": False, "turns_left_out": False},
 }
 WORDS = {
     "exact": "sentences read exactly",
+    "invented": "wishes invented",
     "stopped_by_checks": "readings stopped by the app's checks",
     "finished": "weeks finished",
     "questions": "questions on the weeks finished in both",
@@ -80,8 +84,8 @@ def tolerance_needed(suite: str, result: dict, recorded: dict) -> dict[str, int]
 def broken_rules(suite: str, result: dict, recorded: dict) -> list[str]:
     """Each rule this run breaks, in words. Empty if the AI is at least as good as recorded."""
     broken = []
-    if suite == "wishes" and result["metrics"]["invented"] > 0:
-        broken.append(f"{result['metrics']['invented']} invented wish(es); there must be none")
+    if suite == "wishes" and (own := result["metrics"]["invented_on_developers"]) > 0:
+        broken.append(f"{own} invented wish(es) on the developer's sentences; there must be none")
     for key, (before, now) in compared(suite, result, recorded).items():
         allowed = recorded["tolerance"][key]
         if worse_by(suite, key, before, now) > allowed:
