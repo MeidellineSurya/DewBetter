@@ -10,7 +10,9 @@ from evals.mutants import (
     controls_moved,
     drop_paragraph,
     replace_line,
+    space_at_end_of,
     tally,
+    two_spaces_after,
 )
 from tests.evals.baselines import (
     CI_WEEKS,
@@ -55,8 +57,25 @@ def test_there_are_breaks_and_several_controls_for_each_suite() -> None:
     """One control is one sample of how far a harmless edit moves the numbers."""
     for suite in ("planner", "wishes"):
         mine = [m for m in MUTANTS.values() if m.suite == suite]
-        assert sum(m.control for m in mine) >= 3
+        assert sum(m.control and not m.held_out for m in mine) >= 3
         assert sum(not m.control for m in mine) >= 4
+
+
+def test_held_out_mutants_are_controls_and_some_exist() -> None:
+    """D-070: a held-out control is a harmless edit kept out of setting the tolerance."""
+    held_out = [m for m in MUTANTS.values() if m.held_out]
+    assert len(held_out) == 3
+    assert all(m.control for m in held_out)
+    assert {m.suite for m in held_out} == {"planner", "wishes"}
+
+
+def test_two_spaces_and_a_space_at_a_line_end_refuse_to_run_on_text_that_is_gone() -> None:
+    with pytest.raises(MutantOutOfDate):
+        two_spaces_after("A sentence that isn't in the prompt.")(loop.SYSTEM)
+    with pytest.raises(MutantOutOfDate):
+        space_at_end_of("A line that isn't in the prompt")(loop.SYSTEM)
+    assert space_at_end_of("Steps:")("a\nSteps:\nb") == "a\nSteps: \nb"
+    assert two_spaces_after("One.")("One. Two.") == "One.  Two."
 
 
 def test_blank_tool_descriptions_keeps_names_and_arguments() -> None:
@@ -109,3 +128,33 @@ def test_the_controls_set_the_tolerance_and_the_same_reports_are_judged_again() 
     text = tally(REPORTS, tolerant)
     assert text.startswith("**Caught 2 of 3 broken prompts.** Controls passed: 2 of 2.")
     assert "| planner_no_steps | planner | caught | 8 questions on the weeks finished" in text
+
+
+HELD_OUT = [
+    report("held_out_planner_two_spaces", planner_run(changed(CI_WEEKS, w9=None))),
+    report("held_out_wishes_two_spaces", wishes_run()),
+]
+
+
+def test_held_out_controls_are_judged_but_dont_set_the_tolerance() -> None:
+    """Every control that set the tolerance passes by design; only the held-out ones test it."""
+    assert controls_moved(REPORTS + HELD_OUT, BASELINE) == controls_moved(REPORTS, BASELINE)
+
+    tolerant = {**BASELINE, "planner": planner_baseline(finished=1)}
+    text = tally(REPORTS + HELD_OUT, tolerant)
+    assert text.startswith(
+        "**Caught 2 of 3 broken prompts.** Controls passed: 2 of 2. "
+        "Held-out controls, not used to set the tolerance, passed: 2 of 2."
+    )
+    assert "| held_out_wishes_two_spaces | wishes | held-out control, passed |" in text
+
+    strict = tally(REPORTS + HELD_OUT, BASELINE)
+    assert "Held-out controls, not used to set the tolerance, passed: 1 of 2." in strict
+    assert (
+        "| held_out_planner_two_spaces | planner | held-out control, FAILED: "
+        "reacted to whitespace | 8 weeks finished; at least 9 needed |"
+    ) in strict
+
+
+def test_without_held_out_reports_the_tally_doesnt_mention_them() -> None:
+    assert "Held-out" not in tally(REPORTS, BASELINE)

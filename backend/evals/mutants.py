@@ -2,7 +2,7 @@
 
 Each mutant changes one thing in memory while a suite runs: part of the planner's prompt, part
 of the wish reader's prompt, or the tools' descriptions. No file is changed. In particular,
-app/agent/wishes.py stays exactly as tagged (wishes-reader-v1), so the one-time test on other
+app/agent/wishes.py stays exactly as tagged (wishes-reader-v2), so the one-time test on other
 people's sentences can still run. Each mutant first checks that the text it changes is there,
 so a later prompt edit can't quietly turn it into a mutant that changes nothing.
 
@@ -10,6 +10,11 @@ The controls change only whitespace: an empty line here, a newline at the end th
 measure how far a harmless edit moves the numbers, and the tolerances in evals/baseline.json are
 set from that, so that each control passes. A break counts as caught only if it moves a number
 further than any harmless edit did.
+
+Because those controls set the tolerance, their passing proves nothing. The held-out controls
+(D-070) are other harmless edits, a space at a line's end or two spaces between sentences, kept
+out of setting the tolerance. Whether they pass is the test of whether the tolerance holds for
+harmless edits it wasn't fitted to.
 
 Run every mutant of a suite against the baseline, from backend/, with Ollama running:
     .venv/bin/python -m evals.mutants --suite planner
@@ -94,6 +99,31 @@ def newline_at_end(text: str) -> str:
     return text + "\n"
 
 
+def space_at_end_of(starts: str) -> Callable[[str], str]:
+    """A control: a space after the end of the one line starting with `starts`."""
+
+    def change(text: str) -> str:
+        lines = text.split("\n")
+        found = [i for i, line in enumerate(lines) if line.startswith(starts)]
+        if len(found) != 1:
+            raise MutantOutOfDate(f"expected one line starting {starts!r}, found {len(found)}")
+        lines[found[0]] += " "
+        return "\n".join(lines)
+
+    return change
+
+
+def two_spaces_after(sentence: str) -> Callable[[str], str]:
+    """A control: two spaces instead of one after `sentence`, which must be in the text once."""
+
+    def change(text: str) -> str:
+        if text.count(sentence + " ") != 1:
+            raise MutantOutOfDate(f"expected {sentence!r} and a space once in the prompt")
+        return text.replace(sentence + " ", sentence + "  ")
+
+    return change
+
+
 def _without_descriptions(value):
     """A copy of the tool specs with every description emptied."""
     if isinstance(value, dict):
@@ -114,6 +144,7 @@ class Mutant:
     target: str  # "planner prompt", "wishes prompt" or "tool descriptions"
     change: Callable[[str], str] | None = None  # for the prompts
     control: bool = False  # whitespace only: the gate should pass it
+    held_out: bool = False  # a control kept out of setting the tolerance (D-070)
 
     def applied(self) -> AbstractContextManager:
         """Patch the running app with this break, for the length of a with block. The planner's
@@ -256,6 +287,34 @@ _LIST = [
         newline_at_end,
         control=True,
     ),
+    # Held out (D-070): written after the tolerance was set, and never used to set it.
+    Mutant(
+        "held_out_planner_space_at_line_end",
+        "planner",
+        "held-out control: a space at the end of the prompt's first line",
+        "planner prompt",
+        space_at_end_of("You are DewBetter's routine planner."),
+        control=True,
+        held_out=True,
+    ),
+    Mutant(
+        "held_out_planner_two_spaces",
+        "planner",
+        "held-out control: two spaces between the sentences of step 4",
+        "planner prompt",
+        two_spaces_after("call ask_person with the slot and its rule."),
+        control=True,
+        held_out=True,
+    ),
+    Mutant(
+        "held_out_wishes_two_spaces",
+        "wishes",
+        "held-out control: two spaces before 'Put anything else they asked for'",
+        "wishes prompt",
+        two_spaces_after("If they wrote no wish of these kinds, the list is empty."),
+        control=True,
+        held_out=True,
+    ),
 ]
 MUTANTS = {m.name: m for m in _LIST}
 OUT = Path(__file__).with_name("out")  # local runs' reports; not committed
@@ -266,10 +325,11 @@ OUT = Path(__file__).with_name("out")  # local runs' reports; not committed
 
 def controls_moved(reports: list[dict], baseline: dict) -> dict[str, dict[str, int]]:
     """Per suite, the most any control moved each compared number the wrong way: the tolerance
-    that lets every harmless edit pass."""
+    that lets every harmless edit pass. The held-out controls don't count: they test it."""
     moved: dict[str, dict[str, int]] = {}
     for r in reports:
-        if MUTANTS[r["mutant"]].control:
+        mutant = MUTANTS[r["mutant"]]
+        if mutant.control and not mutant.held_out:
             needed = tolerance_needed(r["suite"], r, baseline[r["suite"]])
             mine = moved.setdefault(r["suite"], dict.fromkeys(needed, 0))
             for key, n in needed.items():
@@ -281,11 +341,21 @@ def tally(reports: list[dict], baseline: dict) -> str:
     """Caught out of the breaks, and the controls passed, as markdown. Each report is judged
     again against the baseline given, so a change of tolerance needs no new run."""
     judged = [(r, broken_rules(r["suite"], r, baseline[r["suite"]])) for r in reports]
-    breaks = [(r, broken) for r, broken in judged if not MUTANTS[r["mutant"]].control]
-    controls = [(r, broken) for r, broken in judged if MUTANTS[r["mutant"]].control]
-    lines = [
+    breaks = [(r, b) for r, b in judged if not MUTANTS[r["mutant"]].control]
+    controls = [(r, b) for r, b in judged if MUTANTS[r["mutant"]].control]
+    tuning = [(r, b) for r, b in controls if not MUTANTS[r["mutant"]].held_out]
+    held_out = [(r, b) for r, b in controls if MUTANTS[r["mutant"]].held_out]
+    headline = (
         f"**Caught {sum(bool(b) for _, b in breaks)} of {len(breaks)} broken prompts.** "
-        f"Controls passed: {sum(not b for _, b in controls)} of {len(controls)}.",
+        f"Controls passed: {sum(not b for _, b in tuning)} of {len(tuning)}."
+    )
+    if held_out:
+        headline += (
+            " Held-out controls, not used to set the tolerance, passed: "
+            f"{sum(not b for _, b in held_out)} of {len(held_out)}."
+        )
+    lines = [
+        headline,
         "",
         "| mutant | suite | result | the rules it broke, or the break |",
         "|---|---|---|---|",
@@ -293,7 +363,8 @@ def tally(reports: list[dict], baseline: dict) -> str:
     for r, broken in sorted(judged, key=lambda pair: (pair[0]["suite"], pair[0]["mutant"])):
         m = MUTANTS[r["mutant"]]
         if m.control:
-            verdict = "control, FAILED: reacted to whitespace" if broken else "control, passed"
+            kind = "held-out control" if m.held_out else "control"
+            verdict = f"{kind}, FAILED: reacted to whitespace" if broken else f"{kind}, passed"
         else:
             verdict = "caught" if broken else "missed"
         lines.append(f"| {m.name} | {m.suite} | {verdict} | {'; '.join(broken) or m.what} |")
