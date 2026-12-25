@@ -2,7 +2,8 @@
 
 Run from backend/, with Ollama running and the models pulled:
     .venv/bin/python scripts/evaluate_wishes.py [--models qwen2.5:7b qwen2.5:3b llama3.2:3b]
-    .venv/bin/python scripts/evaluate_wishes.py --cases ../docs/benchmarks/wishes-outside-round-2.json
+    .venv/bin/python scripts/evaluate_wishes.py \
+        --cases ../docs/benchmarks/wishes-outside-round-2.json
 
 By default it runs the 28 sentences in evals/sentences.py: the developer's 18 and the first 10
 from other people. The reader was changed while looking at them (D-062, D-068), so a score on
@@ -47,8 +48,9 @@ from evals.suites import read_wishes  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 OUT = REPO / "docs" / "benchmarks"
-# The wish-reading code the outside sentences are run against (D-063).
-OUTSIDE_TAG = "wishes-reader-v1"
+# The wish-reading code outside sentences are run against: v1 for the first 10 (D-063, D-067),
+# v2 for the next 20 (D-068).
+OUTSIDE_TAG = "wishes-reader-v2"
 READER = "backend/app/agent/wishes.py"
 
 
