@@ -1328,3 +1328,21 @@ Every non-trivial architecture decision, the alternatives rejected, and why. Ent
   - **Counting the 7 controls as evidence:** they set the tolerance, so they pass by construction.
   - **Rewording as a control,** such as a synonym: a reworded prompt can really change what the model does, so the gate failing it wouldn't be a false alarm.
   - **Raising the tolerance if a held-out control fails:** see rule 3.
+- **Outcome** (2026-12-25, GitHub's CPU runners on AVX2 code). Run 51773385538 had the 7 original controls on the v2 prompts; run 51780332912 had all 10. The 17 reports the two runs share were identical, across 5 processor models.
+  - **Rule 1: the wishes controls now move the numbers.**
+    - On the v2 prompt and 28 sentences, the 3 original wishes controls read up to 1 sentence fewer exactly and had up to 6 more readings stopped. On the 18 sentences alone, they had moved nothing (D-066).
+    - Every change was on the 10 sentences from other people; the developer's 18 read the same under every control.
+    - The wishes tolerance is now 1 fewer exact and 6 more stopped; invented stays at 0. It was committed before the held-out controls were judged. The planner's controls moved only turns left out, by 1, as before.
+  - **Rule 2: the held-out controls passed 1 of 3.**
+    - **The wishes one passed:** 20 of 28 exact and 15 stopped, inside the new tolerance.
+    - **Both planner ones failed.** With one more space, the planner used up its 40 replies on the six-product week without a finished plan. Unchanged code finishes that week in 21 replies, and the original controls finished it in 21 to 26, on the same processor model.
+  - **Rule 3: no tolerance changed because of them.** Allowing 1 unfinished week would have passed both. It would also have passed `planner_no_ask_step` and `planner_no_next_list`, which fail the same way. D-066's limits said a harmless change that fails would raise the tolerance; for the planner that now costs 2 of its 3 catches, so this entry replaces that line.
+  - **The broken prompts, judged with the new tolerance: caught 7 of 10.** All 4 wishes breaks: `wishes_own_words`, missed on the 18 sentences, now changes readings on the outside ones. And the same 3 of 6 planner breaks as in D-066.
+  - **What it shows:**
+    - **On the planner, the gate can't tell a harmless edit from these breaks.** Both lose one week the same way. The gate reported a real failure: the planner didn't finish that week. But the change that caused it means nothing.
+    - **The six-product week sits on an edge.** D-063's sampled runs failed only on the two busiest weeks, and D-066's first CI run lost this week to one empty line. At temperature 0, a space changes the path the model takes, and on this week some paths don't end within 40 replies.
+    - **"Passed all 7 harmless edits" is true only because those 7 set the tolerance.** On harmless edits it wasn't set from, the planner part of the gate failed 2 of 2. A pull request that changes the planner's prompt can fail the gate for no real reason.
+  - **Next, not done here:** each way to make the planner part less brittle has a cost.
+    - **Run each week under several harmless variants of the prompt and compare finish rates:** several times the CI time.
+    - **Give the gate more replies than the app:** it would then test a setting the app doesn't ship.
+    - **Make the six-product week finish with fewer replies:** a change to the planner itself, to be measured on its own.
