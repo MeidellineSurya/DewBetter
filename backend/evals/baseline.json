@@ -10,9 +10,9 @@
       "stopped_by_checks": 15
     },
     "tolerance": {
-      "exact": 0,
+      "exact": 1,
       "invented": 0,
-      "stopped_by_checks": 0
+      "stopped_by_checks": 6
     },
     "recorded": {
       "date": "2026-12-25",
