@@ -24,6 +24,7 @@ Local models do three jobs here, and each was measured against something simpler
   - "I'm away Sunday, keep Wednesday light" becomes wishes the planner keeps. One model call reads them, and code keeps a wish only if it traces back to the person's words.
   - On the developer's 18 test sentences, the first version invented 62 wishes. The final one reads all 18 exactly and invents none.
   - **On 10 sentences from other people, run once on frozen code, it read 2 exactly, and 13 wrong wishes got past the checks** (D-067). For example, it read two beach days as away days, which would drop the sunscreen the person asked for. The checks stop words the person didn't write, not wrong readings of words they did.
+  - **Two fixes followed, then 20 sentences from 20 new people, run once on each reader: the fixed one read 10 exactly, the old one 8** (D-068, D-069). Both gains came on sentences that ask for nothing the app can act on. On the 9 that hold a wish, each read 2 exactly. Most missed wishes were dropped by the day check, because the words quoted for them named no day.
 - **Cleaning up OCR text: yes.** A 0.5B model fine-tuned with QLoRA turns Tesseract's output into an ingredient list. On 60 real label photos checked by hand, it scores F1 0.752, against 0.646 for the rule-based splitter. A whole scan takes 1.17 s at p50 on an M5.
 
 Anything that decides what's safe or allowed is plain code: ingredient matching, the flags and their sources, the planner's rules, and what's written to Google Calendar. Nothing reaches your calendar until you approve the week.
@@ -231,15 +232,15 @@ The agent is real and inspectable, but on weeks this size its value is in its tr
 - **Away days get no sessions.** The rest are preferences: the planner may not finish while one it could keep isn't kept. One the rules don't allow, like a toner due on Mondays, is explained instead.
 - **You see what was understood before approving.** Without the model, the wishes are shown as not used.
 
-Measured on the developer's 18 sentences, holding 27 wishes (`make evaluate-wishes`):
+Measured on the developer's 18 sentences, holding 27 wishes, for the reader as first shipped (v1) and after the fixes below (v2):
 
-| Model | Sentences read exactly | Wishes missed | Wishes invented | Stopped by the checks |
+| Model | Sentences read exactly, v1 → v2 | Wishes missed | Wishes invented | Stopped by the checks |
 |---|---|---|---|---|
-| **qwen2.5:7b** | **18 of 18** | 0 | 0 | 4 |
-| qwen2.5:3b | 15 of 18 | 4 | 0 | 9 |
-| llama3.2:3b | 14 of 18 | 11 | 0 | 27 |
+| **qwen2.5:7b** | **18 → 18 of 18** | 0 → 0 | 0 → 0 | 4 → 5 |
+| qwen2.5:3b | 15 → 14 of 18 | 4 → 6 | 0 → 3 | 9 → 7 |
+| llama3.2:3b | 14 → 13 of 18 | 11 → 11 | 0 → 0 | 27 → 21 |
 
-"Invented 0" there holds because of the checks. The first version, without them, had the 7B model inventing 62 wishes, for example away days for "no fragrance please".
+"Invented 0" for the 7B holds because of the checks. The first version, without them, had it inventing 62 wishes, for example away days for "no fragrance please". `make evaluate-wishes` runs these 18 and the first 10 from other people, below.
 
 **Then 10 people who aren't developers wrote one sentence each,** for the same week and products. Each sentence's expected reading was written down before any model read it, and the test ran once on the reader as tagged (`--cases`, D-063, D-067):
 
@@ -252,10 +253,32 @@ Measured on the developer's 18 sentences, holding 27 wishes (`make evaluate-wish
 - **The checks catch made-up words, not wrong readings.** They confirm that a wish quotes the person and names a day or a product. They can't tell whether the kind or the days are right:
   - "going to the beach on tuesday and saturday… pls make sure i dont forget sunscreen" became two away days, with no sessions at all on those days.
   - "move my night serum to tuesday thursday saturday" kept the serum off exactly those days.
-- **The product check is too loose:** "saturday and sunday night" named Night serum, through the word "night".
+- **The product check was too loose:** "saturday and sunday night" named Night serum, through the word "night".
 - **People asked for what the four kinds can't hold,** most often reminders (4 of 10) and moving a product to other days (3 of 10).
 - **For the 7B, sentence by sentence:** four came out right or would give the same plan, four were clearly wrong, one took the other reading of a judgment call in the key, and one was partly wrong. D-067 lists every judgment call, so anyone can score them another way.
-- **No fix comes before job applications go out** (D-063). After the fixes, these sentences become ones the code was fixed against, so new sentences from other people will be needed to measure them.
+
+**Then two fixes** (D-068), chosen before the next sentences were read:
+
+- **A product isn't named by its day or time words,** so "sunday night" no longer names Night serum.
+- **The prompt says an away day means no skincare at all:** if the person will still use some products that day, it isn't away.
+- On the first 10, the 7B went from 2 to 3 read exactly and from 13 to 9 invented. That's no longer a fair test, because the fixes were measured on them.
+- **Two more fixes were tried and dropped.** A looser day check let "away next week" become away days, because "Monday" was in the same sentence. A kind for "a product only on some days" turned "make sure sunscreen is included" on Sunday into sunscreen only on Sunday.
+
+**Then 20 more people wrote one sentence each** (D-069). None of them wrote or saw the first 10. The expected readings were committed before any model read the sentences, and each reader ran once:
+
+| Model | v1: read exactly | v2: read exactly | Wishes missed (of 33), v1 → v2 | Invented, past the checks | Stopped by the checks |
+|---|---|---|---|---|---|
+| **qwen2.5:7b** | 8 of 20 | **10 of 20** | 29 → 29 | 22 → 21 | 25 → 26 |
+| qwen2.5:3b | 9 of 20 | 5 of 20 | 31 → 32 | 10 → 40 | 31 → 20 |
+| llama3.2:3b | 8 of 20 | 7 of 20 | 32 → 32 | 16 → 21 | 96 → 86 |
+
+- **The fixes helped the shipped model a little, and only by inventing less.** v1 read an overnight flight as away Thursday, and "make sure i dont forget sunscreen" on Sunday as sunscreen kept off Sunday. v2 read nothing in both, which is right. On the 9 sentences that hold a wish, each reader read 2 exactly.
+- **The day check now causes most misses: 21 of the 29.** In "wanna take it easy this week. can we pause aha and maybe vitamin c too?", the words quoted for the wish name no day, so the check drops it. Loosening the check lets back in the invented days it exists to stop.
+- **Activities on named days are still read as away days,** like swimming on Monday, Wednesday and Friday evenings. Those days would get no sessions.
+- **The fixes hurt the smaller models,** qwen2.5:3b most (10 → 40 invented). The app uses qwen2.5:7b.
+- **The two rounds' exact rates can't be compared.** 11 of these 20 sentences ask for nothing the app can act on, where reading nothing is right, against 3 of the first 10. The fair comparison is v1 against v2 on the same 20.
+- 9 of the 20 could be read two ways. D-069 lists the reading chosen for each.
+- **These 20 are now seen too,** so measuring the next fixes needs new sentences from new people again.
 
 ## MCP server
 
@@ -333,7 +356,7 @@ Whenever a pull request or a push to `main` changes the AI's code (`backend/app/
 
 | Test set | The gate fails if | Baseline |
 |---|---|---|
-| Wishes: the 18 sentences | any wish is invented, fewer sentences are read exactly, or the app's checks stop more readings | 18 of 18 exact, 0 invented, 4 stopped |
+| Wishes: 28 sentences, the developer's 18 and the first 10 from other people | any wish is invented on the developer's 18, more are invented across all 28, fewer sentences are read exactly, or the app's checks stop more readings | 21 of 28 exact, 17 invented (none on the developer's 18), 15 stopped |
 | Planner: the 9 test weeks | fewer weeks finish, or, on the weeks finished in both, the plans ask more questions or leave out more than 1 extra turn | 9 of 9 finished, 7 questions, 13 turns left out |
 
 - **It caught 6 of 10 deliberately broken prompts and passed all 7 harmless edits.** `backend/evals/mutants.py` breaks the prompts on purpose, in memory: it removes a step, blanks the tool descriptions, or tells the reader to guess.
@@ -341,8 +364,9 @@ Whenever a pull request or a push to `main` changes the AI's code (`backend/app/
   - **Missed:** two breaks removed the planner's steps and changed no more than an empty line did, because on these weeks the tools' `next` lists carry the plan. One break's effect depended on the processor, and one changed none of the 18 readings.
 - **The tolerance is measured, not chosen.** The controls change only whitespace. The most any of them moved a number became that number's tolerance: 1 turn left out for the planner, 0 for everything else. With no tolerance the gate would have caught 8 of 10, but it would also have failed a harmless edit.
 - **Every runner uses the same CPU code.** GitHub's runners mix processors with and without AVX-512, and Ollama loads a different build of llama.cpp for each. The two builds gave different plans on unchanged code. Every job now runs the AVX2 build and checks that it did. After that, unchanged code gave the same result in 10 runs on 4 processor models.
-- **The baseline is recorded on GitHub's runners, not the Mac.** On CPU the planner asks 7 questions and leaves out 13 turns; on the M5 it asks 6 and leaves out 12.
-- **It takes** 4 to 7 minutes for the wishes and 27 to 53 for the planner, run in parallel.
+- **The baseline is recorded on GitHub's runners, not the Mac.** On CPU the planner asks 7 questions and leaves out 13 turns; on the M5 it asks 6 and leaves out 12. On the first 10 wish sentences from other people, the reader invents 17 wishes on CPU and 9 on the M5.
+- **Why invented wishes have two rules:** "none, ever" can't pass on the sentences other people wrote, where the reader still invents, so a gate with that rule would always fail and be ignored. It still holds on the developer's 18.
+- **It takes** about 15 minutes for the 28 wish sentences and 27 to 53 for the planner, run in parallel.
 - **Why "stopped by the checks" is a rule:** the first mutant run on the Mac missed a prompt that told the model to guess wishes. The model guessed 7, and the app's checks stopped them all, so the person's result looked perfect. The model was still worse, and the gate now says so.
 - **Run it by hand:**
   - with Ollama running: `make ai-gate`, and `make ai-mutants` to break the prompts
