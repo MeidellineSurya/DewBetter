@@ -13,6 +13,11 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 # Only usable when APP_ENV is dev or test; see the validator below.
 DEV_JWT_SECRET = "dev-only-insecure-jwt-secret-never-use-in-production"
 
+# Environments with no accounts or stored notes to protect, so no signing secret or encryption
+# keys are needed: development, tests, and the public demo, which stores nothing (D-071). The
+# full API refuses to start as the demo (app/main.py).
+NO_SECRETS_NEEDED = ("dev", "test", "demo")
+
 # Google's real endpoints. Only a dev or test run may point elsewhere (a fake Google).
 GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
 GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token"
@@ -151,14 +156,14 @@ class Settings(BaseSettings):
     @model_validator(mode="after")
     def _encryption_outside_dev(self) -> "Settings":
         """A deployment can't store notes without its encryption keys."""
-        if self.app_env not in ("dev", "test") and self.encryption_keys is None:
+        if self.app_env not in NO_SECRETS_NEEDED and self.encryption_keys is None:
             raise ValueError("Set ENCRYPTION_KEYS: run `make encryption-key`, or see .env.example.")
         return self
 
     @model_validator(mode="after")
     def _real_secret_outside_dev(self) -> "Settings":
         """Refuse to start a non-dev environment with the built-in or a weak signing secret."""
-        if self.app_env in ("dev", "test"):
+        if self.app_env in NO_SECRETS_NEEDED:
             return self
         secret = self.jwt_secret.get_secret_value()
         if secret == DEV_JWT_SECRET or len(secret) < 32:
