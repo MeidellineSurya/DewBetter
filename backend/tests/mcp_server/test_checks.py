@@ -13,7 +13,13 @@ import pytest
 from sqlalchemy.orm import Session
 
 from app.ingredients.rules import get_rules
-from app.mcp_server.checks import CheckError, check_ingredients, check_pair, lookup_ingredient
+from app.mcp_server.checks import (
+    CheckError,
+    check_ingredients,
+    check_names,
+    check_pair,
+    lookup_ingredient,
+)
 from app.models.choices import SkinConcern, SkinType
 
 pytestmark = pytest.mark.usefixtures("ingredient_db")
@@ -150,6 +156,29 @@ def test_a_list_with_no_pairing_rule_has_no_findings(db: Session) -> None:
 def test_text_with_no_ingredients_is_refused(db: Session, text: str) -> None:
     with pytest.raises(CheckError, match="No ingredients were found"):
         check_ingredients(db, text)
+
+
+# --- check_names: a list already split, such as the cleanup model's ---------------------------
+
+
+def test_a_split_list_gets_the_same_answer_as_the_text_it_came_from(db: Session) -> None:
+    names = ["Aqua", "Glycolic Acid", "Parfum", "Linalool"]
+    as_text = check_ingredients(db, ", ".join(names), sensitive=True, skin_type=SkinType.DRY)
+    assert check_names(db, names, sensitive=True, skin_type=SkinType.DRY) == as_text
+
+
+def test_a_name_with_a_comma_in_it_stays_one_name(db: Session) -> None:
+    """62 of CosIng's 30,384 names, such as this one, come apart if the list is joined with
+    commas and split again (D-071). check_names never splits."""
+    name = "ALPHA,ALPHA-DIMETHYL-VINYL-O-MENTHENEMETHANOL"
+    assert check_names(db, ["AQUA", name])["unrecognised"] == [name]
+    assert len(check_ingredients(db, f"AQUA, {name}")["unrecognised"]) == 2
+
+
+@pytest.mark.parametrize("names", [[], ["", "  "]])
+def test_a_split_list_with_no_names_is_refused(db: Session, names: list[str]) -> None:
+    with pytest.raises(CheckError, match="No ingredients were found"):
+        check_names(db, names)
 
 
 # --- check_pair ------------------------------------------------------------------------------

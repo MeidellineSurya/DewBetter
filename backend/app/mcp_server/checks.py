@@ -59,7 +59,11 @@ def _avoided(db: Session, avoid: Sequence[str]) -> list[AvoidedIngredient]:
 
 
 def _entries(db: Session, text: str, where: str = "that text") -> list[Entry]:
-    names = split_ingredient_list(text)
+    return _matched(db, split_ingredient_list(text), where)
+
+
+def _matched(db: Session, names: Sequence[str], where: str) -> list[Entry]:
+    names = [name for name in names if name.strip()]
     if not names:
         raise CheckError(
             f"No ingredients were found in {where}. Paste the list as printed on the label, "
@@ -121,7 +125,32 @@ def check_ingredients(
 ) -> dict[str, Any]:
     """One ingredient list: what was recognised, the flags for this profile, and the
     never-together pairs inside the list."""
-    entries = _entries(db, ingredients)
+    return _check(db, _entries(db, ingredients), sensitive, skin_type, concerns, avoid)
+
+
+def check_names(
+    db: Session,
+    names: Sequence[str],
+    *,
+    sensitive: bool = False,
+    skin_type: SkinType | None = None,
+    concerns: Sequence[SkinConcern] = (),
+    avoid: Sequence[str] = (),
+) -> dict[str, Any]:
+    """check_ingredients for a list already split into names, such as the cleanup model's.
+    Joining it with commas to split it again would break up the 62 CosIng names that have a
+    comma in them, like N,N-DIMETHYL-P-PHENYLENEDIAMINE (D-071)."""
+    return _check(db, _matched(db, names, "that list"), sensitive, skin_type, concerns, avoid)
+
+
+def _check(
+    db: Session,
+    entries: list[Entry],
+    sensitive: bool,
+    skin_type: SkinType | None,
+    concerns: Sequence[SkinConcern],
+    avoid: Sequence[str],
+) -> dict[str, Any]:
     flags = personalized_flags(
         entries, _profile(sensitive, skin_type, concerns), _avoided(db, avoid), get_rules()
     )
