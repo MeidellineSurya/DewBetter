@@ -1,0 +1,344 @@
+"""The public demo of DewBetter's ingredient check (DECISION_LOG.md D-071).
+
+One page: a label photo or a pasted list in, the flags and their sources out. No accounts, no
+saved products, and none of the full API's routes. Run from backend/, behind Caddy:
+
+    APP_ENV=demo uvicorn app.demo.main:app --no-access-log \\
+        --proxy-headers --forwarded-allow-ips=<Caddy's address>
+
+Routes:
+    GET  /         the page
+    POST /check    a photo, the sample photo or a pasted list in; the page with the answer out
+    GET  /health   a real check through the database, for the uptime monitor
+    GET  /static/  the page's CSS, script and sample photo
+
+Nothing a visitor sends is stored or logged. The photo and the text stay in memory for one
+request (Starlette spools an upload over 1 MB to /tmp, which in the container is a tmpfs, held
+in memory), the profile is used for one answer, and uvicorn's access log is off.
+"""
+
+import logging
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Annotated, Any
+
+import jinja2
+from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi.responses import JSONResponse, PlainTextResponse, Response
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
+from starlette.types import Scope
+
+from app.config import get_settings
+from app.db import get_db
+from app.demo import limits
+from app.demo.check import (
+    Answer,
+    NoIngredientsFound,
+    NoTextFound,
+    Profile,
+    check_photo,
+    check_text,
+)
+from app.mcp_server.checks import check_ingredients
+from app.models.choices import SkinConcern, SkinType
+from app.ocr.image import ImageTooLargeError, InvalidImageError
+from app.ocr.tesseract import OcrTimeoutError, OcrUnavailableError
+from app.schemas.scan import MAX_TYPED_TEXT
+from app.security.middleware import MULTIPART_OVERHEAD, BodySizeLimit
+from app.security.rate_limit import address
+
+logger = logging.getLogger(__name__)
+
+HERE = Path(__file__).parent
+SAMPLE_PHOTO = HERE / "static" / "sample-label.jpg"
+
+# The health check's list: three names in CosIng and one never-together pair between them, so
+# the answer is known and it goes through the matcher, the rules and the database.
+HEALTH_LIST = "AQUA, RETINOL, GLYCOLIC ACID"
+
+# Every response carries these. The page loads nothing from other sites, runs only its own
+# script, and posts only to itself.
+SECURITY_HEADERS = {
+    "Content-Security-Policy": (
+        "default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; "
+        "form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
+    ),
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+}
+
+# Words for the page.
+SKIN_TYPES = [(skin_type.value, skin_type.value.capitalize()) for skin_type in SkinType]
+CONCERNS = [(concern.value, concern.value.capitalize()) for concern in SkinConcern]
+SEVERITY = {"warning": "On your avoid list", "caution": "Caution", "info": "Good to know"}
+KIND = {
+    "avoid_same_day": "Not on the same day",
+    "avoid_same_session": "Not in the same routine (one in the morning, one at night is fine)",
+    "use_with_caution": "Together with care",
+}
+
+# What went wrong with a photo, in words for the visitor, and the status code.
+PHOTO_PROBLEMS: dict[type[Exception], tuple[int, str]] = {
+    InvalidImageError: (415, "That file isn't a JPEG, PNG or WebP photo."),
+    ImageTooLargeError: (413, "That photo has too many pixels. Try a smaller one."),
+    NoTextFound: (
+        422,
+        "No text was found in the photo. Try a closer, sharper photo of the ingredient list, "
+        "flat and in good light.",
+    ),
+    NoIngredientsFound: (
+        422,
+        "No ingredient list was found in the photo. Try a photo of just the ingredient list.",
+    ),
+    OcrUnavailableError: (503, "Reading photos isn't working right now. You can paste the list."),
+    OcrTimeoutError: (504, "Reading the photo took too long. Try a smaller or clearer photo."),
+}
+NO_PASTED_INGREDIENTS = (
+    "No ingredients were found. Paste the list as printed on the label, separated by commas."
+)
+
+
+class Problem(Exception):
+    """Something the visitor can fix, shown on the page above the form."""
+
+    def __init__(self, status_code: int, message: str, headers: dict[str, str] | None = None):
+        super().__init__(message)
+        self.status_code = status_code
+        self.message = message
+        self.headers = headers
+
+
+@dataclass(frozen=True)
+class Filled:
+    """What the visitor filled in, to fill the form in again under the answer."""
+
+    ingredients: str = ""
+    sensitive: bool = False
+    skin_type: str = ""
+    concerns: tuple[str, ...] = ()
+
+
+class CheckBodySizeLimit(BodySizeLimit):
+    """The API's body size limit (D-058), with the demo's one upload route: POST /check."""
+
+    def limit_for(self, scope: Scope) -> int:
+        settings = get_settings()
+        if scope["method"] == "POST" and scope["path"] == "/check":
+            return settings.max_upload_bytes + MULTIPART_OVERHEAD
+        return settings.max_json_body_bytes
+
+
+templates = Jinja2Templates(
+    env=jinja2.Environment(
+        loader=jinja2.FileSystemLoader(HERE / "templates"),
+        autoescape=True,  # everything shown is escaped, including text read from a photo
+    )
+)
+
+
+def create_app() -> FastAPI:
+    # No interactive docs or schema: there is nothing here for a visitor but the page.
+    app = FastAPI(title="DewBetter demo", docs_url=None, redoc_url=None, openapi_url=None)
+    # Middleware added last runs first: the headers go on every response, the per-visitor
+    # limit refuses before anything is read, then the body size limit, then the route.
+    app.add_middleware(CheckBodySizeLimit)
+    app.middleware("http")(limit_visitors)
+    app.middleware("http")(security_headers)
+    app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
+    app.add_api_route("/", page, methods=["GET"])
+    app.add_api_route("/check", check, methods=["POST"])
+    app.add_api_route("/health", health, methods=["GET"])
+    return app
+
+
+async def security_headers(request: Request, call_next) -> Response:
+    response = await call_next(request)
+    response.headers.update(SECURITY_HEADERS)
+    return response
+
+
+async def limit_visitors(request: Request, call_next) -> Response:
+    try:
+        limits.allow_request(address(request))
+    except HTTPException as refused:
+        return PlainTextResponse(refused.detail, status_code=429, headers=refused.headers)
+    return await call_next(request)
+
+
+def page(request: Request) -> Response:
+    return _page(request)
+
+
+def check(
+    request: Request,
+    db: Annotated[Session, Depends(get_db)],
+    source: Annotated[str, Form()] = "text",
+    photo: Annotated[UploadFile | None, File()] = None,
+    ingredients: Annotated[str, Form()] = "",
+    sensitive: Annotated[bool, Form()] = False,
+    skin_type: Annotated[str, Form()] = "",
+    concerns: Annotated[list[str] | None, Form()] = None,
+) -> Response:
+    """The button pressed says what to check: "photo", "sample" or "text"."""
+    filled = Filled(ingredients[:MAX_TYPED_TEXT], sensitive, skin_type, tuple(concerns or ()))
+    try:
+        profile = _profile(filled)
+        answer = _answer(db, address(request), source, photo, ingredients, profile)
+    except Problem as problem:
+        return _page(
+            request,
+            filled=filled,
+            error=problem.message,
+            status_code=problem.status_code,
+            headers=problem.headers,
+        )
+    return _page(request, filled=filled, answer=answer, sample_shown=source == "sample")
+
+
+def health(db: Annotated[Session, Depends(get_db)]) -> JSONResponse:
+    """For the uptime monitor: a known list through the matcher, the rules and the database.
+    503 when the database can't be reached or the answer isn't the known one."""
+    try:
+        found = check_ingredients(db, HEALTH_LIST)
+    except SQLAlchemyError:
+        logger.exception("Health check: the database can't be reached")
+        return JSONResponse({"status": "down", "problem": "database"}, status_code=503)
+    if len(found["recognised"]) != 3 or len(found["never_together"]) != 1:
+        logger.error("Health check: the known list didn't get the known answer")
+        return JSONResponse({"status": "down", "problem": "wrong answer"}, status_code=503)
+    return JSONResponse({"status": "ok"})
+
+
+# --- the check ---------------------------------------------------------------------------------
+
+
+def _answer(
+    db: Session,
+    visitor: str,
+    source: str,
+    photo: UploadFile | None,
+    ingredients: str,
+    profile: Profile,
+) -> Answer:
+    """Checks the input before counting it against the limits, so a mistake costs nothing."""
+    if source == "text":
+        if len(ingredients) > MAX_TYPED_TEXT:
+            raise Problem(413, f"That list is longer than {MAX_TYPED_TEXT:,} characters.")
+        _allow(visitor, photo=False)
+        try:
+            return check_text(db, ingredients, profile)
+        except NoIngredientsFound:
+            raise Problem(422, NO_PASTED_INGREDIENTS) from None
+
+    if source == "sample":
+        if not SAMPLE_PHOTO.is_file():
+            raise Problem(404, "There's no sample photo on this server.")
+        data = SAMPLE_PHOTO.read_bytes()
+    elif source == "photo":
+        data = _read_photo(photo)
+    else:
+        raise Problem(400, "Choose a photo or paste a list, then press its button.")
+    _allow(visitor, photo=True)
+    try:
+        return check_photo(db, data, profile)
+    except tuple(PHOTO_PROBLEMS) as error:
+        if isinstance(error, OcrUnavailableError):
+            logger.error("Tesseract isn't available: %s", error)
+        status_code, message = PHOTO_PROBLEMS[type(error)]
+        raise Problem(status_code, message) from None
+
+
+def _read_photo(photo: UploadFile | None) -> bytes:
+    if photo is None:
+        raise Problem(400, "Choose a photo first, or try the sample photo.")
+    max_bytes = get_settings().max_upload_bytes
+    # Read one byte past the limit: if it arrives, the photo is too big.
+    data = photo.file.read(max_bytes + 1)
+    if len(data) > max_bytes:
+        raise Problem(413, f"That photo is larger than {max_bytes // (1024 * 1024)} MB.")
+    return data
+
+
+def _allow(visitor: str, *, photo: bool) -> None:
+    try:
+        limits.allow_check(visitor, photo=photo)
+    except HTTPException as refused:
+        raise Problem(429, str(refused.detail), refused.headers) from None
+
+
+def _profile(filled: Filled) -> Profile:
+    try:
+        skin_type = SkinType(filled.skin_type) if filled.skin_type else None
+        concerns = tuple(SkinConcern(concern) for concern in filled.concerns)
+    except ValueError:
+        raise Problem(422, "That skin type or concern isn't one of the choices.") from None
+    return Profile(sensitive=filled.sensitive, skin_type=skin_type, concerns=concerns)
+
+
+# --- the page ----------------------------------------------------------------------------------
+
+
+def _page(
+    request: Request,
+    *,
+    filled: Filled | None = None,
+    answer: Answer | None = None,
+    error: str | None = None,
+    sample_shown: bool = False,
+    status_code: int = 200,
+    headers: dict[str, str] | None = None,
+) -> Response:
+    context = {
+        "filled": filled or Filled(),
+        "result": _result(answer) if answer else None,
+        "error": error,
+        "sample_available": SAMPLE_PHOTO.is_file(),
+        "sample_shown": sample_shown,
+        "skin_types": SKIN_TYPES,
+        "concerns": CONCERNS,
+        "max_upload_mb": get_settings().max_upload_bytes // (1024 * 1024),
+        "max_text": MAX_TYPED_TEXT,
+    }
+    return templates.TemplateResponse(
+        request, "index.html", context, status_code=status_code, headers=headers
+    )
+
+
+def _result(answer: Answer) -> dict[str, Any]:
+    """The answer, with words in place of the check's keys."""
+    found = answer.check
+    return {
+        "read_by": answer.read_by,
+        "why_splitter": answer.why_splitter,
+        "took": _took(answer.seconds),
+        "flags": [
+            {**flag, "severity_words": SEVERITY[flag["severity"]]} for flag in found["flags"]
+        ],
+        "never_together": [
+            {**pair, "kind_words": KIND[pair["kind"]], "source": _cited(pair["source"])}
+            for pair in found["never_together"]
+        ],
+        "recognised": found["recognised"],
+        "unrecognised": found["unrecognised"],
+    }
+
+
+def _took(seconds: float) -> str:
+    """'12 ms' for a pasted list, '2.3 s' for a photo."""
+    if seconds < 1:
+        return f"{max(1, round(seconds * 1000))} ms"
+    return f"{seconds:.1f} s"
+
+
+def _cited(source: str) -> dict[str, str | None]:
+    """A rule's source, as rules.toml writes it, with its link apart: 'Title. https://...'"""
+    text, _, last = source.rpartition(" ")
+    if text and last.startswith("https://"):
+        return {"text": text.removesuffix("."), "url": last}
+    return {"text": source, "url": None}
+
+
+app = create_app()
