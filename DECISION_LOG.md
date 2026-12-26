@@ -1346,3 +1346,36 @@ Every non-trivial architecture decision, the alternatives rejected, and why. Ent
     - **Run each week under several harmless variants of the prompt and compare finish rates:** several times the CI time.
     - **Give the gate more replies than the app:** it would then test a setting the app doesn't ship.
     - **Make the six-product week finish with fewer replies:** a change to the planner itself, to be measured on its own.
+
+## D-071 — A public demo: the ingredient check only, on one Oracle Always Free Arm server
+
+- **Date / phase:** 2026-12-26 · after Phase 12 · **Accepted**
+- **The need:** a link to send with job applications that strangers can use without an account. Working and honest matter more than size. The budget is $0: nothing that can bill, including trials that turn into paid plans.
+- **What it does, and nothing else:**
+  - A web page: upload a label photo, paste a list, or try a sample photo, optionally with a skin profile, and see the flags with their sources. It says which reader read the label: the fine-tuned model, or the splitter and why.
+  - Later, after the page is approved: a Telegram bot that does the same check.
+  - No accounts, saved products, planner, Google Calendar or MCP. The existing API isn't exposed.
+- **How it's built:** a separate small FastAPI app, `backend/app/demo/`, that reuses `prepare_image`, `extract_text`, `clean_ocr_text` and the MCP server's `check_ingredients`. The model's list is joined with commas and passed to `check_ingredients`, whose splitter gives the same list back, so the matching, rules and planner aren't copied or changed.
+- **Where it runs:** one Oracle Cloud Always Free Arm server (VM.Standard.A1.Flex), with Docker Compose running the app, Postgres 17 with the CosIng data, Ollama with `dewbetter-cleanup:q8_0`, and Caddy for HTTPS.
+  - **Oracle's limits,** read on 2026-12-26 from its Always Free Resources page: 2 OCPUs and 12 GB of A1 in total; 200 GB of boot and block volumes; Always Free servers only in the home region; 10 TB a month outbound. A tenancy over the A1 limit has its A1 servers disabled, then deleted after 30 days.
+  - **Every image has an arm64 build:** `postgres:17`, `ollama/ollama:0.40.18`, `caddy:2`, `python:3.12-slim-bookworm`.
+  - **Size: 2 OCPUs and 6 GB.** Memory measured on the M5: the model 594 MB loaded, the app with its matcher 240 MB at peak, Tesseract 55 MB during a scan. With Postgres, Caddy and the system, about 2 GB in all, to be measured on the server.
+  - **Why 2 OCPUs:** the model runs on the CPU there, and on 1 it would often miss its 20-second timeout.
+  - **Why 6 GB, not 12: Oracle's idle rule.** Oracle may reclaim a server if, over 7 days, its 95th-percentile CPU, its network and (A1 only) its memory are all under 20%. A demo's CPU and network will almost always be under 20%, so memory decides. About 2 GB is 17% of 12 GB, so the server would count as idle, and 33% of 6 GB, so it wouldn't. The model stays loaded, which also keeps the first scan fast. How Oracle measures memory isn't documented, so its own metric is checked after a few days. A tested one-command rebuild is kept either way.
+- **Staying at $0:** only resources the console marks Always Free-eligible; the account is never upgraded to Pay As You Go. HTTPS certificates come from Let's Encrypt through Caddy, and Telegram's bot API is free.
+- **Safety:**
+  - The app's database role can only SELECT on `ingredients` and `ingredient_interactions`.
+  - Photos, ingredient text, profiles and Telegram messages are never stored or logged, and the page and the bot say so.
+  - Rate limits per visitor and overall, one model call at a time, the existing timeout and upload limits. When the model is busy, the splitter answers and the page says so.
+  - Only ports 80, 443 and SSH are open, and SSH takes keys only. Postgres and Ollama are on an internal network.
+  - Secrets live only in an env file on the server.
+- **`APP_ENV=demo`:** the shared settings refuse to start outside dev and test without a JWT signing secret and encryption keys, which protect accounts and stored notes. The demo has neither, so `demo` is an environment where those two aren't required, and the full API refuses to start in it.
+- **Rejected:**
+  - **Exposing the existing API, or a cut-down copy of it:** accounts and stored data that the demo doesn't need, and a bigger attack surface.
+  - **12 GB of memory:** by Oracle's rule, normal use would look idle.
+  - **Generating load to stay above the idle thresholds:** it works against the rule's purpose. Rebuilding is the answer if the server is reclaimed.
+  - **Render:** its servers asked for a card.
+  - **Vercel as the first choice:** no Tesseract and no long-running Ollama in its functions. It stays plan B, with pasted lists and the splitter only, if Oracle refuses the card or has no capacity.
+  - **Running the demo as `APP_ENV=dev`:** it would look like a development server, and allow things a deployment shouldn't.
+  - **A bot in its own process:** it would load a second matcher and could call the model while the page does. In the demo app's process it shares the limits, the one-at-a-time model and the read-only role.
+  - **A bot webhook:** it needs an inbound route. Long polling needs none.
