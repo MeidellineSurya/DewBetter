@@ -1355,7 +1355,9 @@ Every non-trivial architecture decision, the alternatives rejected, and why. Ent
   - A web page: upload a label photo, paste a list, or try a sample photo, optionally with a skin profile, and see the flags with their sources. It says which reader read the label: the fine-tuned model, or the splitter and why.
   - Later, after the page is approved: a Telegram bot that does the same check.
   - No accounts, saved products, planner, Google Calendar or MCP. The existing API isn't exposed.
-- **How it's built:** a separate small FastAPI app, `backend/app/demo/`, that reuses `prepare_image`, `extract_text`, `clean_ocr_text` and the MCP server's `check_ingredients`. The model's list is joined with commas and passed to `check_ingredients`, whose splitter gives the same list back, so the matching, rules and planner aren't copied or changed.
+- **How it's built:** a separate small FastAPI app, `backend/app/demo/`, that reuses `prepare_image`, `extract_text`, `clean_ocr_text` and the MCP server's checks. The matching, rules and planner aren't copied or changed.
+  - **A pasted list** goes to `check_ingredients`, which splits it.
+  - **The model's list** goes to `check_names`, the same check for a list that's already split, as the app's own scans do. The plan was to join it with commas and let `check_ingredients` split it again. A check of all 30,384 CosIng names found 62 that come apart that way, such as `N,N-DIMETHYL-P-PHENYLENEDIAMINE`. So `check_ingredients` now splits, then calls `check_names`.
 - **Where it runs:** one Oracle Cloud Always Free Arm server (VM.Standard.A1.Flex), with Docker Compose running the app, Postgres 17 with the CosIng data, Ollama with `dewbetter-cleanup:q8_0`, and Caddy for HTTPS.
   - **Oracle's limits,** read on 2026-12-26 from its Always Free Resources page: 2 OCPUs and 12 GB of A1 in total; 200 GB of boot and block volumes; Always Free servers only in the home region; 10 TB a month outbound. A tenancy over the A1 limit has its A1 servers disabled, then deleted after 30 days.
   - **Every image has an arm64 build:** `postgres:17`, `ollama/ollama:0.40.18`, `caddy:2`, `python:3.12-slim-bookworm`.
