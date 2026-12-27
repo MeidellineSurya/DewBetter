@@ -39,7 +39,8 @@ WHY_SPLITTER = {
     "pasted": "You pasted a list, so the rule-based splitter read it. No model is needed.",
     "busy": "The model was reading another photo, so the rule-based splitter read this one.",
     "timeout": "The model took too long, so the rule-based splitter read the label.",
-    "unavailable": "The model isn't running right now, so the rule-based splitter read the label.",
+    # Any failed request: the model stopped, or it refused the request.
+    "unavailable": "The model couldn't answer just now, so the rule-based splitter read it.",
     "too_long": "The model's answer ran on too long, so the rule-based splitter read the label.",
     "invalid_reply": "The model's answer couldn't be used, so the rule-based splitter read it.",
     "off": "The model is turned off, so the rule-based splitter read the label.",

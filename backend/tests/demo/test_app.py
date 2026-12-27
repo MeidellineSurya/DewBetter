@@ -174,7 +174,7 @@ def test_when_the_model_is_down_the_page_says_the_splitter_read_it(
     fake_ollama.error = httpx.ConnectError("refused")
     answer = photographed(demo, label_png())
     assert answer.status_code == 200
-    assert "The model isn't running right now, so the rule-based splitter" in shown(answer)
+    assert "The model couldn't answer just now, so the rule-based splitter" in shown(answer)
 
 
 @requires_tesseract
