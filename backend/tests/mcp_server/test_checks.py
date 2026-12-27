@@ -15,12 +15,14 @@ from sqlalchemy.orm import Session
 from app.ingredients.rules import get_rules
 from app.mcp_server.checks import (
     CheckError,
+    check_entries,
     check_ingredients,
     check_names,
     check_pair,
     lookup_ingredient,
+    match_names,
 )
-from app.models.choices import SkinConcern, SkinType
+from app.models.choices import MatchMethod, SkinConcern, SkinType
 
 pytestmark = pytest.mark.usefixtures("ingredient_db")
 
@@ -173,6 +175,21 @@ def test_a_name_with_a_comma_in_it_stays_one_name(db: Session) -> None:
     name = "ALPHA,ALPHA-DIMETHYL-VINYL-O-MENTHENEMETHANOL"
     assert check_names(db, ["AQUA", name])["unrecognised"] == [name]
     assert len(check_ingredients(db, f"AQUA, {name}")["unrecognised"]) == 2
+
+
+def test_matching_then_checking_gets_the_same_answer_as_check_names(db: Session) -> None:
+    names = ["Aqua", "GLYCERlN", "Glycolic Acid", "Moonpetal Oil", "Parfum"]
+    entries = match_names(db, names)
+    assert [entry.name for entry in entries] == names  # label order, as written
+    assert check_entries(db, entries, sensitive=True) == check_names(db, names, sensitive=True)
+
+
+def test_matching_says_which_names_were_only_guessed_from_their_spelling(db: Session) -> None:
+    aqua, misread, unknown = match_names(db, ["Aqua", "GLYCERlN", "Moonpetal Oil"])
+    assert aqua.match is not None and aqua.match.method == MatchMethod.EXACT
+    assert misread.match is not None and misread.match.method == MatchMethod.FUZZY
+    assert misread.match.inci_name == "GLYCERIN"
+    assert unknown.match is None
 
 
 @pytest.mark.parametrize("names", [[], ["", "  "]])
