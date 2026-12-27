@@ -1,3 +1,7 @@
+{#- The sample photo's credit, wherever the photo is offered or shown (app/demo/SAMPLE_PHOTO.md). -#}
+{% macro sample_credit() -%}
+<p class="credit">Sample photo: a label from <a href="https://world.openbeautyfacts.org/product/1636088559001999" rel="noopener noreferrer">Open Beauty Facts</a>, <a href="https://world.openbeautyfacts.org/data" rel="noopener noreferrer">CC BY-SA</a>. A sticker in one corner is covered.</p>
+{%- endmacro %}
 <!doctype html>
 <html lang="en">
 <head>
@@ -33,6 +37,7 @@
     </p>
     {% if sample_shown %}
     <img class="sample" src="/static/sample-label.jpg" alt="The sample label that was checked">
+    {{ sample_credit() }}
     {% endif %}
 
     {% if not result.recognised %}
@@ -111,6 +116,7 @@
       <button type="submit" name="source" value="photo">Check the photo</button>
       {% if sample_available %}
       <button type="submit" name="source" value="sample" class="secondary">Try a sample photo</button>
+      {{ sample_credit() }}
       {% endif %}
     </section>
 

@@ -6,6 +6,7 @@ rendered labels, and a fake Ollama (the fake_ollama fixture).
 
 import html
 import logging
+import re
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -79,11 +80,28 @@ def test_every_response_says_the_page_loads_nothing_from_elsewhere(demo: TestCli
         assert response.headers["referrer-policy"] == "no-referrer"
 
 
+SAMPLE_CREDIT = "Sample photo: a label from Open Beauty Facts, CC BY-SA. A sticker in one corner"
+
+
+def visible_text(response: httpx.Response) -> str:
+    """The page's words without its tags, so a sentence with links in it reads as one."""
+    return " ".join(re.sub(r"<[^>]+>", "", shown(response)).split())
+
+
+def test_the_demo_ships_its_sample_photo_and_credits_it(demo: TestClient) -> None:
+    assert main.SAMPLE_PHOTO.is_file()
+    page = demo.get("/")
+    assert "Try a sample photo" in shown(page)
+    assert SAMPLE_CREDIT in visible_text(page)
+    assert demo.get("/static/sample-label.jpg").headers["content-type"] == "image/jpeg"
+
+
 def test_the_sample_button_shows_only_when_there_is_a_sample(
     demo: TestClient, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     monkeypatch.setattr(main, "SAMPLE_PHOTO", tmp_path / "missing.jpg")
     assert "Try a sample photo" not in shown(demo.get("/"))
+    assert "Sample photo:" not in shown(demo.get("/"))
     refused = demo.post("/check", data={"source": "sample"})
     assert refused.status_code == 404
     assert "no sample photo" in shown(refused)
@@ -184,6 +202,8 @@ def test_the_sample_photo_is_checked_and_shown(demo: TestClient, sample: Path) -
     assert answer.status_code == 200
     assert 'src="/static/sample-label.jpg"' in shown(answer)
     assert "Recognised" in shown(answer)
+    # Credited under the photo it shows, and again by the button in the form below.
+    assert visible_text(answer).count(SAMPLE_CREDIT) == 2
 
 
 def test_pressing_check_the_photo_with_no_photo_says_so(demo: TestClient) -> None:
