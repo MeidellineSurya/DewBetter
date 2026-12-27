@@ -16,13 +16,18 @@ ref=${2:-main}
 here="$(cd "$(dirname "$0")" && pwd)"
 models="$here/../../ml/outputs/gguf"
 repo=https://github.com/MeidellineSurya/DewBetter.git
+# The demo server's own key (DEMO_SSH_KEY to use another). accept-new trusts the server's
+# host key the first time, then refuses if it ever changes.
+key=${DEMO_SSH_KEY:-$HOME/.ssh/dewbetter_demo}
+ssh_options=(-i "$key" -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new)
+# shellcheck disable=SC2029  # the command is meant to be built here, on the Mac
+remote() { ssh "${ssh_options[@]}" "$host" "$@"; }
 
 echo "1/4 Docker on the server"
-ssh "$host" 'bash -s' <"$here/install_docker.sh"
+remote 'bash -s' <"$here/install_docker.sh"
 
 echo "2/4 The code, at $ref"
-# shellcheck disable=SC2029  # $repo and $ref are meant to expand here, on the Mac
-ssh "$host" "
+remote "
   set -e
   [ -d DewBetter ] || git clone --quiet $repo DewBetter
   git -C DewBetter fetch --quiet --tags origin '$ref'
@@ -31,16 +36,16 @@ ssh "$host" "
 "
 
 echo "3/4 The cleanup model"
-ssh "$host" mkdir -p DewBetter/infra/demo/model
-rsync --archive --compress --progress \
+remote mkdir -p DewBetter/infra/demo/model
+rsync --archive --compress --progress --rsh "ssh ${ssh_options[*]}" \
   "$models/dewbetter-cleanup-q8_0.gguf" "$models/Modelfile.q8_0" \
   "$host:DewBetter/infra/demo/model/"
 
 echo "4/4 Building and starting it"
-if ! ssh "$host" test -e DewBetter/infra/demo/.env; then
+if ! remote test -e DewBetter/infra/demo/.env; then
   echo "The server has no infra/demo/.env yet. Make it yourself, then run this again:"
-  echo "  ssh $host"
+  echo "  ssh -i $key $host"
   echo "  DewBetter/infra/demo/make-env.sh"
   exit 2
 fi
-ssh "$host" DewBetter/infra/demo/up.sh
+remote DewBetter/infra/demo/up.sh
