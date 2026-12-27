@@ -12,7 +12,14 @@ import pytest
 from sqlalchemy.orm import Session
 
 from app.demo import check
-from app.demo.check import NoIngredientsFound, NoTextFound, Profile, check_photo, check_text
+from app.demo.check import (
+    LabelName,
+    NoIngredientsFound,
+    NoTextFound,
+    Profile,
+    check_photo,
+    check_text,
+)
 from app.mcp_server.checks import check_ingredients, check_names
 from app.models.choices import SkinType
 from app.ocr.image import InvalidImageError
@@ -31,6 +38,16 @@ def test_a_pasted_list_is_read_by_the_splitter_and_checked(db: Session) -> None:
     assert answer.why_splitter == check.WHY_SPLITTER["pasted"]
     assert answer.check == check_ingredients(db, TONER, sensitive=True, skin_type=SkinType.DRY)
     assert answer.check["flags"]
+
+
+def test_the_answer_lists_every_name_in_label_order_and_marks_the_guesses(db: Session) -> None:
+    answer = check_text(db, "Aqua, GLYCERlN, Moonpetal Oil, Parfum", Profile())
+    assert answer.label == [
+        LabelName("Aqua", "AQUA", guess=False),
+        LabelName("GLYCERlN", "GLYCERIN", guess=True),  # an OCR-style misread
+        LabelName("Moonpetal Oil", None, guess=False),
+        LabelName("Parfum", "PARFUM", guess=False),
+    ]
 
 
 def test_a_pasted_list_with_no_ingredients_is_refused(db: Session) -> None:
