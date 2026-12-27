@@ -1,0 +1,157 @@
+# The public demo on one server (DECISION_LOG.md D-071). docs/hosting.md says how to run it.
+#
+#   caddy     HTTPS on ports 80 and 443, the only ports published
+#   app       the demo app (app/demo), reached only through Caddy
+#   postgres  CosIng and the rules; the app signs in as a role that can only read those tables
+#   ollama    the fine-tuned cleanup model, never reachable from outside
+#
+# Two networks: "edge" joins Caddy and the app and can reach the internet (Caddy needs it for
+# certificates). "inside" joins the app, Postgres and Ollama and has no way out at all.
+# Secrets come from infra/demo/.env on the server, never from git.
+
+name: dewbetter-demo
+
+x-logs: &logs
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: # TCP only: no HTTP/3, so the firewall opens just 80 and 443 (and SSH)
+      - "80:80"
+      - "443:443"
+    environment:
+      DEMO_SITE: ${DEMO_SITE:?set DEMO_SITE in infra/demo/.env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks:
+      edge:
+        ipv4_address: 172.30.0.10 # the one address the app trusts X-Forwarded-For from
+    depends_on:
+      - app
+    mem_limit: 256m
+    <<: *logs
+
+  app:
+    build:
+      context: ../../backend
+      dockerfile: ../infra/demo/Dockerfile
+    image: dewbetter-demo-app
+    restart: unless-stopped
+    command:
+      - uvicorn
+      - app.demo.main:app
+      - --host=0.0.0.0
+      - --port=8000
+      - --no-access-log
+      - --proxy-headers
+      - --forwarded-allow-ips=172.30.0.10
+    environment:
+      APP_ENV: demo
+      DATABASE_URL: postgresql+psycopg://dewbetter_reader:${READER_PASSWORD:?set READER_PASSWORD in infra/demo/.env}@postgres:5432/dewbetter
+      OCR_CLEANUP: model
+      OLLAMA_URL: http://ollama:11434
+      # Keep the model loaded, so no visitor waits for it to load. Ollama reads a negative
+      # duration as "forever"; it needs the unit: a bare "-1" is refused with 400.
+      CLEANUP_KEEP_ALIVE: "-1m"
+    read_only: true
+    tmpfs:
+      - /tmp # uploads over 1 MB are spooled here: in memory, never on disk
+    networks:
+      - edge
+      - inside
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ollama:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=10)"]
+      interval: 60s
+      timeout: 15s
+      retries: 3
+      start_period: 60s
+      start_interval: 5s
+    mem_limit: 1g
+    <<: *logs
+
+  # One-off, run by infra/demo/up.sh: the migrations, the CosIng snapshot and rules.toml, then
+  # the read-only role the app signs in as. Signs in as the owner, so it never stays running.
+  # Safe to rerun.
+  setup:
+    image: dewbetter-demo-app
+    profiles: ["setup"]
+    command:
+      - sh
+      - -c
+      - alembic upgrade head && python scripts/load_ingredients.py && python -m app.demo.reader_role dewbetter_reader
+    environment:
+      APP_ENV: demo
+      DATABASE_URL: postgresql+psycopg://dewbetter:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in infra/demo/.env}@postgres:5432/dewbetter
+      DEMO_READER_PASSWORD: ${READER_PASSWORD:?set READER_PASSWORD in infra/demo/.env}
+    read_only: true
+    tmpfs:
+      - /tmp
+    networks:
+      - inside
+    depends_on:
+      postgres:
+        condition: service_healthy
+    <<: *logs
+
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: dewbetter
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in infra/demo/.env}
+      POSTGRES_DB: dewbetter
+    # A failing statement is never written to the log with its text.
+    command: ["postgres", "-c", "log_min_error_statement=panic"]
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - inside
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "dewbetter", "-d", "dewbetter"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    mem_limit: 512m
+    <<: *logs
+
+  ollama:
+    image: ollama/ollama:0.40.18
+    restart: unless-stopped
+    environment:
+      OLLAMA_KEEP_ALIVE: "-1"
+      OLLAMA_NUM_PARALLEL: "1" # one reply at a time; the app also sends one at a time
+      OLLAMA_MAX_LOADED_MODELS: "1"
+    volumes:
+      - ollama-models:/root/.ollama
+      - ./model:/model:ro # the GGUF and its Modelfile, copied from the Mac (docs/hosting.md)
+    networks:
+      - inside
+    mem_limit: 2g
+    <<: *logs
+
+networks:
+  edge:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+  inside:
+    internal: true
+
+volumes:
+  caddy-data:
+  caddy-config:
+  postgres-data:
+  ollama-models:

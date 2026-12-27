@@ -1,0 +1,24 @@
+# The public demo's front door (DECISION_LOG.md D-071): HTTPS, then the app.
+#
+# DEMO_SITE comes from infra/demo/.env: the domain on the server, so Caddy gets and renews a
+# Let's Encrypt certificate by itself; http://:80 for a try-out on the Mac.
+#
+# There is no `log` directive, so Caddy keeps no access log: no visitor addresses or paths.
+# No trusted_proxies either, so Caddy ignores any X-Forwarded-For a visitor sends and passes on
+# their real address, the one the app's rate limits count.
+{$DEMO_SITE} {
+	encode zstd gzip
+
+	# The app's own limit is 10 MB for the photo plus the form around it; this stops anything
+	# much bigger before it reaches the app.
+	request_body {
+		max_size 11MiB
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+
+	reverse_proxy app:8000
+}
