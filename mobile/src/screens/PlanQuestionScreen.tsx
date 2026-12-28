@@ -171,7 +171,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.lineStrong,
   },
-  choiceOn: { borderWidth: 2, borderColor: colors.primary, backgroundColor: '#F3F8F6' },
+  choiceOn: { borderWidth: 2, borderColor: colors.primary, backgroundColor: colors.primaryWashSelected },
   picker: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.md },
   step: {
     width: touch.min,

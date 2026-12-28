@@ -7,7 +7,7 @@ import { StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
-import { fonts } from '../theme';
+import { colors, fonts, gradients } from '../theme';
 
 /** "INGREDIENTS: AQUA, GLYCOLIC ACID, …" from a list of names. */
 export function swatchText(names: string[]): string {
@@ -40,9 +40,9 @@ export default function LabelSwatch({
       <Svg style={StyleSheet.absoluteFill} preserveAspectRatio="none" viewBox="0 0 100 100">
         <Defs>
           <LinearGradient id="label" x1="0" y1="0" x2="0.2" y2="1">
-            <Stop offset="0" stopColor="#E9E1D4" />
-            <Stop offset="0.55" stopColor="#D9CFC0" />
-            <Stop offset="1" stopColor="#CFC3B2" />
+            {gradients.labelSwatch.map((stop) => (
+              <Stop key={stop.offset} offset={stop.offset} stopColor={stop.color} />
+            ))}
           </LinearGradient>
         </Defs>
         <Rect x="0" y="0" width="100" height="100" fill="url(#label)" />
@@ -89,5 +89,5 @@ const styles = StyleSheet.create({
   headerButtons: { position: 'absolute', left: 16, right: 16, flexDirection: 'row' },
   headerRight: { marginLeft: 'auto' },
   swatch: { overflow: 'hidden', paddingHorizontal: 20 },
-  text: { fontFamily: fonts.mono, color: '#5D564C', letterSpacing: 0.3 },
+  text: { fontFamily: fonts.mono, color: colors.labelInk, letterSpacing: 0.3 },
 });

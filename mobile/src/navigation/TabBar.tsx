@@ -71,7 +71,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     backgroundColor: colors.bg,
     borderTopWidth: 1,
-    borderTopColor: '#E7E0D5',
+    borderTopColor: colors.lineTabBar,
     paddingTop: space.xs,
     paddingHorizontal: space.xxs,
   },

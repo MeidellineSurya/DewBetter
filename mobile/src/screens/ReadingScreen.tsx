@@ -147,11 +147,11 @@ const styles = StyleSheet.create({
     height: 200,
     borderRadius: 24,
     transform: [{ rotate: '-2deg' }],
-    backgroundColor: '#D9CFC0',
+    backgroundColor: colors.labelCard,
   },
   status: { gap: space.xs },
   statusTitle: { fontSize: 30, lineHeight: 34 },
-  lens: { color: '#A9C7BD', textAlign: 'center', paddingBottom: space.md },
+  lens: { color: colors.dew, textAlign: 'center', paddingBottom: space.md },
   problem: {
     alignSelf: 'stretch',
     backgroundColor: colors.surface,

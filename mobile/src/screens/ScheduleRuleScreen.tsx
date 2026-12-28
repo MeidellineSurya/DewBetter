@@ -353,7 +353,7 @@ const styles = StyleSheet.create({
   },
   radioOn: { borderWidth: 2, borderColor: colors.primary },
   radioMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 50 },
-  radioDot: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: '#BFB6A8' },
+  radioDot: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: colors.radioRing },
   radioDotOn: { borderWidth: 6, borderColor: colors.primary },
   stepper: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   stepButton: {
