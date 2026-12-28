@@ -10,9 +10,16 @@
 set -uo pipefail
 
 file=$(jq -r '.tool_input.file_path // empty' 2>/dev/null)
-root=${CLAUDE_PROJECT_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}
-
 [[ -n $file && -f $file ]] || exit 0
+
+# The checkout the file is in: this one, or a worktree of the same repo, such as one under
+# .claude/worktrees/. Each worktree has its own node_modules and .venv (or links to them).
+root=${CLAUDE_PROJECT_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}
+store() { (cd "$1" 2>/dev/null && cd "$(git rev-parse --git-common-dir 2>/dev/null)" && pwd -P); }
+if top=$(git -C "$(dirname "$file")" rev-parse --show-toplevel 2>/dev/null) &&
+  [[ -n $top && $(store "$top") == "$(store "$root")" ]]; then
+  root=$top
+fi
 case $file in
   "$root"/*) rel=${file#"$root"/} ;;
   *) exit 0 ;;
