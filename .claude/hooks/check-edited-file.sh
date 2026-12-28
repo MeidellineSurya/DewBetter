@@ -31,19 +31,22 @@ check() {
   fi
 }
 
+# The same files CI checks, and no others: an agent blocked on a file CI skips learns to ignore
+# the hook. --force-exclude keeps Ruff's excludes (the migrations) when it's given one file. An
+# unused import is left to CI, because an agent often adds the import one edit before its use.
 case $rel in
-  mobile/*.ts | mobile/*.tsx | mobile/*.js | mobile/*.jsx)
+  mobile/src/*.ts | mobile/src/*.tsx | mobile/src/*.js | mobile/src/*.jsx | mobile/App.tsx)
     [[ -x $root/mobile/node_modules/.bin/eslint ]] || exit 0
     check mobile node_modules/.bin/eslint --no-warn-ignored "$file"
     ;;
   backend/*.py)
     [[ -x $root/backend/.venv/bin/ruff ]] || exit 0
-    check backend .venv/bin/ruff check --quiet "$file"
+    check backend .venv/bin/ruff check --quiet --force-exclude --ignore F401 "$file"
     check backend .venv/bin/python scripts/check_boundaries.py "$file"
     ;;
   ml/*.py)
     [[ -x $root/ml/.venv/bin/ruff ]] || exit 0
-    check ml .venv/bin/ruff check --quiet "$file"
+    check ml .venv/bin/ruff check --quiet --force-exclude --ignore F401 "$file"
     ;;
   *) exit 0 ;;
 esac
