@@ -106,6 +106,16 @@ def test_the_page_loads_nothing_the_security_policy_would_block(demo: TestClient
             assert loaded.startswith("/static/"), loaded
 
 
+def test_browsers_check_the_css_and_script_again_so_a_deploy_reaches_them(
+    demo: TestClient,
+) -> None:
+    first = demo.get("/static/demo.js")
+    assert first.headers["cache-control"] == "no-cache"
+    again = demo.get("/static/demo.js", headers={"If-None-Match": first.headers["etag"]})
+    assert again.status_code == 304  # unchanged: no body sent
+    assert again.headers["cache-control"] == "no-cache"
+
+
 def test_no_id_is_used_twice_so_every_in_page_link_finds_its_place(demo: TestClient) -> None:
     for page in (demo.get("/"), pasted(demo, PAIR, sensitive="yes"), pasted(demo, "Ingredients:")):
         ids = re.findall(r'\sid="([^"]+)"', page.text)

@@ -161,6 +161,17 @@ class CheckBodySizeLimit(BodySizeLimit):
         return settings.max_json_body_bytes
 
 
+class RevalidatedStaticFiles(StaticFiles):
+    """The page's CSS, script and photos, which a browser checks again on every visit: an
+    unchanged file costs a 304 and no body. Without a Cache-Control header browsers guess how
+    long to keep them, so after a deploy a visitor could get the new page with the old script."""
+
+    def file_response(self, *args: Any, **kwargs: Any) -> Response:
+        response = super().file_response(*args, **kwargs)
+        response.headers["Cache-Control"] = "no-cache"
+        return response
+
+
 templates = Jinja2Templates(
     env=jinja2.Environment(
         loader=jinja2.FileSystemLoader(HERE / "templates"),
@@ -177,7 +188,7 @@ def create_app() -> FastAPI:
     app.add_middleware(CheckBodySizeLimit)
     app.middleware("http")(limit_visitors)
     app.middleware("http")(security_headers)
-    app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
+    app.mount("/static", RevalidatedStaticFiles(directory=HERE / "static"), name="static")
     app.add_api_route("/", page, methods=["GET"])
     app.add_api_route("/check", check, methods=["POST"])
     app.add_api_route("/health", health, methods=["GET"])
