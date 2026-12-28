@@ -15,6 +15,7 @@ const FETCH_MESSAGE =
   'The app talks to the API only through src/api/ (DECISION_LOG.md D-072). Call a function in ' +
   'src/api/endpoints.ts, adding one there that uses request() from src/api/client.ts: it handles ' +
   'the base URL, sign-in tokens, timeouts and errors.';
+const ROUTER_PATTERNS = [{ group: ['expo-router', 'expo-router/*'], message: ROUTER_MESSAGE }];
 
 module.exports = defineConfig([
   expoConfig,
@@ -38,7 +39,7 @@ module.exports = defineConfig([
     rules: {
       'no-restricted-imports': [
         'error',
-        { patterns: [{ group: ['expo-router', 'expo-router/*'], message: ROUTER_MESSAGE }] },
+        { patterns: ROUTER_PATTERNS },
       ],
     },
   },
@@ -48,6 +49,12 @@ module.exports = defineConfig([
     ignores: ['src/api/**'],
     rules: {
       'no-restricted-globals': ['error', { name: 'fetch', message: FETCH_MESSAGE }],
+      // A later block's options replace an earlier block's for the same rule, so the router
+      // patterns are repeated here. expo/fetch is Expo's own fetch, imported rather than global.
+      'no-restricted-imports': [
+        'error',
+        { paths: [{ name: 'expo/fetch', message: FETCH_MESSAGE }], patterns: ROUTER_PATTERNS },
+      ],
     },
   },
 ]);
