@@ -91,16 +91,64 @@ def visible_text(response: httpx.Response) -> str:
 def test_the_demo_ships_its_sample_photo_and_credits_it(demo: TestClient) -> None:
     assert main.SAMPLE_PHOTO.is_file()
     page = demo.get("/")
-    assert "Try a sample photo" in shown(page)
+    assert "Check the sample label" in shown(page)
     assert SAMPLE_CREDIT in visible_text(page)
     assert demo.get("/static/sample-label.jpg").headers["content-type"] == "image/jpeg"
+
+
+def test_the_page_loads_nothing_the_security_policy_would_block(demo: TestClient) -> None:
+    # The policy allows no inline styles or scripts, and nothing from other sites.
+    for page in (demo.get("/"), pasted(demo, PAIR), pasted(demo, "Ingredients:")):
+        assert " style=" not in page.text
+        assert "<style" not in page.text
+        assert re.findall(r"<script[^>]*>", page.text) == ['<script src="/static/demo.js">']
+        for loaded in re.findall(r'<(?:img|link|script)[^>]+(?:src|href)="([^"]+)"', page.text):
+            assert loaded.startswith("/static/"), loaded
+
+
+def test_no_id_is_used_twice_so_every_in_page_link_finds_its_place(demo: TestClient) -> None:
+    for page in (demo.get("/"), pasted(demo, PAIR, sensitive="yes"), pasted(demo, "Ingredients:")):
+        ids = re.findall(r'\sid="([^"]+)"', page.text)
+        assert len(ids) == len(set(ids)), sorted(i for i in ids if ids.count(i) > 1)
+        for target in re.findall(r'href="#([^"]+)"', page.text):
+            assert target in ids, target
+
+
+def test_every_link_to_another_site_says_rel_noopener_noreferrer(demo: TestClient) -> None:
+    for page in (demo.get("/"), pasted(demo, PAIR)):
+        links = re.findall(r'<a href="https://[^"]+"[^>]*>', page.text)
+        assert links
+        for link in links:
+            assert 'rel="noopener noreferrer"' in link, link
+
+
+def test_the_sample_tab_is_open_first_so_no_photo_is_needed(demo: TestClient) -> None:
+    page = shown(demo.get("/"))
+    assert '<div class="pane on" id="pane-sample"' in page
+    assert 'id="tab-sample" aria-controls="pane-sample" aria-selected="true"' in page
+    assert 'src="/static/sample-label-small.jpg"' in page
+
+
+def test_the_pressed_buttons_tab_stays_open_after_a_problem(demo: TestClient) -> None:
+    refused = pasted(demo, "Ingredients:")
+    assert refused.status_code == 422
+    assert '<div class="pane on" id="pane-text"' in shown(refused)
+    assert '<div class="pane on" id="pane-sample"' not in shown(refused)
+
+
+def test_the_skin_answers_open_their_section_and_show_in_one_line(demo: TestClient) -> None:
+    assert '<details class="prof" id="profile">' in shown(demo.get("/"))  # closed, nothing set
+    answer = pasted(demo, PAIR, skin_type="dry", sensitive="yes", concerns=["hyperpigmentation"])
+    assert '<details class="prof" id="profile" open>' in shown(answer)
+    assert '<span class="lens">Dry · Sensitive · Dark spots</span>' in shown(answer)
+    assert "Read for: Dry · Sensitive · Dark spots." in shown(answer)
 
 
 def test_the_sample_button_shows_only_when_there_is_a_sample(
     demo: TestClient, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     monkeypatch.setattr(main, "SAMPLE_PHOTO", tmp_path / "missing.jpg")
-    assert "Try a sample photo" not in shown(demo.get("/"))
+    assert "Check the sample label" not in shown(demo.get("/"))
     assert "Sample photo:" not in shown(demo.get("/"))
     refused = demo.post("/check", data={"source": "sample"})
     assert refused.status_code == 404
@@ -118,7 +166,7 @@ def test_a_pasted_list_gets_its_flags_and_sources(demo: TestClient) -> None:
     assert "Never together" in shown(answer)
     assert "Not on the same day" in shown(answer)
     assert 'href="https://www.aad.org/' in shown(answer)
-    assert "Recognised 3 of 3 ingredients" in shown(answer)
+    assert "3 of 3 recognised" in shown(answer)
 
 
 def test_the_profile_changes_the_flags_and_is_filled_in_again(demo: TestClient) -> None:
@@ -127,9 +175,74 @@ def test_the_profile_changes_the_flags_and_is_filled_in_again(demo: TestClient) 
     assert "May make sensitive skin more sensitive or peel" not in shown(everyone)
     assert "May make sensitive skin more sensitive or peel" in shown(sensitive)
     assert 'name="sensitive" value="yes" checked' in shown(sensitive)
-    assert '<option value="dry" selected>' in shown(sensitive)
+    assert 'name="skin_type" value="dry" checked' in shown(sensitive)
     assert 'value="acne" checked' in shown(sensitive)
     assert f">{PAIR}</textarea>" in shown(sensitive)
+
+
+def test_the_strip_counts_the_flags_and_links_to_the_first_of_each(demo: TestClient) -> None:
+    answer = shown(pasted(demo, PAIR, sensitive="yes", skin_type="dry"))
+    assert '<a class="pill caution" href="#flag-caution">' in answer
+    assert "2 cautions</a>" in answer
+    assert '<a class="pill know" href="#flag-know">' in answer
+    assert "1 good to know</a>" in answer
+    assert answer.count('id="flag-caution"') == 1  # the first caution only
+    assert "1 never together</a>" in answer
+    assert "3 of 3 recognised</span>" in answer
+
+
+def test_a_flag_says_why_its_shown_and_links_its_sources_as_chips(demo: TestClient) -> None:
+    answer = shown(pasted(demo, PAIR, sensitive="yes", skin_type="dry", concerns=["acne"]))
+    assert "Shown because: dry · sensitive · acne" in answer
+    assert "Shown to everyone with this on the label." in answer  # the sun flag
+    assert '<span class="tag">Glycolic Acid</span>' in answer
+    assert "<b>AAD</b> How to safely exfoliate at home" in answer
+    assert "<b>FDA</b> Alpha Hydroxy Acids" in answer
+    assert 'href="https://www.fda.gov/' in answer
+
+
+def test_every_name_is_listed_in_label_order_with_the_guesses_marked(demo: TestClient) -> None:
+    answer = shown(pasted(demo, "Aqua, GLYCERlN, Moonpetal Oil, Retinol"))
+    rows = re.findall(r'<li class="ing( guess| none)?"', answer)
+    assert rows == ["", " guess", " none", ""]
+    assert answer.index(">Aqua<") < answer.index(">GLYCERlN<") < answer.index(">Moonpetal Oil<")
+    assert "Read as GLYCERIN?" in answer
+    assert 'data-inci="GLYCERIN" hidden>Yes, Glycerin</button>' in answer  # shown by demo.js
+    assert "Not recognized" in answer
+    # The standard name shows only where the label says something else, not just in other case.
+    assert '>Aqua</span><span class="sr-only">recognised</span>' in answer
+    alias = shown(pasted(demo, "Fragrance, AQUA"))
+    assert (
+        '>Fragrance</span><span class="inci"><span class="sr-only">recognised as </span>PARFUM<'
+        in alias
+    )
+    assert alias.count('class="inci"') == 1
+    # As the app counts: the guess isn't recognised until the visitor says yes to it.
+    assert "2 of 4 recognised · 1 to confirm</span>" in answer
+
+
+@pytest.mark.parametrize(
+    ("url", "chip"),
+    [
+        ("https://www.aad.org/public/everyday-care", "AAD"),
+        ("https://www.fda.gov/cosmetics/x", "FDA"),
+        ("https://eur-lex.europa.eu/eli/reg/2023/1545/oj", "EU"),
+        ("https://doi.org/10.1111/x", "Study"),
+        ("https://pubchem.ncbi.nlm.nih.gov/compound/444795", "PubChem"),
+        ("https://ec.europa.eu/growth/tools-databases/cosing/", "CosIng"),
+        ("https://www.example.org/page", "example.org"),
+    ],
+)
+def test_a_sources_chip_is_named_for_its_site_as_in_the_app(url: str, chip: str) -> None:
+    assert main._chip(url) == chip
+
+
+def test_a_sources_short_title_is_the_part_in_quotation_marks() -> None:
+    aad = 'American Academy of Dermatology, "How to safely exfoliate at home" (updated 2026-02-06)'
+    assert main._short_title(aad) == "How to safely exfoliate at home"
+    assert main._short_title("Commission Regulation (EU) 2023/1545") == (
+        "Commission Regulation (EU) 2023/1545"
+    )
 
 
 def test_what_a_visitor_sends_is_shown_as_text_never_as_html(demo: TestClient) -> None:
@@ -144,7 +257,7 @@ def test_a_list_with_nothing_recognised_doesnt_look_like_a_clean_result(demo: Te
     assert answer.status_code == 200
     assert "nothing could be checked" in shown(answer)
     assert "No flags for this profile" not in shown(answer)
-    assert "Recognised 0 of 2 ingredients" in shown(answer)
+    assert "0 of 2 recognised" in shown(answer)
 
 
 @pytest.mark.parametrize(
@@ -181,7 +294,7 @@ def test_a_photo_is_read_by_the_model(demo: TestClient, fake_ollama: FakeOllama)
     fake_ollama.reply = '{"ingredients": ["WATER", "GLYCERIN", "NIACINAMIDE", "RETINOL"]}'
     answer = photographed(demo, label_png(), sensitive="yes")
     assert answer.status_code == 200
-    assert "DewBetter's fine-tuned model turned it into a list" in shown(answer)
+    assert "Read from the photo by the label-reading model" in shown(answer)
     assert "May make sensitive skin more sensitive or peel" in shown(answer)  # retinol
 
 
@@ -197,12 +310,12 @@ def test_when_the_model_is_down_the_page_says_the_splitter_read_it(
 
 @requires_tesseract
 def test_the_sample_photo_is_checked_and_shown(demo: TestClient, sample: Path) -> None:
-    assert "Try a sample photo" in shown(demo.get("/"))
+    assert "Check the sample label" in shown(demo.get("/"))
     answer = demo.post("/check", data={"source": "sample"})
     assert answer.status_code == 200
     assert 'src="/static/sample-label.jpg"' in shown(answer)
-    assert "Recognised" in shown(answer)
-    # Credited under the photo it shows, and again by the button in the form below.
+    assert "recognised" in shown(answer)
+    # Credited under the photo it shows, and again on the sample tab above it.
     assert visible_text(answer).count(SAMPLE_CREDIT) == 2
 
 

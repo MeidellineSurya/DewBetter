@@ -18,9 +18,11 @@ in memory), the profile is used for one answer, and uvicorn's access log is off.
 """
 
 import logging
-from dataclasses import dataclass
+import re
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Annotated, Any
+from urllib.parse import urlsplit
 
 import jinja2
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
@@ -42,6 +44,7 @@ from app.demo.check import (
     check_photo,
     check_text,
 )
+from app.ingredients.rules import get_rules
 from app.mcp_server.checks import check_ingredients
 from app.models.choices import SkinConcern, SkinType
 from app.ocr.image import ImageTooLargeError, InvalidImageError
@@ -54,6 +57,10 @@ logger = logging.getLogger(__name__)
 
 HERE = Path(__file__).parent
 SAMPLE_PHOTO = HERE / "static" / "sample-label.jpg"
+# A small copy of the sample photo, for its tab, so the page doesn't load 600 KB up front.
+SAMPLE_THUMBNAIL = HERE / "static" / "sample-label-small.jpg"
+# The checker's tabs, named like the source each one's button sends.
+TABS = ("sample", "photo", "text")
 
 # The health check's list: three names in CosIng and one never-together pair between them, so
 # the answer is known and it goes through the matcher, the rules and the database.
@@ -71,9 +78,32 @@ SECURITY_HEADERS = {
 }
 
 # Words for the page.
+# The skin choices in the app's words (mobile/src/lib/labels.ts), in the app's order.
 SKIN_TYPES = [(skin_type.value, skin_type.value.capitalize()) for skin_type in SkinType]
-CONCERNS = [(concern.value, concern.value.capitalize()) for concern in SkinConcern]
-SEVERITY = {"warning": "On your avoid list", "caution": "Caution", "info": "Good to know"}
+CONCERN_WORDS = {SkinConcern.HYPERPIGMENTATION: "Dark spots"}
+CONCERNS = [
+    (concern.value, CONCERN_WORDS.get(concern, concern.value.capitalize()))
+    for concern in SkinConcern
+]
+# The app's words for each severity (severityLabel in mobile/src/lib/labels.ts).
+SEVERITY = {"warning": "Avoid", "caution": "Caution", "info": "Good to know"}
+# Each severity's colours and icon on the page: Avoid, Caution and Good to know, as in the app.
+LEVEL = {"warning": "avoid", "caution": "caution", "info": "know"}
+# The summary strip's words for a count of flags: one, then more than one.
+COUNTED = {
+    "warning": ("to avoid", "to avoid"),
+    "caution": ("caution", "cautions"),
+    "info": ("good to know", "good to know"),
+}
+# A source's chip, by the site it links to: the app's chips (mobile/src/lib/sources.ts).
+SOURCE_CHIPS = {
+    "aad.org": "AAD",
+    "fda.gov": "FDA",
+    "eur-lex.europa.eu": "EU",
+    "doi.org": "Study",
+    "pubchem.ncbi.nlm.nih.gov": "PubChem",
+    "ec.europa.eu": "CosIng",
+}
 KIND = {
     "avoid_same_day": "Not on the same day",
     "avoid_same_session": "Not in the same routine (one in the morning, one at night is fine)",
@@ -190,12 +220,13 @@ def check(
     except Problem as problem:
         return _page(
             request,
+            source=source,
             filled=filled,
             error=problem.message,
             status_code=problem.status_code,
             headers=problem.headers,
         )
-    return _page(request, filled=filled, answer=answer, sample_shown=source == "sample")
+    return _page(request, source=source, filled=filled, answer=answer)
 
 
 def health(db: Annotated[Session, Depends(get_db)]) -> JSONResponse:
@@ -284,21 +315,28 @@ def _profile(filled: Filled) -> Profile:
 def _page(
     request: Request,
     *,
+    source: str | None = None,
     filled: Filled | None = None,
     answer: Answer | None = None,
     error: str | None = None,
-    sample_shown: bool = False,
     status_code: int = 200,
     headers: dict[str, str] | None = None,
 ) -> Response:
+    """The page. `source` is the button the visitor pressed, if any: its tab stays open."""
+    filled = filled or Filled()
+    sample_available = SAMPLE_PHOTO.is_file()
     context = {
-        "filled": filled or Filled(),
+        "filled": filled,
+        "lens": _lens(filled),
+        "tab": _tab(source, sample_available),
+        "checked": source if answer else None,  # what the answer is for: a tab's name
         "result": _result(answer) if answer else None,
         "error": error,
-        "sample_available": SAMPLE_PHOTO.is_file(),
-        "sample_shown": sample_shown,
+        "sample_available": sample_available,
+        "sample_thumbnail": SAMPLE_THUMBNAIL.is_file(),
         "skin_types": SKIN_TYPES,
         "concerns": CONCERNS,
+        "rule_count": len(get_rules().flags) + len(get_rules().interactions),
         "max_upload_mb": get_settings().max_upload_bytes // (1024 * 1024),
         "max_text": MAX_TYPED_TEXT,
     }
@@ -307,15 +345,57 @@ def _page(
     )
 
 
+def _tab(source: str | None, sample_available: bool) -> str:
+    """The open tab: the one whose button was pressed, else the sample, so a visitor with no
+    label to hand can try it at once."""
+    if source in TABS and (source != "sample" or sample_available):
+        return source
+    return "sample" if sample_available else "photo"
+
+
+def _lens(filled: Filled) -> str:
+    """The skin answers in one line, as the app writes them: "Dry · Sensitive · Acne"."""
+    skin_types, concerns = dict(SKIN_TYPES), dict(CONCERNS)
+    words = [skin_types[filled.skin_type]] if filled.skin_type in skin_types else []
+    if filled.sensitive:
+        words.append("Sensitive")
+    words += [concerns[concern] for concern in filled.concerns if concern in concerns]
+    return " · ".join(words)
+
+
 def _result(answer: Answer) -> dict[str, Any]:
     """The answer, with words in place of the check's keys."""
     found = answer.check
+    counts = {severity: 0 for severity in SEVERITY}
+    for flag in found["flags"]:
+        counts[flag["severity"]] += 1
+    # Counted from the names as listed, so the strip agrees with the rows under it.
+    guesses = sum(name.guess for name in answer.label)
+    matched = sum(name.inci_name is not None for name in answer.label)
     return {
         "read_by": answer.read_by,
         "why_splitter": answer.why_splitter,
         "took": _took(answer.seconds),
+        "strip": [
+            {
+                "severity": severity,
+                "level": LEVEL[severity],
+                "words": f"{count} {COUNTED[severity][count != 1]}",
+            }
+            for severity, count in counts.items()
+            if count
+        ],
         "flags": [
-            {**flag, "severity_words": SEVERITY[flag["severity"]]} for flag in found["flags"]
+            {
+                **flag,
+                "severity_words": SEVERITY[flag["severity"]],
+                "level": LEVEL[flag["severity"]],
+                # The first flag of each level, for its count in the strip to link to.
+                "anchor": _first_of_level(found["flags"], index),
+                "because": _because(flag["shown_because"]),
+                "sources": [_source(s["title"], s["url"]) for s in flag["sources"]],
+            }
+            for index, flag in enumerate(found["flags"])
         ],
         "never_together": [
             {**pair, "kind_words": KIND[pair["kind"]], "source": _cited(pair["source"])}
@@ -323,7 +403,53 @@ def _result(answer: Answer) -> dict[str, Any]:
         ],
         "recognised": found["recognised"],
         "unrecognised": found["unrecognised"],
+        "label": [asdict(name) for name in answer.label],
+        # As the app counts them: a guess is recognised once the visitor says yes to it.
+        "sure": matched - guesses,
+        "guesses": guesses,
     }
+
+
+def _first_of_level(flags: list[dict[str, Any]], index: int) -> str | None:
+    """'flag-caution' for the first caution, None for the ones after it."""
+    severity = flags[index]["severity"]
+    if any(flag["severity"] == severity for flag in flags[:index]):
+        return None
+    return f"flag-{LEVEL[severity]}"
+
+
+def _because(shown: dict[str, Any]) -> str:
+    """Why a flag is shown, as the app says it: "Shown because: dry · sensitive · acne"."""
+    if shown["avoid_list"]:
+        return "Shown because: your avoid list"  # not in the demo, which has no avoid list
+    if shown["everyone"]:
+        return "Shown to everyone with this on the label."
+    skin_types = dict(SKIN_TYPES)
+    words = [skin_types[shown["skin_type"]].lower()] if shown["skin_type"] else []
+    if shown["sensitive"]:
+        words.append("sensitive")
+    words += [words_for.lower() for value, words_for in CONCERNS if value in shown["concerns"]]
+    return "Shown because: " + " · ".join(words)
+
+
+def _source(title: str, url: str) -> dict[str, str]:
+    """A source as the page shows it: a short chip, the short title, and the full title."""
+    return {"title": title, "short": _short_title(title), "chip": _chip(url), "url": url}
+
+
+def _chip(url: str) -> str:
+    """'AAD', 'FDA', 'EU'...: the source's chip, by its site. Other sites show their name."""
+    host = (urlsplit(url).hostname or "").removeprefix("www.")
+    for site, chip in SOURCE_CHIPS.items():
+        if host == site or host.endswith("." + site):
+            return chip
+    return host
+
+
+def _short_title(title: str) -> str:
+    """The part of a source's title in quotation marks: 'How to safely exfoliate at home'."""
+    quoted = re.search(r"[\"“]([^\"”]+)[\"”]", title)
+    return quoted.group(1).removesuffix(".") if quoted else title
 
 
 def _took(seconds: float) -> str:
@@ -337,7 +463,7 @@ def _cited(source: str) -> dict[str, str | None]:
     """A rule's source, as rules.toml writes it, with its link apart: 'Title. https://...'"""
     text, _, last = source.rpartition(" ")
     if text and last.startswith("https://"):
-        return {"text": text.removesuffix("."), "url": last}
+        return {**_source(text.removesuffix("."), last), "text": text.removesuffix(".")}
     return {"text": source, "url": None}
 
 
