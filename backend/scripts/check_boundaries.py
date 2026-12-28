@@ -1,8 +1,9 @@
 """What a part of the backend may import, checked (DECISION_LOG.md D-072).
 
-The MCP server is read-only and holds no one's data (D-064). Postgres keeps the read-only
-promise; this keeps the code from reaching for accounts, Google, the planner or the API in the
-first place. Each boundary is an allowlist: an import of `app` code passes only if it's listed.
+The MCP server is read-only and holds no one's data (D-064), and the public demo takes no
+accounts and keeps nothing a visitor sends (D-071). Postgres keeps both read-only promises;
+this keeps their code from reaching for accounts, Google, the planner or the API in the first
+place. Each boundary is an allowlist: an import of `app` code passes only if it's listed.
 Only direct imports are checked, wherever they are in a file, including inside functions.
 
 Run from backend/: `python scripts/check_boundaries.py` checks every boundary; given file paths,
@@ -25,6 +26,7 @@ class Boundary:
     why: str
     allowed: tuple[str, ...]  # dotted prefixes, matched whole parts at a time
     allowed_names: dict[str, frozenset[str]] = field(default_factory=dict)  # module: names
+    instead: str = "Move what it needs into app/ingredients/"  # what to do, in the message
 
 
 MCP_SERVER = Boundary(
@@ -42,10 +44,32 @@ MCP_SERVER = Boundary(
     allowed_names={"app.models": frozenset({"Ingredient", "IngredientInteraction"})},
 )
 
-BOUNDARIES: tuple[Boundary, ...] = (MCP_SERVER,)
+# The demo reuses the ingredient check, the photo reading and the API's limits, and nothing
+# that holds or reaches anyone's data: no accounts, Google, agent, planner, API routes,
+# encryption, or models beyond the shared choices. Its database role is read-only as well.
+DEMO = Boundary(
+    folder="app/demo",
+    decision="D-071",
+    why="takes no accounts and keeps nothing a visitor sends",
+    allowed=(
+        "app.config",
+        "app.db",
+        "app.demo",
+        "app.ingredients",
+        "app.mcp_server.checks",
+        "app.models.choices",
+        "app.ocr",
+        "app.schemas.scan",
+        "app.security.middleware",
+        "app.security.rate_limit",
+    ),
+    instead="Reuse the ingredient check, the photo reading or the limits it already imports",
+)
+
+BOUNDARIES: tuple[Boundary, ...] = (MCP_SERVER, DEMO)
 
 # How a message names each boundary's folder.
-_NAMES = {"app/mcp_server": "The MCP server"}
+_NAMES = {"app/mcp_server": "The MCP server", "app/demo": "The public demo"}
 
 
 def _module_name(path: Path, root: Path) -> str:
@@ -87,7 +111,7 @@ def _message(boundary: Boundary, where: str, imported: str) -> str:
     return (
         f"{where} imports {imported}. {_NAMES.get(boundary.folder, boundary.folder)} "
         f"{boundary.why} (DECISION_LOG.md {boundary.decision}), so it may import only "
-        f"{', '.join(boundary.allowed)}{names}. Move what it needs into app/ingredients/, "
+        f"{', '.join(boundary.allowed)}{names}. {boundary.instead}, "
         "or widen the list in scripts/check_boundaries.py with a reason."
     )
 
