@@ -135,7 +135,7 @@ mobile-ios:
 
 # Typecheck, lint and unit-test the app.
 mobile-check:
-	cd mobile && npx tsc --noEmit && npx expo lint && npx jest
+	cd mobile && npx tsc --noEmit && npm run lint && npx jest
 
 # End-to-end flows in the iOS simulator (mobile/e2e/README.md). Need the API, Ollama, the
 # Expo dev server and Maestro. Run e2e-offline straight after e2e, with the API stopped.

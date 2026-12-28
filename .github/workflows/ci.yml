@@ -123,7 +123,7 @@ jobs:
       - name: Typecheck
         run: npx tsc --noEmit
       - name: Lint
-        run: npx expo lint
+        run: npm run lint # src and App.tsx: expo lint alone skips App.tsx
       - name: Tests
         run: npx jest --ci
       # Bundles the whole app for iOS with Metro, as a release build would. It catches a missing
