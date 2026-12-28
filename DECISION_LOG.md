@@ -1355,12 +1355,12 @@ Every non-trivial architecture decision, the alternatives rejected, and why. Ent
 - **What's checked, and where:**
   - **Colours only in `theme.ts`** (D-046): `no-restricted-syntax` in `mobile/eslint.config.js`, on any `#` hex, `rgb()`, `rgba()`, `hsl()` or `hsla()` string outside the theme. The 44 moved into the theme as named tokens with the same values, and two gradients into a new `gradients` export, so nothing looks different.
   - **No Expo Router** (D-008): `no-restricted-imports` on `expo-router` and its subpaths.
-  - **Calls to the API only through `src/api/`:** `no-restricted-globals` on `fetch` outside `src/api/`. `request()` in `client.ts` handles the base URL, sign-in tokens and their refresh (D-017), timeouts and errors.
+  - **Calls to the API only through `src/api/`:** `no-restricted-globals` on `fetch`, and `no-restricted-imports` on `expo/fetch`, outside `src/api/`. `request()` in `client.ts` handles the base URL, sign-in tokens and their refresh (D-017), timeouts and errors.
   - **The MCP server imports only the ingredient code** (D-064): `backend/scripts/check_boundaries.py` holds an allowlist of the `app` modules it may import, and `tests/test_boundaries.py` runs it in CI. An import of accounts, Google, the planner, the API or the user models fails, naming the line and D-064.
   - **Every message says what's wrong, how to fix it, and which decision it comes from,** because the one reading it is often an agent in the middle of a change.
 - **When they run:**
-  - **CI** runs all of them, in the existing lint and test steps.
-  - **A Claude Code hook** (`.claude/settings.json`, `.claude/hooks/check-edited-file.sh`) runs the matching one on each file an agent edits: ESLint for app files, Ruff and the boundary check for backend files, Ruff for `ml/`. The agent sees a failure straight away instead of in CI. The hook says nothing when the file passes or the tools aren't installed, and leaves formatting to CI, because rewriting a file under the agent would break its next edit.
+  - **CI** runs all of them, in the existing lint and test steps. The app's lint is `npm run lint`, which checks `src/` and `App.tsx`: `expo lint` alone skips `App.tsx`.
+  - **A Claude Code hook** (`.claude/settings.json`, `.claude/hooks/check-edited-file.sh`) runs the matching one on each file an agent edits: ESLint for app files, Ruff and the boundary check for backend files, Ruff for `ml/`. The agent sees a failure straight away instead of in CI. It checks the same files CI does, in the session's checkout or a worktree of it, so it never blocks on a file CI skips. It says nothing when the file passes or the tools aren't installed. It leaves to CI an unused import, which is often added one edit before its use, and formatting, because rewriting a file under the agent would break its next edit.
 - **The order:** the rule first, so no new cases appear; then the old cases cleaned up, so it passes on today's code; then CI and the hook; then the prose. `mobile/AGENTS.md` loses the lines the checks now enforce.
 - **Rejected:**
   - **Banning `useEffect`,** as the talk's team did: 11 uses here, and no sign they cause trouble.
