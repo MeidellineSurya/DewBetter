@@ -42,7 +42,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: radius.xs,
     borderWidth: 1,
-    borderColor: '#D9D1C5',
+    borderColor: colors.lineChip,
     backgroundColor: colors.surface,
   },
   title: { fontSize: 17, lineHeight: 24 },

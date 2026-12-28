@@ -78,7 +78,7 @@ export default function DewLoader({ size = 180 }: { size?: number }) {
       >
         <Svg width={84} height={84} viewBox="0 0 24 24">
           <Path d="M12 3c3.5 4.2 6 7.5 6 10.5a6 6 0 0 1-12 0C6 10.5 8.5 7.2 12 3z" fill={colors.bg} />
-          <Ellipse cx={10} cy={11.5} rx={1.1} ry={2} fill="#FFFFFF" />
+          <Ellipse cx={10} cy={11.5} rx={1.1} ry={2} fill={colors.surface} />
         </Svg>
       </Animated.View>
     </View>
@@ -95,6 +95,6 @@ const styles = StyleSheet.create({
     bottom: 20,
     borderRadius: 999,
     borderWidth: 1.5,
-    borderColor: '#A9C7BD',
+    borderColor: colors.dew,
   },
 });

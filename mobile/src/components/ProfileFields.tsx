@@ -187,7 +187,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: space.xs,
     alignItems: 'flex-start',
-    backgroundColor: '#F4F0E9',
+    backgroundColor: colors.sandSoft,
     borderRadius: 14,
     paddingVertical: 10,
     paddingHorizontal: space.sm,

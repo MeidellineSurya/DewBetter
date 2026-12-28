@@ -290,7 +290,7 @@ const buttonColors: Record<ButtonVariant, { bg: string; fg: string; border?: str
   danger: { bg: colors.surface, fg: colors.avoid, border: colors.avoidLine },
   ghost: { bg: 'transparent', fg: colors.primary },
   light: { bg: colors.bg, fg: colors.text },
-  outlineLight: { bg: 'transparent', fg: colors.bg, border: 'rgba(251,248,243,0.5)' },
+  outlineLight: { bg: 'transparent', fg: colors.bg, border: colors.outlineOnPrimary },
 };
 
 export function Button({
@@ -685,7 +685,7 @@ const styles = StyleSheet.create({
   scroll: { paddingBottom: space.huge },
   scrollWithFooter: { paddingBottom: 120 },
   screenContent: { paddingHorizontal: space.gutter, paddingTop: space.xs, gap: space.sm },
-  statusStrip: { position: 'absolute', top: 0, left: 0, right: 0, backgroundColor: 'rgba(251,248,243,0.96)' },
+  statusStrip: { position: 'absolute', top: 0, left: 0, right: 0, backgroundColor: colors.statusStrip },
   footer: {
     position: 'absolute',
     left: 0,
@@ -709,7 +709,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  iconButtonDisc: { backgroundColor: 'rgba(251,248,243,0.9)' },
+  iconButtonDisc: { backgroundColor: colors.iconDisc },
   pressed: { opacity: 0.7 },
   card: {
     backgroundColor: colors.surface,
@@ -719,7 +719,7 @@ const styles = StyleSheet.create({
     padding: space.card,
     gap: space.xs,
   },
-  cardDashed: { borderStyle: 'dashed', borderColor: '#CFC6B8', backgroundColor: 'transparent' },
+  cardDashed: { borderStyle: 'dashed', borderColor: colors.lineDashed, backgroundColor: 'transparent' },
   button: {
     minHeight: 50,
     borderRadius: radius.pill,
@@ -731,7 +731,7 @@ const styles = StyleSheet.create({
   },
   buttonSmall: { minHeight: touch.min, paddingHorizontal: space.md },
   buttonText: { fontSize: 16 },
-  buttonDisabled: { backgroundColor: '#E3DDD3', borderColor: '#E3DDD3' },
+  buttonDisabled: { backgroundColor: colors.buttonDisabled, borderColor: colors.buttonDisabled },
   link: { minHeight: touch.min, flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' },
   linkText: { fontFamily: fonts.semibold },
   field: { gap: 6 },
@@ -830,7 +830,7 @@ const styles = StyleSheet.create({
     minHeight: 52,
     paddingVertical: space.xxs,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0EAE1',
+    borderBottomColor: colors.lineFaint,
   },
   rowText: { flex: 1, gap: 2 },
   empty: {
@@ -842,5 +842,5 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.line,
   },
-  skeleton: { backgroundColor: '#EFEAE2', borderRadius: 10 },
+  skeleton: { backgroundColor: colors.skeleton, borderRadius: 10 },
 });

@@ -138,7 +138,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#E5DED3',
+    borderColor: colors.lineOption,
   },
   optionPrimary: { backgroundColor: colors.primary, borderColor: colors.primary },
   optionIcon: {
@@ -149,7 +149,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: colors.primarySoft,
   },
-  optionIconPrimary: { backgroundColor: 'rgba(255,255,255,0.16)' },
+  optionIconPrimary: { backgroundColor: colors.onPrimaryFill },
   optionText: { flex: 1, gap: 2 },
   tips: { gap: 10, padding: 14, borderRadius: 20, backgroundColor: colors.sand },
   tipRow: { flexDirection: 'row', gap: 6 },

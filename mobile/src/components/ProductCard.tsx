@@ -114,7 +114,7 @@ const styles = StyleSheet.create({
   addCard: {
     minHeight: 190,
     borderStyle: 'dashed',
-    borderColor: '#CFC6B8',
+    borderColor: colors.lineDashed,
     borderWidth: 1.5,
     backgroundColor: 'transparent',
     alignItems: 'center',
