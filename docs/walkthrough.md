@@ -172,7 +172,7 @@ A one-minute recording of steps 2, 4 and 5 is in `docs/media/demo.mp4`.
 - **`docs/security.md`:** what's protected and how, the limits, and the audit.
 - **`docs/benchmarks/`:** scan latency on the M5, the planner evaluation with full traces (once, and sampled over five seeds), how each model reads wishes, and the AI quality gate's runs in CI.
 - **Tests:**
-  - backend: 715 tests, 2 of which need the cleanup model
+  - backend: 733 tests, 2 of which need the cleanup model
   - app: 46 tests
   - `ml/`: 28 tests
   - 7 end-to-end flows in `mobile/e2e/`
