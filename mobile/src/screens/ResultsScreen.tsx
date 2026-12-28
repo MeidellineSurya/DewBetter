@@ -393,7 +393,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     borderWidth: 1,
     borderStyle: 'dashed',
-    borderColor: '#CFC6B8',
+    borderColor: colors.lineDashed,
     marginTop: space.xs,
   },
   loading: { gap: space.sm, marginTop: space.md },

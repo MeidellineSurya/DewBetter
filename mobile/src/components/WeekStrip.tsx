@@ -55,7 +55,7 @@ const styles = StyleSheet.create({
   line: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   label: { width: 44 },
   cell: { flex: 1 },
-  block: { height: 22, borderRadius: 7, backgroundColor: '#EFEAE2' },
+  block: { height: 22, borderRadius: 7, backgroundColor: colors.skeleton },
   solid: { backgroundColor: colors.pm },
   light: { backgroundColor: colors.pmLight, borderWidth: 2, borderColor: colors.pm },
   ghost: { opacity: 0.55 },

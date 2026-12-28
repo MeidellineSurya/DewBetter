@@ -16,7 +16,19 @@ export const colors = {
   line: '#E9E2D7', // card and divider lines
   lineStrong: '#DCD4C8', // input, chip and secondary-button borders
   sand: '#F1ECE4', // quiet fills
+  sandSoft: '#F4F0E9', // the box saying why a profile question is asked
   index: '#8A8378', // ingredient position numbers
+  lineDashed: '#CFC6B8', // dashed borders: empty states, notes, the "add a product" card
+  lineChip: '#D9D1C5', // source chip borders
+  lineFaint: '#F0EAE1', // dividers between rows inside a card
+  lineTabBar: '#E7E0D5', // the tab bar's top edge
+  lineOption: '#E5DED3', // scan sheet option borders
+  radioRing: '#BFB6A8', // an unselected radio dot
+  buttonDisabled: '#E3DDD3', // a disabled button's fill and border
+  skeleton: '#EFEAE2', // loading placeholders and empty week-strip blocks
+  surfaceTranslucent: 'rgba(255,255,255,0.6)', // a dashed note's fill
+  statusStrip: 'rgba(251,248,243,0.96)', // the strip behind the status bar
+  iconDisc: 'rgba(251,248,243,0.9)', // the disc behind an icon button
 
   // Brand
   primary: '#2E5E52', // fern: buttons, links, the active tab
@@ -24,6 +36,21 @@ export const colors = {
   primarySoft: '#DDEAE4', // selected chips, the "what we checked" ledger
   onPrimaryMuted: '#CFE0D8', // secondary text on fern
   fernText: '#DCE8E3', // body text on the fern welcome screen
+  fernFootnote: '#C9DAD3', // the small print on the fern welcome screen
+  primaryWash: '#F4F8F6', // the lens's background
+  primaryWashSelected: '#F3F8F6', // a chosen answer in the planner's questions
+  primaryLine: '#CFE0D8', // the lens's border on Today
+  primarySegment: '#D7E4DE', // the position bar's segments on an ingredient
+  dew: '#A9C7BD', // the dew reader's ring and its words while reading
+  outlineOnPrimary: 'rgba(251,248,243,0.5)', // an outline button's border on fern
+  onPrimaryFill: 'rgba(255,255,255,0.16)', // an icon's disc on a fern option
+  onPrimaryFillSoft: 'rgba(255,255,255,0.14)', // a square button on the fern scan card
+  welcomeRingOuter: 'rgba(251,248,243,0.18)', // the welcome screen's rings
+  welcomeRingInner: 'rgba(251,248,243,0.28)',
+
+  // Label swatches: the ingredient text in small mono capitals, in place of a product photo
+  labelInk: '#5D564C',
+  labelCard: '#D9CFC0', // the label card behind the reading screen's words
 
   // Flag levels. Each pairs a strong colour with a soft background, and always comes with an
   // icon and a word, so colour is never the only signal.
@@ -60,6 +87,23 @@ export const colors = {
   toastMuted: '#C9D3CE',
   toastAction: '#B9E0D2',
 };
+
+export type GradientStop = { offset: number; color: string; opacity?: number };
+
+/** Gradients, as the stops of an SVG gradient. */
+export const gradients = {
+  welcome: [
+    { offset: 0, color: '#FFFFFF' },
+    { offset: 0.34, color: '#F4DFD8' },
+    { offset: 0.75, color: '#B9D2C9' },
+    { offset: 1, color: '#B9D2C9', opacity: 0 },
+  ],
+  labelSwatch: [
+    { offset: 0, color: '#E9E1D4' },
+    { offset: 0.55, color: '#D9CFC0' },
+    { offset: 1, color: '#CFC3B2' },
+  ],
+} satisfies Record<string, GradientStop[]>;
 
 export const fonts = {
   display: 'InstrumentSerif_400Regular', // headings at 24pt and up only: it's thin

@@ -59,6 +59,6 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     paddingHorizontal: space.md,
     gap: space.xs,
-    backgroundColor: '#F4F8F6',
+    backgroundColor: colors.primaryWash,
   },
 });

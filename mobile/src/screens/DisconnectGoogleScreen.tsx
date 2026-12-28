@@ -117,6 +117,6 @@ const styles = StyleSheet.create({
     borderColor: colors.line,
     backgroundColor: colors.surface,
   },
-  dot: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: '#BFB6A8', marginTop: 1 },
+  dot: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: colors.radioRing, marginTop: 1 },
   flex: { flex: 1, gap: 2 },
 });
