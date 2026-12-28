@@ -28,8 +28,7 @@ module.exports = defineConfig([
     rules: {
       'no-restricted-syntax': [
         'error',
-        // No {m,n} quantifier: ESLint splits a selector on its commas.
-        { selector: 'Literal[value=/^#[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]+$/]', message: COLOUR_MESSAGE },
+        { selector: 'Literal[value=/^#[0-9a-fA-F]{3,8}$/]', message: COLOUR_MESSAGE },
         { selector: 'Literal[value=/^(rgb|hsl)a?\\(/]', message: COLOUR_MESSAGE },
       ],
     },
