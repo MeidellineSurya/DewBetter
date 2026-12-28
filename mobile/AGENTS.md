@@ -21,13 +21,13 @@ npx expo-doctor             # diagnose dependency and config issues
 npx expo install --fix      # fix incompatible package versions
 ```
 
-Run lint and typecheck before declaring any task done.
+Run lint and typecheck before declaring any task done. Lint also checks colours, the router and network calls (`DECISION_LOG.md` D-072), and each message says how to fix the problem.
 
 ## Navigation & Routing
 
-- This project uses **React Navigation**, not Expo Router (see `DECISION_LOG.md` D-008 at the repo root). Do not add `expo-router` or a `src/app/` routes folder.
+- This project uses **React Navigation** (`DECISION_LOG.md` D-008 at the repo root); lint rejects `expo-router` imports, and there's no `src/app/` routes folder.
 - Every navigator and screen is declared in `App.tsx`. Route params are typed in `src/navigation/types.ts`; add new routes there first.
-- Screens live in `src/screens/`, shared components in `src/components/`, API calls in `src/api/`.
+- Screens live in `src/screens/` and shared components in `src/components/`.
 - Docs: https://reactnavigation.org/docs/getting-started
 
 ## Building with EAS

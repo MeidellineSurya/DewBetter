@@ -1346,3 +1346,31 @@ Every non-trivial architecture decision, the alternatives rejected, and why. Ent
     - **Run each week under several harmless variants of the prompt and compare finish rates:** several times the CI time.
     - **Give the gate more replies than the app:** it would then test a setting the app doesn't ship.
     - **Make the six-product week finish with fewer replies:** a change to the planner itself, to be measured on its own.
+
+## D-072 — Rules a machine can check are checks, not prose
+
+- **Date / phase:** 2026-12-28 · after Phase 12 · **Accepted**
+- **Why:** from Lauren Tan's talk "All Code Is Slop (Except Mine)" (AI Engineer CODE 2026). An agent can skip a line in an AGENTS.md or in this log, but not a check that fails. So a rule a machine can check becomes a check, with a message that says what to do instead. Prose stays for judgment calls.
+  - **What showed it here:** D-046 says every component reads its colours from `mobile/src/theme.ts`. 44 colours in 20 files didn't.
+- **What's checked, and where:**
+  - **Colours only in `theme.ts`** (D-046): `no-restricted-syntax` in `mobile/eslint.config.js`, on any `#` hex, `rgb()`, `rgba()`, `hsl()` or `hsla()` string outside the theme. The 44 moved into the theme as named tokens with the same values, and two gradients into a new `gradients` export, so nothing looks different.
+  - **No Expo Router** (D-008): `no-restricted-imports` on `expo-router` and its subpaths.
+  - **Calls to the API only through `src/api/`:** `no-restricted-globals` on `fetch` outside `src/api/`. `request()` in `client.ts` handles the base URL, sign-in tokens and their refresh (D-017), timeouts and errors.
+  - **The MCP server imports only the ingredient code** (D-064): `backend/scripts/check_boundaries.py` holds an allowlist of the `app` modules it may import, and `tests/test_boundaries.py` runs it in CI. An import of accounts, Google, the planner, the API or the user models fails, naming the line and D-064.
+  - **Every message says what's wrong, how to fix it, and which decision it comes from,** because the one reading it is often an agent in the middle of a change.
+- **When they run:**
+  - **CI** runs all of them, in the existing lint and test steps.
+  - **A Claude Code hook** (`.claude/settings.json`, `.claude/hooks/check-edited-file.sh`) runs the matching one on each file an agent edits: ESLint for app files, Ruff and the boundary check for backend files, Ruff for `ml/`. The agent sees a failure straight away instead of in CI. The hook says nothing when the file passes or the tools aren't installed, and leaves formatting to CI, because rewriting a file under the agent would break its next edit.
+- **The order:** the rule first, so no new cases appear; then the old cases cleaned up, so it passes on today's code; then CI and the hook; then the prose. `mobile/AGENTS.md` loses the lines the checks now enforce.
+- **Rejected:**
+  - **Banning `useEffect`,** as the talk's team did: 11 uses here, and no sign they cause trouble.
+  - **Removing comments,** as the talk suggests: here they give reasons and cite decisions, which a check can't.
+  - **Formal methods** (TLA+, Lean): nothing here has the kind of concurrency or algorithm that would repay them.
+  - **Ruff's banned-api for the boundary:** it lists what's forbidden, and "holds no one's data" needs a list of what's allowed.
+  - **import-linter:** a new dependency for one boundary.
+  - **One hook for every repository on the Mac:** each runs its checks differently.
+- **Limits:**
+  - **Only direct imports are checked.** What `app.ingredients` imports in turn isn't. Postgres still keeps the MCP server read-only (D-064).
+  - **Not caught:** named colours (`'white'`), colours built in template strings, and `globalThis.fetch`.
+  - **The demo** (`app/demo`, D-071) gets its own boundary in `check_boundaries.py` once it's merged.
+  - **The hook runs only in Claude Code,** so CI is the gate.
