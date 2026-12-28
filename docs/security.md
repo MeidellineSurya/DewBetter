@@ -1,6 +1,6 @@
 # Security
 
-What DewBetter protects, how, and what it doesn't do yet. Phase 11 ("security pass") checked every item here; the decisions behind them are DECISION_LOG.md D-057 to D-060, and D-064 for the MCP server. Each claim below has a test, named in brackets.
+What DewBetter protects, how, and what it doesn't do yet. Phase 11 ("security pass") checked every item here but the public demo, which came after it; the decisions behind them are DECISION_LOG.md D-057 to D-060, D-064 for the MCP server, and D-071 for the public demo. Each claim below has a test, named in brackets.
 
 ## What's stored, and how it's protected
 
@@ -95,6 +95,25 @@ Other agents, such as Claude Code or Claude Desktop, can call DewBetter's ingred
 - **Logs:** stderr only, one line per call: the tool, the outcome, the time and counts. Never the ingredient text, names or the profile that was passed in.
 - **No secrets in `.mcp.json`:** it's committed. The server reads `DATABASE_URL` from `backend/.env`, like the API. Claude Code asks before starting a project's server for the first time.
 
+## The public demo
+
+A small web page with the ingredient check, for anyone, with no account (`backend/app/demo/`, D-071). The risk is strangers on the internet, so the demo holds nothing worth taking and can't reach what the full app holds. It isn't online yet: the checks marked *on the server* are done once the server exists.
+
+- **Its own small app, not the API:** the page, `/check`, `/health` and its static files, and nothing else, not even the API docs (`test_the_demo_has_only_its_own_routes`). With no accounts, it runs as `APP_ENV=demo`, with no signing secret or encryption keys, and the full API refuses to start in that environment (`test_the_full_api_refuses_to_start_in_the_demo_environment`). Its code may import only the ingredient check, the photo reading and the limits (`scripts/check_boundaries.py`, `test_the_demo_cant_reach_for_anyones_data`).
+- **Read-only, enforced by Postgres:** it connects as its own role, `dewbetter_reader`. That role can read the two ingredient tables and nothing else: no writes, no temporary tables, none of the tables that hold people's data, and its sessions are read-only by default (`test_reader_role.py`).
+- **Nothing kept:** a photo and a pasted list stay in memory for one request. An upload over 1 MB is spooled to `/tmp`, which in the container is held in memory. The skin answers are used for one answer. Uvicorn's access log is off, Caddy keeps no access log, and Postgres never writes a failing statement's text to its log. Nothing a visitor sends is logged (`test_nothing_a_visitor_sends_is_logged`). The page says so.
+- **Limits** (`test_limits.py`, `test_app.py`), refused with 429, `Retry-After` and the page:
+
+  | Who | Per minute |
+  |---|---|
+  | One visitor | 60 requests, 10 checks, 5 photo checks |
+  | Everyone together | 120 checks, 20 photo checks |
+
+  A visitor's own limits are counted first, so their refused retries don't use up everyone else's. The API's upload limits apply: a photo up to 10 MB, a list up to 10,000 characters. The model reads one photo at a time. A photo waits at most 5 s for it, then the rule-based splitter reads the label and the page says so. The model has 20 s and Tesseract 30 s.
+- **Real addresses reach the limits:** Caddy adds the visitor's address to `X-Forwarded-For`, and uvicorn believes that header only from Caddy's fixed address on the demo's network. A visitor's own made-up header can't make them someone else (`test_a_visitor_cant_change_who_they_are_with_a_forwarded_header`, `test_a_forwarded_header_from_anyone_but_caddy_is_ignored`).
+- **The page:** Jinja2 escapes everything shown, including text read from a photo (`test_what_a_visitor_sends_is_shown_as_text_never_as_html`). The Content-Security-Policy allows only the page's own CSS, script and images: no inline scripts or styles, nothing from other sites, forms that post only to the page itself, and no framing (`test_the_page_loads_nothing_the_security_policy_would_block`). Responses send `Referrer-Policy: no-referrer`, and links to other sites have `rel="noopener noreferrer"`.
+- **The server** (`infra/demo/compose.yaml`): only Caddy is published, on TCP 80 and 443. Postgres and Ollama have no published port and sit on a network with no route out, and the app's filesystem is read-only. The cloud firewall opens 80, 443 and SSH. The secrets are in `infra/demo/.env` on the server, written there by `make-env.sh`, never in git. *On the server:* an outside port scan, and a check that SSH refuses passwords.
+
 ## Scanners
 
 Run with `make audit`. Results on 2026-12-23. A few advisories are accepted, each with its reason, where the code they affect never runs on people's data and no compatible fix exists yet. Each is removed as soon as a fix ships.
@@ -114,4 +133,5 @@ Run with `make audit`. Results on 2026-12-23. A few advisories are accepted, eac
 - **The development setup has no HTTPS.** It runs on this Mac only (`localhost`). A deployment needs HTTPS in front, and Google requires it for connecting on a real phone.
 - **No security event log**, such as failed sign-ins over time, beyond the access log.
 - **The MCP server's read-only setting is on its connection, not a separate database role.** Code in the server could turn it off; a caller can't, because no tool runs SQL it's sent. A role with only `SELECT` on the ingredient tables would be stronger, and is the next step if the server is ever run for other people.
+- **The demo's limits are counted in its one process,** like the API's, so a restart resets them. It runs as a single process, so one count covers every visitor.
 - **The MCP server has no sign-in.** It holds no one's data and runs only as a local child process of its client. Serving it over HTTP would need OAuth first.
