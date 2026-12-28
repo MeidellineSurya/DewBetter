@@ -45,3 +45,6 @@ htmlcov/
 
 # Local AI quality gate and mutant reports (backend/evals/, D-066)
 backend/evals/out/
+
+# The demo server's copy of the cleanup model (infra/demo/compose.yaml): 500 MB, never in git.
+infra/demo/model/

@@ -1,0 +1,10 @@
+# The demo image (infra/demo/Dockerfile) is built from backend/. Only what it needs goes in, so
+# .env, .venv, tests and caches never reach the build. Everything is left out, then let back in.
+*
+!requirements.txt
+!alembic.ini
+!alembic/
+!app/
+!scripts/load_ingredients.py
+!data/cosing/
+**/__pycache__

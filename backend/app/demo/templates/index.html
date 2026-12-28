@@ -1,0 +1,305 @@
+{#- The sample photo's credit, wherever the photo is offered or shown (app/demo/SAMPLE_PHOTO.md). -#}
+{% macro sample_credit() -%}
+<p class="credit">Sample photo: a label from <a href="https://world.openbeautyfacts.org/product/1636088559001999" rel="noopener noreferrer">Open Beauty Facts</a>, <a href="https://world.openbeautyfacts.org/data" rel="noopener noreferrer">CC BY-SA</a>. A sticker in one corner is covered.</p>
+{%- endmacro %}
+{#- An icon from the sprite at the top of the body. Decorative: the words next to it say it. -#}
+{% macro icon(name, size="") -%}
+<svg class="i{% if size %} {{ size }}{% endif %}" aria-hidden="true" focusable="false"><use href="#i-{{ name }}"></use></svg>
+{%- endmacro %}
+{#- A source as a chip: the site, the short title, and the full title on hover. -#}
+{% macro source_link(source) -%}
+<a class="src" href="{{ source.url }}" rel="noopener noreferrer" title="{{ source.title }}"><b>{{ source.chip }}</b> {{ source.short }} <span aria-hidden="true">↗</span></a>
+{%- endmacro %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>DewBetter: check a skincare label</title>
+  <meta name="description" content="Check a skincare ingredient list against DewBetter's rules, with the sources behind each flag.">
+  <link rel="stylesheet" href="/static/demo.css">
+  <script src="/static/demo.js"></script>
+</head>
+<body>
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3c3.5 4.2 6 7.5 6 10.5a6 6 0 0 1-12 0C6 10.5 8.5 7.2 12 3z"/></symbol>
+  <symbol id="i-avoid" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></symbol>
+  <symbol id="i-caution" viewBox="0 0 24 24"><path d="M12 4.2l8.3 14.8H3.7z"/><path d="M12 10v4.2M12 16.6v.2"/></symbol>
+  <symbol id="i-know" viewBox="0 0 24 24"><path d="M12 3c3.5 4.2 6 7.5 6 10.5a6 6 0 0 1-12 0C6 10.5 8.5 7.2 12 3z"/><path d="M12 12.5v3.5M12 9.8v.1"/></symbol>
+  <symbol id="i-pair" viewBox="0 0 24 24"><circle cx="9" cy="12" r="5.5"/><circle cx="15" cy="12" r="5.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-q" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" stroke-dasharray="3 2.4"/><path d="M9.7 9.6a2.4 2.4 0 1 1 3.3 2.2c-.7.3-1 .8-1 1.5v.3M12 16.6v.2"/></symbol>
+  <symbol id="i-na" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" stroke-dasharray="1 3"/><path d="M8.5 12h7"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></symbol>
+  <symbol id="i-me" viewBox="0 0 24 24"><circle cx="12" cy="9" r="3.6"/><path d="M5 20c1.3-3.6 4-5 7-5s5.7 1.4 7 5"/></symbol>
+  <symbol id="i-photo" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M5 17l4.5-4.5 3 3 2-2L19 17"/></symbol>
+  <symbol id="i-type" viewBox="0 0 24 24"><path d="M5 7V5h14v2M12 5v14M9 19h6"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 4c.6 3.8 2.2 5.4 6 6-3.8.6-5.4 2.2-6 6-.6-3.8-2.2-5.4-6-6 3.8-.6 5.4-2.2 6-6z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5.5" y="10.5" width="13" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 5h5a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H5zM19 5h-5a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h5z"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 9V5h4M16 5h4v4M20 15v4h-4M8 19H4v-4M8 10h8M8 14h5"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 7h11M9 12h11M9 17h11M4.5 7h.01M4.5 12h.01M4.5 17h.01"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/></symbol>
+  <symbol id="i-gh" viewBox="0 0 24 24"><path d="M9 19c-4 1.3-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></symbol>
+</svg>
+<a class="skip" href="#check">Skip to the checker</a>
+
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand serif" href="/">{{ icon("drop", "brand-drop") }}DewBetter</a>
+    <nav aria-label="Page">
+      <a href="#how">How it works</a>
+      <a href="#about" class="opt">About the project</a>
+      <a href="https://github.com/MeidellineSurya/DewBetter" rel="noopener noreferrer">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="headline">
+    <div class="orb" aria-hidden="true"></div>
+    <div class="wrap grid">
+      <div class="pitch">
+        <h1 id="headline" class="serif">Read any skincare label. <em>See what matters for your skin.</em></h1>
+        <p class="lead">Photograph the ingredient list or paste it. DewBetter matches each name against the EU's CosIng database and flags what matters for your skin, with the source behind each flag.</p>
+        <p class="notice"><strong>Information, not medical advice.</strong> Nothing you send is stored or logged.</p>
+        <ul class="trust">
+          <li><span class="dot">{{ icon("book", "s") }}</span><div><b>Sources, not scores</b><span>Every flag cites the AAD, the FDA or EU law. Every pair cites the AAD or a published study.</span></div></li>
+          <li><span class="dot">{{ icon("eye", "s") }}</span><div><b>Honest about its guesses</b><span>A name matched by its spelling alone is shown as a guess, for you to confirm.</span></div></li>
+          <li><span class="dot">{{ icon("lock", "s") }}</span><div><b>Nothing is kept</b><span>Your photo, text and skin answers are used once, then forgotten.</span></div></li>
+        </ul>
+      </div>
+
+      <div class="card" id="check" aria-labelledby="check-heading">
+        <h2 id="check-heading" class="sr-only">Check a label</h2>
+        <form method="post" action="/check#results" enctype="multipart/form-data" data-max-bytes="{{ max_upload_mb * 1024 * 1024 }}">
+          <div class="tabs" role="tablist" aria-label="What to check">
+            {% if sample_available %}
+            <button type="button" role="tab" id="tab-sample" aria-controls="pane-sample" aria-selected="{{ 'true' if tab == 'sample' else 'false' }}" tabindex="{{ 0 if tab == 'sample' else -1 }}">{{ icon("spark", "s") }}<span>Sample<span class="tl"> label</span></span></button>
+            {% endif %}
+            <button type="button" role="tab" id="tab-photo" aria-controls="pane-photo" aria-selected="{{ 'true' if tab == 'photo' else 'false' }}" tabindex="{{ 0 if tab == 'photo' else -1 }}">{{ icon("photo", "s") }}<span>Photo</span></button>
+            <button type="button" role="tab" id="tab-text" aria-controls="pane-text" aria-selected="{{ 'true' if tab == 'text' else 'false' }}" tabindex="{{ 0 if tab == 'text' else -1 }}">{{ icon("type", "s") }}<span>Paste<span class="tl"> list</span></span></button>
+          </div>
+
+          {% if sample_available %}
+          <div class="pane{% if tab == 'sample' %} on{% endif %}" id="pane-sample" role="tabpanel" aria-labelledby="tab-sample">
+            <h3 class="pane-title">Try the sample label</h3>
+            <div class="sample">
+              <img class="thumb" src="/static/{{ 'sample-label-small.jpg' if sample_thumbnail else 'sample-label.jpg' }}" width="360" height="186" alt="The sample label: an ingredient list in white capitals on purple">
+              <div>
+                <p class="sample-title">No label to hand?</p>
+                <p class="small">Check a real label photo. It's read and checked the same way as yours.</p>
+              </div>
+            </div>
+            <button class="btn pri full" type="submit" name="source" value="sample">{{ icon("scan") }}Check the sample label</button>
+            {{ sample_credit() }}
+          </div>
+          {% endif %}
+
+          <div class="pane{% if tab == 'photo' %} on{% endif %}" id="pane-photo" role="tabpanel" aria-labelledby="tab-photo">
+            <h3 class="pane-title">A photo of the label</h3>
+            <label class="drop-zone">
+              {{ icon("photo", "big") }}
+              <span class="dz-words">Choose or drop a photo of the ingredient list</span>
+              <span class="small">JPEG, PNG or WebP, up to {{ max_upload_mb }} MB. Fill the frame with the list.</span>
+              <input id="photo" name="photo" type="file" accept="image/*">
+            </label>
+            <button class="btn pri full" type="submit" name="source" value="photo">{{ icon("scan") }}Check the photo</button>
+          </div>
+
+          <div class="pane{% if tab == 'text' %} on{% endif %}" id="pane-text" role="tabpanel" aria-labelledby="tab-text">
+            <h3 class="pane-title">Or paste the list</h3>
+            <label class="field" for="ingredients">The ingredients, as printed on the label</label>
+            <textarea id="ingredients" name="ingredients" rows="5" maxlength="{{ max_text }}" placeholder="Aqua, Glycerin, Niacinamide, Retinol">{{ filled.ingredients }}</textarea>
+            <button class="btn pri full" type="submit" name="source" value="text">{{ icon("list") }}Check the list</button>
+          </div>
+
+          <p class="status" role="status" hidden></p>
+
+          <details class="prof" id="profile"{% if lens %} open{% endif %}>
+            <summary>{{ icon("me", "s") }}<span class="prof-name">Your skin <span class="quiet">(optional)</span></span><span class="lens">{{ lens or "Not set" }}</span>{{ icon("down", "s chev") }}</summary>
+            <p class="small">Some flags only show for some skin. This is used for one answer, then forgotten.</p>
+            <fieldset class="fs">
+              <legend>Skin type</legend>
+              <label class="chip"><input type="radio" name="skin_type" value=""{% if not filled.skin_type %} checked{% endif %}><span>Not sure</span></label>
+              {% for value, words in skin_types %}
+              <label class="chip"><input type="radio" name="skin_type" value="{{ value }}"{% if filled.skin_type == value %} checked{% endif %}><span>{{ words }}</span></label>
+              {% endfor %}
+            </fieldset>
+            <fieldset class="fs">
+              <legend>About your skin</legend>
+              <label class="chip"><input type="checkbox" name="sensitive" value="yes"{% if filled.sensitive %} checked{% endif %}><span>Sensitive</span></label>
+              {% for value, words in concerns %}
+              <label class="chip"><input type="checkbox" name="concerns" value="{{ value }}"{% if value in filled.concerns %} checked{% endif %}><span>{{ words }}</span></label>
+              {% endfor %}
+            </fieldset>
+          </details>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  {#- Shown by demo.js while the answer is on its way. No made-up progress: the page can't know it. -#}
+  <div class="wrap">
+    <div class="reading" id="reading" hidden>
+      <div class="dropw" aria-hidden="true">
+        <span class="ring"></span><span class="ring later"></span>
+        <svg class="dew" viewBox="0 0 24 24" focusable="false"><path d="M12 3c3.5 4.2 6 7.5 6 10.5a6 6 0 0 1-12 0C6 10.5 8.5 7.2 12 3z"/></svg>
+      </div>
+      <p class="serif reading-title" id="reading-title">Reading your label…</p>
+      <p class="small" id="reading-hint"></p>
+    </div>
+  </div>
+  <p class="sr-only" id="live" role="status"></p>
+
+  {% if error or result %}
+  <section class="wrap results" id="results" aria-labelledby="results-heading">
+    {% if error %}
+    <div class="err">
+      {{ icon("caution") }}
+      <div>
+        <h2 id="results-heading" class="err-title">Nothing was checked</h2>
+        <p class="error" role="alert">{{ error }}</p>
+      </div>
+    </div>
+    {% else %}
+    <div class="rhead">
+      <div>
+        <p class="sect">Results for {% if checked == "sample" %}the sample label{% elif checked == "photo" %}your photo{% else %}your list{% endif %}</p>
+        <h2 id="results-heading" class="serif">What matters for your skin</h2>
+      </div>
+      <a class="btn sec" href="#check">Check another label</a>
+    </div>
+
+    <div class="strip">
+      {% for count in result.strip %}
+      <a class="pill {{ count.level }}" href="#flag-{{ count.level }}">{{ icon(count.level, "s") }}{{ count.words }}</a>
+      {% endfor %}
+      {% if result.recognised and not result.flags %}
+      <span class="pill nu">{{ icon("check", "s") }}No flags</span>
+      {% endif %}
+      {% if result.never_together %}
+      <a class="pill nu" href="#pairs">{{ icon("pair", "s") }}{{ result.never_together|length }} never together</a>
+      {% endif %}
+      <span class="pill nu" id="recognised" data-sure="{{ result.sure }}" data-total="{{ result.label|length }}" data-guesses="{{ result.guesses }}">{{ result.sure }} of {{ result.label|length }} recognised{% if result.guesses %} · {{ result.guesses }} to confirm{% endif %}</span>
+    </div>
+    <p class="note">{{ icon("me", "s") }}<span>{% if lens %}Read for: {{ lens }}.{% else %}Read with no skin answers, so only the flags for everyone show.{% endif %} <a href="#profile">Change</a></span></p>
+
+    <div class="cols">
+      <div>
+        <h3 class="sect">Flags for this profile</h3>
+        {% if not result.recognised %}
+        <p class="err">None of the names read were found in the CosIng database, so nothing could be checked. For a photo, try a closer, sharper one of just the ingredient list, or paste the list.</p>
+        {% else %}
+        {% for flag in result.flags %}
+        <details class="flag {{ flag.level }}"{% if flag.anchor %} id="{{ flag.anchor }}"{% endif %}{% if loop.first %} open{% endif %}>
+          <summary>
+            <span class="fi">{{ icon(flag.level) }}</span>
+            <span class="fh"><span class="lv">{{ flag.severity_words }}</span><span class="ft">{{ flag.title }}</span></span>
+            {{ icon("down", "chev") }}
+          </summary>
+          <div class="fb">
+            <p>{{ flag.message }}</p>
+            <div class="meta"><span>Found on the label:</span>{% for name in flag.ingredients %}<span class="tag">{{ name }}</span>{% endfor %}</div>
+            <p class="why">{{ icon("me", "s") }}{{ flag.because }}</p>
+            <div class="meta"><span>Source{% if flag.sources|length > 1 %}s{% endif %}:</span>{% for source in flag.sources %}{{ source_link(source) }}{% endfor %}</div>
+          </div>
+        </details>
+        {% else %}
+        <p class="clear">No flags for this profile. That doesn't mean the product suits you: DewBetter only checks the rules it has.</p>
+        {% endfor %}
+
+        {% if result.never_together %}
+        <h3 class="sect" id="pairs">Never together</h3>
+        {% for pair in result.never_together %}
+        <details class="flag pair">
+          <summary>
+            <span class="fi">{{ icon("pair") }}</span>
+            <span class="fh"><span class="lv">{{ pair.kind_words }}</span><span class="ft">{{ pair.ingredients|join(" and ") }}</span></span>
+            {{ icon("down", "chev") }}
+          </summary>
+          <div class="fb">
+            <p>{{ pair.reason }}</p>
+            {% if pair.interpretation %}<p class="interpretation">{{ pair.interpretation }}</p>{% endif %}
+            <div class="meta"><span>Source:</span>{% if pair.source.url %}{{ source_link(pair.source) }}{% else %}<span>{{ pair.source.text }}</span>{% endif %}</div>
+          </div>
+        </details>
+        {% endfor %}
+        {% endif %}
+        {% endif %}
+      </div>
+
+      <div>
+        <h3 class="sect">All {{ result.label|length }} ingredients, in label order</h3>
+        {% if checked == "sample" %}
+        <figure class="checked-sample">
+          <img src="/static/sample-label.jpg" width="2603" height="1347" alt="The sample label that was checked">
+          <figcaption>{{ sample_credit() }}</figcaption>
+        </figure>
+        {% endif %}
+        <ol class="ings" role="list">
+          {% for name in result.label %}
+          {% if name.inci_name is none %}
+          <li class="ing none"><span class="num">{{ loop.index }}</span>{{ icon("na", "s") }}<span class="n">{{ name.on_label }}</span><span class="nr">Not recognized</span></li>
+          {% elif name.guess %}
+          <li class="ing guess" tabindex="-1"><span class="num">{{ loop.index }}</span>{{ icon("q", "s") }}<span class="n">{{ name.on_label }}<span class="gq">Read as {{ name.inci_name }}?</span></span><button type="button" class="yes" data-inci="{{ name.inci_name }}" hidden>Yes, {{ name.inci_name|capitalize }}</button></li>
+          {% else %}
+          {#- The standard name only when the label says something else: Fragrance → PARFUM, not Aqua → AQUA. -#}
+          <li class="ing"><span class="num">{{ loop.index }}</span>{{ icon("check", "s") }}<span class="n">{{ name.on_label }}</span>{% if name.on_label|upper == name.inci_name %}<span class="sr-only">recognised</span>{% else %}<span class="inci"><span class="sr-only">recognised as </span>{{ name.inci_name }}</span>{% endif %}</li>
+          {% endif %}
+          {% endfor %}
+        </ol>
+        {% if result.unrecognised %}
+        <p class="note">{{ icon("na", "s") }}<span>Names not found in the CosIng database weren't checked.</span></p>
+        {% endif %}
+        <p class="note">{{ icon("book", "s") }}<span>{% if result.read_by == "model" %}Read from the photo by the label-reading model, then matched to the EU's CosIng database.{% else %}{{ result.why_splitter }}{% endif %} Checked in {{ result.took }}.</span></p>
+      </div>
+    </div>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  <section class="band how" id="how" aria-labelledby="how-heading">
+    <div class="wrap">
+      <h2 id="how-heading" class="serif">From a label to sourced flags</h2>
+      <ol class="steps" role="list">
+        <li class="step"><span class="k">{{ icon("scan") }}</span><h3>Read the photo</h3><p>Tesseract reads the label's text on the server. No barcode needed, so it works on any product with a printed list.</p></li>
+        <li class="step"><span class="k">{{ icon("list") }}</span><h3>Tidy it into a list</h3><p>A small model fine-tuned for DewBetter turns the raw text into one ingredient per line. If the model is slow or down, a rule-based splitter does it, and the answer says which one did.</p></li>
+        <li class="step"><span class="k">{{ icon("db") }}</span><h3>Match and flag</h3><p>Each name is matched against about 30,000 ingredients in the EU's CosIng database, then checked against {{ rule_count }} written rules, each with its sources.</p></li>
+      </ol>
+      <p class="small how-note">A pasted list skips the first two steps: the splitter reads it. Every answer says how long it took.</p>
+    </div>
+  </section>
+
+  <section class="band about" id="about" aria-labelledby="about-heading">
+    <div class="wrap grid">
+      <div>
+        <h2 id="about-heading" class="serif">A small slice of a bigger app</h2>
+        <p>This is a small demo of DewBetter's ingredient check. The app also plans weekly routines; that part isn't here. <a href="https://github.com/MeidellineSurya/DewBetter" rel="noopener noreferrer">The code is on GitHub.</a></p>
+        <p class="quiet">DewBetter never scores a product or calls it safe. It says what its sources say, shows what it guessed, and lets you correct it.</p>
+        <div class="links">
+          <a class="btn pri" href="https://github.com/MeidellineSurya/DewBetter" rel="noopener noreferrer">{{ icon("gh") }}See the code on GitHub</a>
+          <a class="btn sec" href="#check">Try a check</a>
+        </div>
+      </div>
+      <ul class="facts" role="list">
+        <li class="fact"><b>~30,000</b><span>EU CosIng ingredients to match against</span></li>
+        <li class="fact"><b>{{ rule_count }}</b><span>written rules, each with its sources</span></li>
+        <li class="fact"><b>0</b><span>scores: each flag cites its source instead</span></li>
+        <li class="fact"><b>0</b><span>photos, lists or skin answers kept</span></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap grid">
+    <p><strong>Information, not medical advice.</strong> DewBetter flags ingredients by its own written rules, each with its source. It can't tell you whether a product is right for your skin. A dermatologist or pharmacist can.</p>
+    <p><strong>Nothing is kept.</strong> Your photo, your text and your skin profile are used for this one answer and then forgotten. They aren't stored or logged.</p>
+    <p>Ingredient names: contains data from the European Commission's <a href="https://ec.europa.eu/growth/tools-databases/cosing/" rel="noopener noreferrer">CosIng database</a>, © European Union, reused under <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer">CC BY 4.0</a>. <a href="https://github.com/MeidellineSurya/DewBetter/blob/main/backend/data/cosing/README.md" rel="noopener noreferrer">The changes</a> are listed with the snapshot. CosIng is an information tool, not a legal reference.</p>
+  </div>
+</footer>
+</body>
+</html>

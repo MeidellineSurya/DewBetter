@@ -6,7 +6,7 @@
 #   brew services start postgresql@17
 #
 # Creates:
-#   role      dewbetter (password "dewbetter", dev only)
+#   role      dewbetter (password "dewbetter", dev only; may create roles, for one test)
 #   database  dewbetter       used by the running API
 #   database  dewbetter_test  used by database tests from Phase 2 on
 set -euo pipefail
@@ -49,6 +49,8 @@ if [[ -z "$(psql_admin -c "SELECT 1 FROM pg_roles WHERE rolname = 'dewbetter'")"
 else
   echo "Role dewbetter already exists"
 fi
+# The public demo's read-only role test creates and drops a role (D-071).
+psql_admin -c "ALTER ROLE dewbetter CREATEROLE"
 
 for db in dewbetter dewbetter_test; do
   if [[ -z "$(psql_admin -c "SELECT 1 FROM pg_database WHERE datname = '$db'")" ]]; then

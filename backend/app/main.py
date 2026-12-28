@@ -26,6 +26,12 @@ from app.security.middleware import BodySizeLimit, limit_everything, redact_acce
 
 def create_app() -> FastAPI:
     """Build the app. A factory, so tests can create a fresh app with its own overrides."""
+    if get_settings().app_env == "demo":
+        # The demo runs without a signing secret or encryption keys (D-071), which this API
+        # needs for its accounts and stored notes.
+        raise RuntimeError(
+            "The full API can't run as APP_ENV=demo. Run the demo app, app.demo.main, instead."
+        )
     developing = get_settings().app_env in ("dev", "test")
     # The interactive docs list every route and schema: useful while developing, a map for an
     # attacker in a deployment.

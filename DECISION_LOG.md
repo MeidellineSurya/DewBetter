@@ -1347,6 +1347,56 @@ Every non-trivial architecture decision, the alternatives rejected, and why. Ent
     - **Give the gate more replies than the app:** it would then test a setting the app doesn't ship.
     - **Make the six-product week finish with fewer replies:** a change to the planner itself, to be measured on its own.
 
+## D-071 — A public demo: the ingredient check only, on one Oracle Always Free Arm server
+
+- **Date / phase:** 2026-12-26 · after Phase 12 · **Accepted**
+- **The need:** a link to send with job applications that strangers can use without an account. Working and honest matter more than size. The budget is $0: nothing that can bill, including trials that turn into paid plans.
+- **What it does, and nothing else:**
+  - A web page: upload a label photo, paste a list, or try a sample photo, optionally with a skin profile, and see the flags with their sources. It says which reader read the label: the fine-tuned model, or the splitter and why.
+  - Later, after the page is approved: a Telegram bot that does the same check.
+  - No accounts, saved products, planner, Google Calendar or MCP. The existing API isn't exposed.
+- **How it's built:** a separate small FastAPI app, `backend/app/demo/`, that reuses `prepare_image`, `extract_text`, `clean_ocr_text` and the MCP server's checks. The matching, rules and planner aren't copied or changed.
+  - **A pasted list** goes to `check_ingredients`, which splits it.
+  - **The model's list** goes to `check_names`, the same check for a list that's already split, as the app's own scans do. The plan was to join it with commas and let `check_ingredients` split it again. A check of all 30,384 CosIng names found 62 that come apart that way, such as `N,N-DIMETHYL-P-PHENYLENEDIAMINE`. So `check_ingredients` now splits, then calls `check_names`.
+- **Where it runs:** one Oracle Cloud Always Free Arm server (VM.Standard.A1.Flex), with Docker Compose running the app, Postgres 17 with the CosIng data, Ollama with `dewbetter-cleanup:q8_0`, and Caddy for HTTPS.
+  - **Oracle's limits,** read on 2026-12-26 from its Always Free Resources page: 2 OCPUs and 12 GB of A1 in total; 200 GB of boot and block volumes; Always Free servers only in the home region; 10 TB a month outbound. A tenancy over the A1 limit has its A1 servers disabled, then deleted after 30 days.
+  - **Every image has an arm64 build:** `postgres:17`, `ollama/ollama:0.40.18`, `caddy:2`, `python:3.12-slim-bookworm`.
+  - **Size: 2 OCPUs and 6 GB.** Memory measured on the M5: the model 594 MB loaded, the app with its matcher 240 MB at peak, Tesseract 55 MB during a scan. With Postgres, Caddy and the system, about 2 GB in all, to be measured on the server.
+  - **Why 2 OCPUs:** the model runs on the CPU there, and on 1 it would often miss its 20-second timeout.
+  - **Why 6 GB, not 12: Oracle's idle rule.** Oracle may reclaim a server if, over 7 days, its 95th-percentile CPU, its network and (A1 only) its memory are all under 20%. A demo's CPU and network will almost always be under 20%, so memory decides. About 2 GB is 17% of 12 GB, so the server would count as idle, and 33% of 6 GB, so it wouldn't. The model stays loaded, which also keeps the first scan fast. How Oracle measures memory isn't documented, so its own metric is checked after a few days. A tested one-command rebuild is kept either way.
+- **Staying at $0:** only resources the console marks Always Free-eligible; the account is never upgraded to Pay As You Go. HTTPS certificates come from Let's Encrypt through Caddy, and Telegram's bot API is free.
+- **Safety:**
+  - The app's database role can only SELECT on `ingredients` and `ingredient_interactions`.
+  - Photos, ingredient text, profiles and Telegram messages are never stored or logged, and the page and the bot say so.
+  - Rate limits per visitor and overall, one model call at a time, the existing timeout and upload limits. When the model is busy, the splitter answers and the page says so.
+  - Only ports 80, 443 and SSH are open, and SSH takes keys only. Postgres and Ollama are on an internal network.
+  - Secrets live only in an env file on the server.
+- **`APP_ENV=demo`:** the shared settings refuse to start outside dev and test without a JWT signing secret and encryption keys, which protect accounts and stored notes. The demo has neither, so `demo` is an environment where those two aren't required, and the full API refuses to start in it.
+- **Rejected:**
+  - **Exposing the existing API, or a cut-down copy of it:** accounts and stored data that the demo doesn't need, and a bigger attack surface.
+  - **12 GB of memory:** by Oracle's rule, normal use would look idle.
+  - **Generating load to stay above the idle thresholds:** it works against the rule's purpose. Rebuilding is the answer if the server is reclaimed.
+  - **Render:** its servers asked for a card.
+  - **Vercel as the first choice:** no Tesseract and no long-running Ollama in its functions. It stays plan B, with pasted lists and the splitter only, if Oracle refuses the card or has no capacity.
+  - **Running the demo as `APP_ENV=dev`:** it would look like a development server, and allow things a deployment shouldn't.
+  - **A bot in its own process:** it would load a second matcher and could call the model while the page does. In the demo app's process it shares the limits, the one-at-a-time model and the read-only role.
+  - **A bot webhook:** it needs an inbound route. Long polling needs none.
+- **Built so far (2026-12-27), run in Docker on the Mac; the server isn't created yet:**
+  - **The page:** Jinja2 templates, which escape everything by default (Jinja2 3.1.6 added). It works without its small script, which adds the tabs, checks a photo's size before upload and shows that it's checking. The page loads nothing from other sites.
+  - **Limits:** per visitor, 60 requests, 10 checks and 5 photo checks a minute; for everyone together, 120 checks and 20 photo checks a minute. A visitor's own limits are counted first, so their refused retries can't use up everyone else's.
+  - **Health:** `/health` checks AQUA, RETINOL, GLYCOLIC ACID and expects 3 recognised and 1 never-together pair, so it goes through the matcher, the rules and the database. Otherwise it answers 503 and says which part failed.
+  - **Sample photo:** Open Beauty Facts product 1636088559001999, credited on the page as CC BY-SA, with an importer's sticker covered because it showed part of a name (`backend/app/demo/SAMPLE_PHOTO.md`). All 60 evaluation photos were run through the demo's check in its container. This was the one the model read in full that shows a flag with no profile.
+  - **Compose:** Postgres and Ollama on a network with no route out; the app on a read-only filesystem with `/tmp` in memory. A one-off `setup` service runs the migrations, the loader and the read-only role, so the passwords never pass through a shell. TCP only, no HTTP/3, so the firewall opens just 80 and 443.
+  - **Found in the try-out:** `CLEANUP_KEEP_ALIVE: "-1"` made Ollama refuse every request (`missing unit in duration`), so every photo quietly fell back to the splitter. It's `-1m` now. The page had said the model "isn't running", which wasn't true, so a failed request now reads "couldn't answer".
+  - **Measured in Docker on the Mac,** CPU only, so not the server's numbers: photos the model read took 1.8 to 7.2 s, and a pasted list about 7 ms. Memory: the app 213 MiB, Postgres 53 MiB, Caddy 11 MiB, and the model 763 MB loaded on the CPU (594 MB on the M5's GPU).
+  - **Oracle:** the account is Free Tier with no payment method on file. The home region is US West (Phoenix), one of the five of Oracle's 45 regions with three availability domains, which gives three chances at free capacity. On 2026-12-27 the A1 shape was out of capacity in all three; retrying. On 2026-12-28 a retry made an AMD E2.1.Micro (1 GB) instead, as the form had reset the shape; it isn't used.
+- **The page's redesign (2026-12-28),** to the "Dew & Ink" mock: a green band with the checker beside it, tabs for the sample label (open first, so no photo is needed), a photo and a pasted list, the skin answers as chips, and the answer as a strip of counts, flags that open to their message and sources, and every name in label order.
+  - **Every name in label order:** the check now runs in two halves, `match_names` then `check_entries`, so the page can see how each name matched. One matched by spelling alone (fuzzy) shows as "Read as X?" with a Yes, as in the app. The Yes only changes the screen: the guess was already checked, and nothing is sent.
+  - **Fonts:** the visitor's own. A book serif for headings (New York on Apple devices, else Iowan Old Style, Charter or Georgia), the system sans for text, and its monospace for INCI names. The mock's Instrument Serif, Figtree and DM Mono are under the SIL Open Font License and could be shipped, but would add font files, their licences and a `font-src` to the security policy, for a page that reads well without them.
+  - **Found while checking it in a browser:** an icon and the checker card shared the id `check`, so "Skip to the checker" pointed at a hidden icon; icons are now `i-…`, and a test fails if any id is used twice. And the browser kept an old copy of the script after a rebuild, because static files had no `Cache-Control`; they're now `no-cache`, so a browser checks again and an unchanged file costs a 304.
+  - **Rejected:** loading the fonts from Google Fonts (it would tell another site about every visit, and the security policy allows nothing from other sites); the mock's fixed sample result and its "1 to 4 seconds" (not measured on the server); its avoid-list box (the demo's check doesn't take one).
+- **Its import boundary (2026-12-28),** as D-072 planned: `backend/scripts/check_boundaries.py` lists what `app/demo` may import, and `tests/test_boundaries.py` runs it in CI. The list is what the demo already imports: the config and database session, the ingredient code, the MCP server's `checks` (not the server), the OCR code, the scan text limit, and the API's body size and rate limits. Accounts, Google, the agent and planner, the API's routes, the encryption and every model but `choices` stay out. Postgres's read-only role already stops it writing; this stops the code reaching for anyone's data in the first place.
+
 ## D-072 — Rules a machine can check are checks, not prose
 
 - **Date / phase:** 2026-12-28 · after Phase 12 · **Accepted**

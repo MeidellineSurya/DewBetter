@@ -49,3 +49,25 @@ def test_production_cannot_use_a_stand_in_for_google() -> None:
             encryption_keys=KEY,
             google_token_url="http://localhost:9000/token",
         )
+
+
+def test_the_demo_needs_no_jwt_secret_or_encryption_keys() -> None:
+    """The public demo stores nothing and has no accounts (D-071)."""
+    Settings(app_env="demo")
+
+
+def test_the_demo_still_cannot_use_a_stand_in_for_google() -> None:
+    with pytest.raises(ValidationError, match="Google's endpoints"):
+        Settings(app_env="demo", google_token_url="http://localhost:9000/token")
+
+
+def test_the_full_api_refuses_to_start_in_the_demo_environment(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Without a signing secret or encryption keys, the full API must not run as the demo."""
+    from app.config import get_settings
+    from app.main import create_app
+
+    monkeypatch.setattr(get_settings(), "app_env", "demo")
+    with pytest.raises(RuntimeError, match="APP_ENV=demo"):
+        create_app()

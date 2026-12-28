@@ -59,7 +59,14 @@ def _avoided(db: Session, avoid: Sequence[str]) -> list[AvoidedIngredient]:
 
 
 def _entries(db: Session, text: str, where: str = "that text") -> list[Entry]:
-    names = split_ingredient_list(text)
+    return match_names(db, split_ingredient_list(text), where)
+
+
+def match_names(db: Session, names: Sequence[str], where: str = "that list") -> list[Entry]:
+    """The names as label entries, in label order, each with its match (or None) and how it
+    matched. The first half of check_names; the demo uses it to show which names were only
+    guessed from their spelling (D-071)."""
+    names = [name for name in names if name.strip()]
     if not names:
         raise CheckError(
             f"No ingredients were found in {where}. Paste the list as printed on the label, "
@@ -121,7 +128,48 @@ def check_ingredients(
 ) -> dict[str, Any]:
     """One ingredient list: what was recognised, the flags for this profile, and the
     never-together pairs inside the list."""
-    entries = _entries(db, ingredients)
+    return check_entries(
+        db,
+        _entries(db, ingredients),
+        sensitive=sensitive,
+        skin_type=skin_type,
+        concerns=concerns,
+        avoid=avoid,
+    )
+
+
+def check_names(
+    db: Session,
+    names: Sequence[str],
+    *,
+    sensitive: bool = False,
+    skin_type: SkinType | None = None,
+    concerns: Sequence[SkinConcern] = (),
+    avoid: Sequence[str] = (),
+) -> dict[str, Any]:
+    """check_ingredients for a list already split into names, such as the cleanup model's.
+    Joining it with commas to split it again would break up the 62 CosIng names that have a
+    comma in them, like N,N-DIMETHYL-P-PHENYLENEDIAMINE (D-071)."""
+    return check_entries(
+        db,
+        match_names(db, names),
+        sensitive=sensitive,
+        skin_type=skin_type,
+        concerns=concerns,
+        avoid=avoid,
+    )
+
+
+def check_entries(
+    db: Session,
+    entries: list[Entry],
+    *,
+    sensitive: bool = False,
+    skin_type: SkinType | None = None,
+    concerns: Sequence[SkinConcern] = (),
+    avoid: Sequence[str] = (),
+) -> dict[str, Any]:
+    """The second half of check_names: entries already matched by match_names, checked."""
     flags = personalized_flags(
         entries, _profile(sensitive, skin_type, concerns), _avoided(db, avoid), get_rules()
     )
