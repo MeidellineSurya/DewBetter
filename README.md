@@ -69,12 +69,14 @@ The cleanup model is the bottleneck. Its slowest scans are repetition loops that
 ```
 backend/   FastAPI API, SQLAlchemy + Alembic, latency metrics. app/ingredients/ is the matching engine;
            data/cosing/ holds the ingredient data snapshot; app/agent/ is the routine planner;
-           app/mcp_server/ is the read-only MCP server; evals/ is the AI quality gate and its test sets.
+           app/mcp_server/ is the read-only MCP server; app/demo/ is the public demo's web page;
+           evals/ is the AI quality gate and its test sets.
 mobile/    Expo (React Native, TypeScript) app
 ml/        OCR-cleanup model: training data, QLoRA script, Colab notebook, evaluation. Own environment.
-infra/     Local setup scripts
+infra/     Local setup scripts; demo/ is the public demo's Docker Compose setup and deploy scripts
 docs/      Design docs: walkthrough.md for a guided tour and demo, schema.md for the database,
-           matching-evaluation.md for the matcher, security.md for what's protected and how.
+           matching-evaluation.md for the matcher, security.md for what's protected and how,
+           hosting.md for running the public demo.
 DECISION_LOG.md   Every architecture decision, with the alternatives rejected and why
 ```
 
@@ -327,6 +329,16 @@ claude mcp add --scope local dewbetter -- /path/to/DewBetter/backend/.venv/bin/p
 
 **MCP Inspector.** `make mcp-inspect` opens the server in the Inspector, the MCP project's web page for calling a server's tools by hand. It needs Node, and `npx` downloads the Inspector the first time. It isn't part of the tests or CI: `backend/tests/mcp_server/` talks to the server through the SDK's own in-process client.
 
+## Public demo
+
+A small web page with the ingredient check that anyone can use without an account (`backend/app/demo/`, DECISION_LOG.md D-071). Check the sample label, a photo of a label, or a pasted ingredient list, optionally for a skin profile. The answer shows each flag with its message, why it's shown and links to its sources, and every name in label order. A name matched by spelling alone is shown as "Read as X?" for you to confirm. It isn't online yet: the Oracle Cloud Always Free server it's built for is waiting on free capacity.
+
+**How it's built.** A separate small FastAPI app that reuses the scan's image preparation, Tesseract OCR and cleanup model, and the MCP server's checks. The matching, rules and planner aren't copied. When the model is slow, busy or down, the rule-based splitter reads the label, and the page says which one did. Docker Compose runs it with Postgres 17, Ollama and Caddy for HTTPS (`infra/demo/`).
+
+**Why it's safe to leave open.** It has no accounts and keeps nothing a visitor sends. Its database role can only read the two ingredient tables, and its code can import only the ingredient check, the photo reading and the limits. Requests are rate-limited per visitor and overall, and the model reads one photo at a time. Details: `docs/security.md`.
+
+**Running it.** `docs/hosting.md` covers deploying, updating, logs, rolling back and trying it on the Mac. Times measured so far are from Docker on the Mac, CPU only: 1.8 to 7.2 s for a photo the model read, and about 7 ms for a pasted list. The server's own numbers come once it's running.
+
 ## Security
 
 What's protected, how, and what isn't done yet is in `docs/security.md`. In short:
@@ -335,6 +347,7 @@ What's protected, how, and what isn't done yet is in `docs/security.md`. In shor
 - **Bounded input.** A test checks that every field a request can send has a maximum size.
 - **Your data.** You can download it all, or delete the account (the password is asked again).
 - **Read-only to other agents.** The MCP server's database connection refuses writes, and its tools never read people's data (D-064).
+- **A public demo that holds nothing.** No accounts, nothing stored or logged, and a database role that can only read the ingredient tables (D-071).
 - **Audited.** `make audit` checks the packages for known vulnerabilities and the git history for secrets.
 
 ## CI
