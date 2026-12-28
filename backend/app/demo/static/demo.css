@@ -1,6 +1,8 @@
 /* The demo page in DewBetter's "Dew & Ink" style: ivory, fern and ink, light and dark.
-   Fonts: Instrument Serif, Figtree and DM Mono where the visitor has them, else the fallbacks
-   (the page loads nothing from other sites). Every control is at least 44px tall. */
+   Fonts are the visitor's own, as the page loads nothing from other sites and ships no font
+   files: a book serif for headings (New York on Apple devices, else Iowan Old Style, Charter
+   or Georgia), the system's own sans for text, and its monospace for INCI names. Every
+   control is at least 44px tall. */
 
 :root {
   color-scheme: light dark;
@@ -28,9 +30,9 @@
   --gsbg: #f3f0fb;
   --gsline: #8c7bc0;
 
-  --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
-  --sans: Figtree, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --mono: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --serif: ui-serif, "New York", "Iowan Old Style", Charter, "Bitstream Charter", Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Roboto Mono", monospace;
 }
 
 @media (prefers-color-scheme: dark) {
