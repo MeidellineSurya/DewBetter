@@ -3,7 +3,8 @@
 #
 #   infra/demo/deploy.sh ubuntu@<server address> [git branch, tag or commit; default main]
 #
-# 1. installs Docker on the server (install_docker.sh), once
+# 1. installs Docker on the server (install_docker.sh), and on a small server turns on swap in
+#    memory (zram_swap.sh), once
 # 2. clones the public repo there, or moves it to the given commit
 # 3. copies the cleanup model (500 MB; rsync skips it when unchanged), only if the server's
 #    .env turns the model on (D-073)
@@ -24,8 +25,9 @@ ssh_options=(-i "$key" -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new
 # shellcheck disable=SC2029  # the command is meant to be built here, on the Mac
 remote() { ssh "${ssh_options[@]}" "$host" "$@"; }
 
-echo "1/4 Docker on the server"
+echo "1/4 Docker on the server, and swap in memory if it's small"
 remote 'bash -s' <"$here/install_docker.sh"
+remote 'bash -s' <"$here/zram_swap.sh"
 
 echo "2/4 The code, at $ref"
 remote "
