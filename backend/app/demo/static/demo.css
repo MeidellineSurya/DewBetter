@@ -336,6 +336,13 @@ img {
   color: var(--bandink);
 }
 
+/* Only on a server without the model (D-073): the band's own colours, so it stays readable. */
+.server-note {
+  margin-top: 8px;
+  max-width: 520px;
+  color: var(--bandmute);
+}
+
 .trust {
   list-style: none;
   padding: 0;

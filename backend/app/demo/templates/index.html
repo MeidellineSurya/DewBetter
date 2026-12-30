@@ -65,6 +65,9 @@
         <h1 id="headline" class="serif">Read any skincare label. <em>See what matters for your skin.</em></h1>
         <p class="lead">Photograph the ingredient list or paste it. DewBetter matches each name against the EU's CosIng database and flags what matters for your skin, with the source behind each flag.</p>
         <p class="notice"><strong>Information, not medical advice.</strong> Nothing you send is stored or logged.</p>
+        {% if not model_on %}
+        <p class="small server-note">This free server runs without the label-reading model: a rule-based splitter tidies a photo's text into a list, so a photo's list can come out rougher than in the app.</p>
+        {% endif %}
         <ul class="trust">
           <li><span class="dot">{{ icon("book", "s") }}</span><div><b>Sources, not scores</b><span>Every flag cites the AAD, the FDA or EU law. Every pair cites the AAD or a published study.</span></div></li>
           <li><span class="dot">{{ icon("eye", "s") }}</span><div><b>Honest about its guesses</b><span>A name matched by its spelling alone is shown as a guess, for you to confirm.</span></div></li>
@@ -266,7 +269,7 @@
       <h2 id="how-heading" class="serif">From a label to sourced flags</h2>
       <ol class="steps" role="list">
         <li class="step"><span class="k">{{ icon("scan") }}</span><h3>Read the photo</h3><p>Tesseract reads the label's text on the server. No barcode needed, so it works on any product with a printed list.</p></li>
-        <li class="step"><span class="k">{{ icon("list") }}</span><h3>Tidy it into a list</h3><p>A small model fine-tuned for DewBetter turns the raw text into one ingredient per line. If the model is slow or down, a rule-based splitter does it, and the answer says which one did.</p></li>
+        <li class="step"><span class="k">{{ icon("list") }}</span><h3>Tidy it into a list</h3><p>{% if model_on %}A small model fine-tuned for DewBetter turns the raw text into one ingredient per line. If the model is slow or down, a rule-based splitter does it, and the answer says which one did.{% else %}On this free server, a rule-based splitter turns the raw text into one ingredient per line. The full app uses a small model fine-tuned for DewBetter for this step, which needs more memory than this server has.{% endif %}</p></li>
         <li class="step"><span class="k">{{ icon("db") }}</span><h3>Match and flag</h3><p>Each name is matched against about 30,000 ingredients in the EU's CosIng database, then checked against {{ rule_count }} written rules, each with its sources.</p></li>
       </ol>
       <p class="small how-note">A pasted list skips the first two steps: the splitter reads it. Every answer says how long it took.</p>

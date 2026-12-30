@@ -349,6 +349,8 @@ def _page(
         "concerns": CONCERNS,
         "rule_count": len(get_rules().flags) + len(get_rules().interactions),
         "max_upload_mb": get_settings().max_upload_bytes // (1024 * 1024),
+        # False on the free 1 GB server, which has no room for the model: the page says so.
+        "model_on": get_settings().ocr_cleanup == "model",
         "max_text": MAX_TYPED_TEXT,
     }
     return templates.TemplateResponse(

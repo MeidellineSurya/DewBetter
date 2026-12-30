@@ -45,7 +45,8 @@ WHY_SPLITTER = {
     "unavailable": "The model couldn't answer just now, so the rule-based splitter read it.",
     "too_long": "The model's answer ran on too long, so the rule-based splitter read the label.",
     "invalid_reply": "The model's answer couldn't be used, so the rule-based splitter read it.",
-    "off": "The model is turned off, so the rule-based splitter read the label.",
+    # OCR_CLEANUP=splitter: the free 1 GB server runs no model at all (D-073).
+    "off": "This server runs without the model, so the rule-based splitter read the label.",
 }
 
 

@@ -11,6 +11,7 @@ import httpx2 as httpx
 import pytest
 from sqlalchemy.orm import Session
 
+from app.config import get_settings
 from app.demo import check
 from app.demo.check import (
     LabelName,
@@ -81,6 +82,21 @@ def test_when_the_model_fails_the_splitter_reads_the_photo(
     answer = check_photo(db, label_png(), Profile())
     assert answer.read_by == "splitter"
     assert answer.why_splitter == check.WHY_SPLITTER[why]
+    assert answer.check["recognised"]
+
+
+@requires_tesseract
+def test_on_a_server_without_the_model_the_splitter_reads_the_photo_and_says_why(
+    db: Session, fake_ollama: FakeOllama, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """OCR_CLEANUP=splitter, as on the free 1 GB server (D-073): no model call at all."""
+    monkeypatch.setattr(get_settings(), "ocr_cleanup", "splitter")
+    answer = check_photo(db, label_png(), Profile())
+    assert answer.read_by == "splitter"
+    assert answer.why_splitter == (
+        "This server runs without the model, so the rule-based splitter read the label."
+    )
+    assert not fake_ollama.requests
     assert answer.check["recognised"]
 
 

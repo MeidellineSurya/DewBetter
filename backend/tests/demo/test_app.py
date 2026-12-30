@@ -73,6 +73,26 @@ def test_the_page_says_what_it_is_and_what_it_isnt(demo: TestClient) -> None:
     assert "CC BY 4.0" in shown(page)
 
 
+def test_on_a_server_without_the_model_the_page_says_so_up_front(
+    demo: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The free 1 GB server runs no model (D-073); a visitor should know before sending a photo."""
+    monkeypatch.setattr(get_settings(), "ocr_cleanup", "splitter")
+    page = shown(demo.get("/"))
+    assert "This free server runs without the label-reading model" in page
+    assert "On this free server, a rule-based splitter turns the raw text" in page
+    assert "A small model fine-tuned for DewBetter turns the raw text" not in page
+
+
+def test_with_the_model_the_page_describes_the_model(
+    demo: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(get_settings(), "ocr_cleanup", "model")
+    page = shown(demo.get("/"))
+    assert "runs without the label-reading model" not in page
+    assert "A small model fine-tuned for DewBetter turns the raw text" in page
+
+
 def test_every_response_says_the_page_loads_nothing_from_elsewhere(demo: TestClient) -> None:
     for response in (demo.get("/"), demo.get("/static/demo.css"), demo.get("/health")):
         assert response.headers["content-security-policy"].startswith("default-src 'none'")
