@@ -34,10 +34,17 @@ password() {
 owner=$(password "Password for the Postgres owner")
 reader=$(password "Password for the app's read-only role")
 
+# The model needs about 4 GB of memory; the free 1 GB Micro runs without it (D-073).
+memory_mb=$(awk '/^MemTotal:/ {print int($2 / 1024)}' /proc/meminfo)
+read -r -p "Run the label-reading model? This server has $memory_mb MB; it needs about 4 GB. [y/N] " with_model
+
 umask 077
 {
   echo "DEMO_SITE=$site"
   echo "POSTGRES_PASSWORD=$owner"
   echo "READER_PASSWORD=$reader"
+  if [[ "$with_model" == [yY]* ]]; then
+    echo "COMPOSE_FILE=compose.yaml:compose.model.yaml"
+  fi
 } >.env
 echo "Wrote infra/demo/.env, readable only by $(whoami)."

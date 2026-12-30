@@ -3,10 +3,12 @@
 #   caddy     HTTPS on ports 80 and 443, the only ports published
 #   app       the demo app (app/demo), reached only through Caddy
 #   postgres  CosIng and the rules; the app signs in as a role that can only read those tables
-#   ollama    the fine-tuned cleanup model, never reachable from outside
+#
+# No model here: the free 1 GB server has no room for it, so the rule-based splitter reads every
+# photo and the page says so (D-073). compose.model.yaml adds the model on a bigger server.
 #
 # Two networks: "edge" joins Caddy and the app and can reach the internet (Caddy needs it for
-# certificates). "inside" joins the app, Postgres and Ollama and has no way out at all.
+# certificates). "inside" joins the app and Postgres (and Ollama) and has no way out at all.
 # Secrets come from infra/demo/.env on the server, never from git.
 
 name: dewbetter-demo
@@ -56,11 +58,7 @@ services:
     environment:
       APP_ENV: demo
       DATABASE_URL: postgresql+psycopg://dewbetter_reader:${READER_PASSWORD:?set READER_PASSWORD in infra/demo/.env}@postgres:5432/dewbetter
-      OCR_CLEANUP: model
-      OLLAMA_URL: http://ollama:11434
-      # Keep the model loaded, so no visitor waits for it to load. Ollama reads a negative
-      # duration as "forever"; it needs the unit: a bare "-1" is refused with 400.
-      CLEANUP_KEEP_ALIVE: "-1m"
+      OCR_CLEANUP: splitter # compose.model.yaml changes this to model
     read_only: true
     tmpfs:
       - /tmp # uploads over 1 MB are spooled here: in memory, never on disk
@@ -70,8 +68,6 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-      ollama:
-        condition: service_started
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=10)"]
       interval: 60s
@@ -127,21 +123,6 @@ services:
     mem_limit: 512m
     <<: *logs
 
-  ollama:
-    image: ollama/ollama:0.40.18
-    restart: unless-stopped
-    environment:
-      OLLAMA_KEEP_ALIVE: "-1"
-      OLLAMA_NUM_PARALLEL: "1" # one reply at a time; the app also sends one at a time
-      OLLAMA_MAX_LOADED_MODELS: "1"
-    volumes:
-      - ollama-models:/root/.ollama
-      - ./model:/model:ro # the GGUF and its Modelfile, copied from the Mac (docs/hosting.md)
-    networks:
-      - inside
-    mem_limit: 2g
-    <<: *logs
-
 networks:
   edge:
     ipam:
@@ -154,4 +135,3 @@ volumes:
   caddy-data:
   caddy-config:
   postgres-data:
-  ollama-models:

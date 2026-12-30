@@ -1,0 +1,41 @@
+# The fine-tuned cleanup model, added to compose.yaml on a server with the memory for it: about
+# 4 GB or more, such as Oracle's Arm A1 (DECISION_LOG.md D-071, D-073). The free 1 GB Micro
+# runs without it.
+#
+# Turned on by this line in infra/demo/.env, which every docker compose command there reads:
+#   COMPOSE_FILE=compose.yaml:compose.model.yaml
+# make-env.sh writes it when you answer yes to the model question.
+
+services:
+  app:
+    environment:
+      OCR_CLEANUP: model
+      OLLAMA_URL: http://ollama:11434
+      # Keep the model loaded, so no visitor waits for it to load. Ollama reads a negative
+      # duration as "forever"; it needs the unit: a bare "-1" is refused with 400.
+      CLEANUP_KEEP_ALIVE: "-1m"
+    depends_on:
+      ollama:
+        condition: service_started
+
+  ollama:
+    image: ollama/ollama:0.40.18
+    restart: unless-stopped
+    environment:
+      OLLAMA_KEEP_ALIVE: "-1"
+      OLLAMA_NUM_PARALLEL: "1" # one reply at a time; the app also sends one at a time
+      OLLAMA_MAX_LOADED_MODELS: "1"
+    volumes:
+      - ollama-models:/root/.ollama
+      - ./model:/model:ro # the GGUF and its Modelfile, copied from the Mac (docs/hosting.md)
+    networks:
+      - inside # never reachable from outside
+    mem_limit: 2g
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  ollama-models:

@@ -5,7 +5,8 @@
 #
 # 1. installs Docker on the server (install_docker.sh), once
 # 2. clones the public repo there, or moves it to the given commit
-# 3. copies the cleanup model (500 MB; rsync skips it when unchanged)
+# 3. copies the cleanup model (500 MB; rsync skips it when unchanged), only if the server's
+#    .env turns the model on (D-073)
 # 4. runs infra/demo/up.sh there, which builds, sets up and starts everything
 # It stops before step 4 if the server has no infra/demo/.env yet: make-env.sh writes it, and
 # you run that yourself, so no secret passes through this script.
@@ -35,11 +36,15 @@ remote "
   git -C DewBetter log --oneline -1
 "
 
-echo "3/4 The cleanup model"
-remote mkdir -p DewBetter/infra/demo/model
-rsync --archive --compress --progress --rsh "ssh ${ssh_options[*]}" \
-  "$models/dewbetter-cleanup-q8_0.gguf" "$models/Modelfile.q8_0" \
-  "$host:DewBetter/infra/demo/model/"
+echo "3/4 The cleanup model, if this server runs it"
+if remote grep -qs compose.model.yaml DewBetter/infra/demo/.env; then
+  remote mkdir -p DewBetter/infra/demo/model
+  rsync --archive --compress --progress --rsh "ssh ${ssh_options[*]}" \
+    "$models/dewbetter-cleanup-q8_0.gguf" "$models/Modelfile.q8_0" \
+    "$host:DewBetter/infra/demo/model/"
+else
+  echo "Not copied: this server runs without the model."
+fi
 
 echo "4/4 Building and starting it"
 if ! remote test -e DewBetter/infra/demo/.env; then

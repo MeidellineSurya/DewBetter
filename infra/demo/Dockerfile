@@ -1,6 +1,7 @@
 # The public demo's app (DECISION_LOG.md D-071): the demo app and Tesseract, plus what the
 # one-off setup runs: the migrations, the CosIng loader and the read-only role.
-# Built from backend/ (see backend/.dockerignore); on the server it builds for linux/arm64.
+# Built from backend/ (see backend/.dockerignore), on the server, for its own processor: amd64 on
+# the free Micro (D-073), arm64 on an Arm server.
 FROM python:3.12-slim-bookworm
 
 RUN apt-get update \
