@@ -1451,4 +1451,5 @@ Every non-trivial architecture decision, the alternatives rejected, and why. Ent
 - **Limits:**
   - **Photos take 16 to 23 s,** and two at once share one small CPU. Tesseract's 30 s limit leaves little room for a big or busy photo.
   - **A photo's list is rougher without the model,** and no fair comparison of the two on this server was made.
-  - **The reboot and phone checks** are still to do.
+  - **"After Ollama is stopped"** (D-071) doesn't apply: there is no Ollama here, and every photo already goes to the splitter, as the page says.
+  - **A reboot** on 2026-12-31: `/health` answered 200 from outside 116 s after the command, with nothing done by hand. The phone check on mobile data is still to do.

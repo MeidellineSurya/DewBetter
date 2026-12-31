@@ -122,6 +122,9 @@ docker compose up --detach     # anything that's down
 sudo reboot                    # the whole server; the demo comes back by itself
 ```
 
+On 2026-12-31 a reboot took 116 s from the command to `/health` answering 200 from outside.
+Caddy answered from 77 s, with 502s until the app was up.
+
 ## Roll back
 
 Deploy the last commit that worked:

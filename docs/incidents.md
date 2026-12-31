@@ -29,5 +29,6 @@ a path or an address.
   Caddyfile and passed on the new one. CI runs it on every pull request.
 - docs/security.md and docs/hosting.md say what the logs hold.
 
-**Still to do:** deploy the new Caddyfile and recreate Caddy's container, which also discards
-the 35 lines.
+**Deployed 2026-12-31 01:38.** Caddy's container was recreated with the new Caddyfile, which
+discarded the 35 lines. A reboot at 01:43 made the same 502s while the app started: 6 error
+lines, none with a request, address or path.
