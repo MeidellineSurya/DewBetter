@@ -6,6 +6,19 @@
 # There is no `log` directive, so Caddy keeps no access log: no visitor addresses or paths.
 # No trusted_proxies either, so Caddy ignores any X-Forwarded-For a visitor sends and passes on
 # their real address, the one the app's rate limits count.
+
+{
+	# Even with no access log, Caddy logs a request that fails, such as a 502 while the app
+	# starts, with the visitor's address, path and headers. Found on the server on 2026-12-30
+	# (D-073). So every log line drops the request: what failed, its status and how long it
+	# took are kept.
+	log default {
+		format filter {
+			request delete
+		}
+	}
+}
+
 {$DEMO_SITE} {
 	encode zstd gzip
 
