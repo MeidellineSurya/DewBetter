@@ -1,26 +1,35 @@
 # Hosting the public demo
 
-How the public demo (DECISION_LOG.md D-071) is deployed, updated, watched and rebuilt. It runs
-the ingredient check only: no accounts, no planner, and none of the full API.
+How the public demo (DECISION_LOG.md D-071, D-073) is deployed, updated, watched and rebuilt.
+It runs the ingredient check only: no accounts, no planner, and none of the full API.
 
-**Status:** the whole stack has run in Docker on the Mac (2026-12-27). The Oracle server isn't
-created yet: Oracle had no free Arm capacity in any of Phoenix's three availability domains on
-2026-12-27, so the server steps below haven't been run on a server yet.
+**Status:** running on an Oracle Always Free Micro since 2026-12-30, without the model (D-073).
+The first deploy below was run on it as written.
 
 ## What runs where
 
-One Oracle Cloud Always Free Arm server (VM.Standard.A1.Flex, Ubuntu 24.04), home region US
-West (Phoenix), running Docker Compose ([infra/demo/compose.yaml](../infra/demo/compose.yaml)):
+One Oracle Cloud Always Free AMD server, VM.Standard.E2.1.Micro: 1 GB of memory and 1/8 of a
+CPU core that can borrow more (`nproc` says 2). Ubuntu 24.04, home region US West (Phoenix).
+Oracle never had free Arm (A1) capacity, so the planned 6 GB server never came (D-073). It runs
+Docker Compose ([infra/demo/compose.yaml](../infra/demo/compose.yaml)):
 
 | Service | What it does | Reachable from |
 |---|---|---|
 | `caddy` | HTTPS with a Let's Encrypt certificate it renews itself; no access log | the internet, ports 80 and 443 |
 | `app` | the demo app, `backend/app/demo`, as a non-root user on a read-only filesystem | Caddy only |
 | `postgres` | CosIng and the rules; the app signs in as a role that can only read two tables | the app only |
-| `ollama` | the fine-tuned cleanup model, `dewbetter-cleanup:q8_0`, kept loaded | the app only |
 
-Postgres and Ollama sit on a Docker network with no route out. Every service restarts by itself
+No model: 1 GB has no room for it, so the rule-based splitter reads every photo, and the page
+says so at the top. On a server with about 4 GB or more,
+[compose.model.yaml](../infra/demo/compose.model.yaml) adds Ollama with the fine-tuned cleanup
+model, `dewbetter-cleanup:q8_0` (below, "With the model").
+
+Postgres (and Ollama) sit on a Docker network with no route out. Every service restarts by itself
 (`restart: unless-stopped`), and Docker starts at boot, so a reboot brings the demo back.
+
+Swap is zram: compressed, in memory, as large as the memory itself
+([zram_swap.sh](../infra/demo/zram_swap.sh)). Never a swap file on disk, where memory paged out
+could hold a visitor's photo or text after the request.
 
 Secrets live in one file on the server, `infra/demo/.env`, which only its owner can read. It's
 never in git or in a chat. [make-env.sh](../infra/demo/make-env.sh) writes it.
@@ -30,19 +39,19 @@ never in git or in a chat. [make-env.sh](../infra/demo/make-env.sh) writes it.
 - The account is Free Tier with no payment method on file. Check it any time: Billing & Cost
   Management → Billing → Upgrade and Manage Payment should say **Plan type: Free Tier**. Never
   press any Upgrade button there.
-- Only resources the console marks Always Free-eligible: the A1 shape, the Ubuntu image, the
-  default boot volume (well under the free 200 GB), one VCN.
+- Only resources the console marks Always Free-eligible: the E2.1.Micro shape (up to two per
+  account), the Ubuntu image, the default boot volume (well under the free 200 GB), one VCN.
 - Let's Encrypt certificates are free. The uptime monitor, not chosen yet, must be a free plan
   that needs no card.
 
 ## Oracle's idle rule
 
-Oracle may reclaim an Always Free server if, over 7 days, its 95th-percentile CPU, its network
-and (A1 only) its memory are all under 20%. A demo's CPU and network are nearly always low, so
-memory decides. The model stays loaded so that memory should sit above 20% of the server's 6 GB with
-real use, not made-up load. Whether it does is measured, not assumed: check it after a few days in the console: Compute → Instances →
-dewbetter-demo → Monitoring (needs the Compute Instance Monitoring agent, which is on). If the
-server is reclaimed anyway, rebuild it (below).
+Oracle may reclaim an Always Free server if, over 7 days, its 95th-percentile CPU and its network
+are both under 20% (memory counts only on A1). A demo that few people visit will likely count
+as idle, and Oracle's page doesn't say whether reclaiming means stopped or deleted. The demo
+makes no load of its own to dodge the rule. Instead the uptime monitor says when it's gone, and
+the rebuild below brings it back. Watch the numbers in the console: Compute → Instances → the
+server → Monitoring (the Compute Instance Monitoring agent is on).
 
 ## First deploy
 
@@ -57,25 +66,27 @@ From the Mac, in the repo:
    ```sh
    infra/demo/deploy.sh ubuntu@<server address>
    ```
-   It installs Docker from Docker's own repository, clones this repo, copies the model, and
-   stops at its step 4 because there's no `.env` yet. It signs in with `~/.ssh/dewbetter_demo`.
-   Until the demo is merged, add the branch: `infra/demo/deploy.sh ubuntu@<address> public-demo`.
+   It installs Docker from Docker's own repository, turns on zram swap on a small server,
+   clones this repo, and stops at its step 4 because there's no `.env` yet. It signs in with
+   `~/.ssh/dewbetter_demo`. Until D-073 is merged, add the branch:
+   `infra/demo/deploy.sh ubuntu@<address> demo-micro`.
 4. **Write the secrets yourself, on the server:**
    ```sh
    ssh -i ~/.ssh/dewbetter_demo ubuntu@<server address>
    DewBetter/infra/demo/make-env.sh
    ```
-   Type the domain (`demo.<your domain>`), and press Enter at both password prompts, so the
-   server makes random ones that nobody needs to know.
-5. **Run the deploy again.** It builds, sets up the database, loads the model, starts
-   everything and waits for the health check:
+   Paste one line at a time: a second line pasted with `ssh` is lost while it connects. Type
+   the domain (`demo.<your domain>`), press Enter at both password prompts, so the server makes
+   random ones that nobody needs to know, and answer **N** to the model on the Micro.
+5. **Run the deploy again.** It builds, sets up the database, starts everything and waits for
+   the health check:
    ```sh
    infra/demo/deploy.sh ubuntu@<server address>
    ```
 
 ## Update
 
-Merge to `main`, then from the Mac. Until the demo is merged, deploy its branch, `public-demo`,
+Merge to `main`, then from the Mac. Until D-073 is merged, deploy its branch, `demo-micro`,
 which has to be pushed first:
 
 ```sh
@@ -92,13 +103,16 @@ read-only role is reset to the same grants. On the Mac a rerun took 18 seconds.
 ssh -i ~/.ssh/dewbetter_demo ubuntu@<server address>
 cd DewBetter/infra/demo
 docker compose ps                     # every service: up, and healthy where it has a check
-docker compose logs --tail 100 app    # or caddy, postgres, ollama
+docker compose logs --tail 100 app    # or caddy, postgres (and ollama with the model)
 ```
 
-What's in them: start-up lines, errors, and why the splitter read a photo
+What's in them: start-up lines, errors, and, with the model, why the splitter read a photo
 (`Cleanup model not used (timeout)`). What's never in them: photos, ingredient text, profiles,
 visitor addresses or paths. uvicorn's access log is off, Caddy has no `log` directive, and
-Postgres never logs a failing statement's text. Docker keeps at most 3 × 10 MB per service.
+Postgres never logs a failing statement's text. Caddy still logs a request that fails, such as
+a 502 while the app starts, so its log filter drops the request from every line
+([incidents.md](incidents.md)); `infra/demo/check_caddy_logs.sh` checks that in CI. Docker
+keeps at most 3 × 10 MB per service.
 
 ## Restart
 
@@ -138,15 +152,26 @@ Write what happened in [docs/incidents.md](incidents.md): only what really happe
 
 ## Rebuild from nothing
 
-If Oracle reclaims or deletes the server: create a new one the same way (VM.Standard.A1.Flex,
-Ubuntu 24.04, `dewbetter-demo-vcn`'s public subnet, a public IPv4 address, the
-`~/.ssh/dewbetter_demo.pub` key), update the GoDaddy A record to its new address, and run the
-first deploy again. Nothing on the server needs saving: the data comes from the CosIng snapshot
-in git, the model from the Mac, and visitors' checks are never stored.
+If Oracle reclaims or deletes the server: create a new one the same way. Pick the shape first,
+**VM.Standard.E2.1.Micro** (Change shape → Virtual machine → Specialty and previous
+generation), then the image, **Canonical Ubuntu 24.04**, whose build name has no `aarch64`.
+Then `dewbetter-demo-vcn`'s public subnet, a public IPv4 address and the
+`~/.ssh/dewbetter_demo.pub` key. Check both shape and image on the review page: the form has
+reset them after errors. Update the GoDaddy A record to the new address, and run the first
+deploy again. Nothing on the server needs saving: the data comes from the CosIng snapshot in
+git, and visitors' checks are never stored.
+
+## With the model
+
+On a server with about 4 GB of memory or more, such as an Arm A1 if Oracle ever has one: answer
+**y** to make-env.sh's model question, which adds `COMPOSE_FILE=compose.yaml:compose.model.yaml`
+to `.env`. Then deploy.sh copies the model from the Mac (`ml/outputs/gguf/`, 500 MB) and up.sh
+loads it into Ollama. To switch an existing server, add or remove that line in `.env` and deploy
+again.
 
 ## Trying it on the Mac
 
 With Docker Desktop running, in `infra/demo/`: an `.env` with `DEMO_SITE=http://:80` and two
-random passwords, the model copied into `model/` (see [up.sh](../infra/demo/up.sh)), then
-`./up.sh`. The page is at http://localhost, and at the Mac's address for a phone on the same
+random passwords, then `./up.sh`. For the model too, add the `COMPOSE_FILE` line above and copy
+the model into `model/` (see [up.sh](../infra/demo/up.sh)). The page is at http://localhost, and at the Mac's address for a phone on the same
 Wi-Fi. Plain HTTP: the real site is HTTPS. `docker compose down` stops it.
