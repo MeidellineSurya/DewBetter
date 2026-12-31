@@ -1349,7 +1349,7 @@ Every non-trivial architecture decision, the alternatives rejected, and why. Ent
 
 ## D-071 — A public demo: the ingredient check only, on one Oracle Always Free Arm server
 
-- **Date / phase:** 2026-12-26 · after Phase 12 · **Accepted**
+- **Date / phase:** 2026-12-26 · after Phase 12 · **Accepted.** Its server is replaced by D-073: a free 1 GB Micro, without the model.
 - **The need:** a link to send with job applications that strangers can use without an account. Working and honest matter more than size. The budget is $0: nothing that can bill, including trials that turn into paid plans.
 - **What it does, and nothing else:**
   - A web page: upload a label photo, paste a list, or try a sample photo, optionally with a skin profile, and see the flags with their sources. It says which reader read the label: the fine-tuned model, or the splitter and why.
@@ -1424,3 +1424,31 @@ Every non-trivial architecture decision, the alternatives rejected, and why. Ent
   - **Not caught:** named colours (`'white'`), colours built in template strings, and `globalThis.fetch`.
   - **The demo** (`app/demo`, D-071) gets its own boundary in `check_boundaries.py` once it's merged.
   - **The hook runs only in Claude Code,** so CI is the gate.
+
+## D-073 — The public demo on Oracle's free 1 GB Micro, without the model
+
+- **Date / phase:** 2026-12-30 · after Phase 12 · **Accepted.** Replaces D-071's choice of server; the rest of D-071 stands.
+- **Why:** D-071's Arm server (A1, 6 GB) never came. Oracle had no free A1 capacity in any of Phoenix's three availability domains from 2026-12-27 to 2026-12-30. The budget is still $0, with no card on file.
+- **What changed:**
+  - **The server:** a VM.Standard.E2.1.Micro, also Always Free (up to two per account): AMD x86_64, 1 GB of memory, and 1/8 of a core that can borrow more (`nproc` says 2). Ubuntu 24.04, `dewbetter-demo-vcn`'s public subnet.
+  - **No model:** the model and Ollama don't fit beside the app, Postgres and Caddy in 1 GB. The app runs with `OCR_CLEANUP=splitter`. The page says at the top that this server runs without the label-reading model, its "How it works" says the full app uses one, and each answer says the splitter read it. `infra/demo/compose.model.yaml` adds the model back on a server with about 4 GB, turned on by one line in `.env` that `make-env.sh` writes when asked.
+  - **Swap in memory:** zram, as large as the memory, compressed. Never a swap file on disk.
+- **Measured on the server, 2026-12-30,** from the Mac over HTTPS, splitter only:
+  - **Photos,** as the page timed them: the sample label 15.9, 18.7 and 18.9 s; the same 619 KB photo uploaded 18.5, 18.6 and 23.4 s. 19 of its 24 names recognised, 2 to confirm. Tesseract's limit is 30 s. (On the Mac, with the model, the same photo gave 26 names, 22 recognised.)
+  - **A pasted list** of 7 names: 20 to 21 ms on the server, 0.75 to 0.88 s from the Mac.
+  - **Memory** after those checks: 471 of 952 MB available, 188 MB in zram. The app showed 55 MiB, with the rest of it swapped to zram, Postgres 21 MiB and Caddy 11 MiB.
+  - **Start:** the app's server answered 24 s after its container started.
+- **Rejected:**
+  - **Hugging Face Spaces:** its docs (read 2026-12-30) say Docker Spaces now need a paid plan to create.
+  - **Render's free web service:** its docs no longer ask for a card (D-071 rejected it when they did), but it has 0.1 CPU and 512 MB and sleeps after 15 minutes. Squeezed to that size in Docker on the Mac (`--cpus 0.1`, 512 MB, the splitter): the app was ready after 69 s and used 190 to 221 MB, pasted lists took 0.08 to 0.10 s, and all 6 photos hit Tesseract's 30 s limit. A core of the M5 is faster than Render's, so photos wouldn't work there. Its free Postgres is deleted after 30 days.
+  - **Neon for the database:** free with no card, but the database would be reachable from the internet, behind a password.
+  - **Fly.io, Railway, Koyeb, Google Cloud, AWS:** a card, or credits that run out.
+  - **The check in the browser, on a free static host:** it would mean rewriting the matching, which D-071 rules out.
+  - **A swap file on disk:** memory paged out there could hold a visitor's photo or text after the request.
+  - **Waiting longer for A1:** three days of "out of capacity".
+- **Oracle's idle rule on the Micro:** CPU and network both under 20% at the 95th percentile over 7 days (memory counts only on A1). A quiet demo will likely count as idle, and the rule's page doesn't say whether reclaiming means stopped or deleted. As in D-071, no load is made up to dodge it: the uptime monitor says when it's gone, and the first deploy rebuilds it.
+- **Found on the server:** with no access log, Caddy still logged each failed request with the visitor's address, path and headers: 35 lines in the 11 s before the app answered, almost all bots probing for secrets ([docs/incidents.md](docs/incidents.md)). The Caddyfile now drops the request from every log line. Following D-072, a check rather than a promise: `infra/demo/check_caddy_logs.sh` starts Caddy with no app behind it and fails if a path or address is logged. It failed on the old Caddyfile, passes on the new one, and runs in CI.
+- **Limits:**
+  - **Photos take 16 to 23 s,** and two at once share one small CPU. Tesseract's 30 s limit leaves little room for a big or busy photo.
+  - **A photo's list is rougher without the model,** and no fair comparison of the two on this server was made.
+  - **The reboot and phone checks** are still to do.
