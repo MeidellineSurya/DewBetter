@@ -156,3 +156,16 @@ jobs:
           tar -xzf "$archive" gitleaks
       - name: Scan the history for secrets
         run: ./gitleaks git --no-banner --redact .
+
+  demo-proxy:
+    name: Demo proxy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Caddy, with the demo's Caddyfile, must log no visitor's address, path or headers, even
+      # for a failed request (D-073). The script starts it with no app behind it and checks.
+      - name: Caddy logs nothing about a visitor
+        run: infra/demo/check_caddy_logs.sh
