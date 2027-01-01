@@ -49,6 +49,13 @@ def shown(response: httpx.Response) -> str:
     return html.unescape(response.text)
 
 
+def count_line(page: str) -> str:
+    """The count at the end of the strip, with its no-break spaces read as plain ones."""
+    found = re.search(r'id="recognised"[^>]*>([^<]*)</span>', page)
+    assert found, "no count in the strip"
+    return found.group(1).replace("\u00a0", " ")
+
+
 def pasted(client: TestClient, text: str, **profile) -> httpx.Response:
     return client.post("/check", data={"source": "text", "ingredients": text, **profile})
 
@@ -196,7 +203,7 @@ def test_a_pasted_list_gets_its_flags_and_sources(demo: TestClient) -> None:
     assert "Never together" in shown(answer)
     assert "Not on the same day" in shown(answer)
     assert 'href="https://www.aad.org/' in shown(answer)
-    assert "3 of 3 recognised" in shown(answer)
+    assert count_line(shown(answer)) == "3 names read · 3 recognised"
 
 
 def test_the_profile_changes_the_flags_and_is_filled_in_again(demo: TestClient) -> None:
@@ -218,7 +225,7 @@ def test_the_strip_counts_the_flags_and_links_to_the_first_of_each(demo: TestCli
     assert "1 good to know</a>" in answer
     assert answer.count('id="flag-caution"') == 1  # the first caution only
     assert "1 never together</a>" in answer
-    assert "3 of 3 recognised</span>" in answer
+    assert count_line(answer) == "3 names read · 3 recognised"
 
 
 def test_a_flag_says_why_its_shown_and_links_its_sources_as_chips(demo: TestClient) -> None:
@@ -248,7 +255,7 @@ def test_every_name_is_listed_in_label_order_with_the_guesses_marked(demo: TestC
     )
     assert alias.count('class="inci"') == 1
     # As the app counts: the guess isn't recognised until the visitor says yes to it.
-    assert "2 of 4 recognised · 1 to confirm</span>" in answer
+    assert count_line(answer) == "4 names read · 2 recognised · 1 to confirm · 1 not found"
 
 
 @pytest.mark.parametrize(
@@ -287,7 +294,7 @@ def test_a_list_with_nothing_recognised_doesnt_look_like_a_clean_result(demo: Te
     assert answer.status_code == 200
     assert "nothing could be checked" in shown(answer)
     assert "No flags for this profile" not in shown(answer)
-    assert "0 of 2 recognised" in shown(answer)
+    assert count_line(shown(answer)) == "2 names read · 0 recognised · 2 not found"
 
 
 @pytest.mark.parametrize(
@@ -295,6 +302,21 @@ def test_a_list_with_nothing_recognised_doesnt_look_like_a_clean_result(demo: Te
 )
 def test_the_time_a_check_took_reads_well(seconds: float, words: str) -> None:
     assert main._took(seconds) == words
+
+
+def test_the_count_leads_with_how_many_names_were_read(demo: TestClient) -> None:
+    """So "7 to confirm" on a long label isn't taken for all that was read (D-074)."""
+    assert count_line(shown(pasted(demo, "Aqua"))) == "1 name read · 1 recognised"
+
+
+def test_a_narrow_screen_breaks_the_count_only_between_its_parts() -> None:
+    no_break = "\u00a0"
+    assert main._count_line(14, 11, 2).split(" · ") == [
+        f"14{no_break}names{no_break}read",
+        f"11{no_break}recognised",
+        f"2{no_break}to{no_break}confirm",
+        f"1{no_break}not{no_break}found",
+    ]
 
 
 def test_a_list_that_isnt_one_is_refused_on_the_page(demo: TestClient) -> None:

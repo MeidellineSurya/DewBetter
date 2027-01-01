@@ -186,7 +186,7 @@
       {% if result.never_together %}
       <a class="pill nu" href="#pairs">{{ icon("pair", "s") }}{{ result.never_together|length }} never together</a>
       {% endif %}
-      <span class="pill nu" id="recognised" data-sure="{{ result.sure }}" data-total="{{ result.label|length }}" data-guesses="{{ result.guesses }}">{{ result.sure }} of {{ result.label|length }} recognised{% if result.guesses %} · {{ result.guesses }} to confirm{% endif %}</span>
+      <span class="pill nu" id="recognised" data-sure="{{ result.sure }}" data-total="{{ result.label|length }}" data-guesses="{{ result.guesses }}">{{ result.count_line }}</span>
     </div>
     <p class="note">{{ icon("me", "s") }}<span>{% if lens %}Read for: {{ lens }}.{% else %}Read with no skin answers, so only the flags for everyone show.{% endif %} <a href="#profile">Change</a></span></p>
 

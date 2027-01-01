@@ -176,14 +176,19 @@ function setUpGuesses() {
   }
 }
 
-// "12 of 14 recognised · 2 to confirm", as the page writes it.
+// "14 names read · 11 recognised · 2 to confirm · 1 not found", as _count_line in main.py
+// writes it: no-break spaces inside each part, so a phone wraps only between parts.
 function updateCount(count, confirmed) {
+  const total = Number(count.dataset.total);
   const sure = Number(count.dataset.sure) + confirmed;
   const guesses = Number(count.dataset.guesses) - confirmed;
+  const notFound = total - sure - guesses;
   count.dataset.sure = String(sure);
   count.dataset.guesses = String(guesses);
-  const toConfirm = guesses ? ` · ${guesses} to confirm` : "";
-  count.textContent = `${sure} of ${count.dataset.total} recognised${toConfirm}`;
+  const parts = [`${total} ${total === 1 ? "name" : "names"} read`, `${sure} recognised`];
+  if (guesses) parts.push(`${guesses} to confirm`);
+  if (notFound) parts.push(`${notFound} not found`);
+  count.textContent = parts.map((part) => part.replaceAll(" ", "\u00a0")).join(" · ");
 }
 
 // --- links to a closed section open it: "Change" for your skin, a count for its first flag ----

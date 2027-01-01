@@ -420,7 +420,25 @@ def _result(answer: Answer) -> dict[str, Any]:
         # As the app counts them: a guess is recognised once the visitor says yes to it.
         "sure": matched - guesses,
         "guesses": guesses,
+        "count_line": _count_line(len(answer.label), matched - guesses, guesses),
     }
+
+
+# A space a line never breaks at, so on a phone the count wraps between its parts only.
+NO_BREAK = "\u00a0"
+
+
+def _count_line(total: int, sure: int, guesses: int) -> str:
+    """The count at the end of the strip: "14 names read · 11 recognised · 2 to confirm · 1 not
+    found". It leads with how many names were read, so "7 to confirm" isn't taken for all of
+    them (D-074). demo.js writes the same words after a Yes."""
+    parts = [f"{total} {'name' if total == 1 else 'names'} read", f"{sure} recognised"]
+    if guesses:
+        parts.append(f"{guesses} to confirm")
+    not_found = total - sure - guesses
+    if not_found:
+        parts.append(f"{not_found} not found")
+    return " · ".join(part.replace(" ", NO_BREAK) for part in parts)
 
 
 def _first_of_level(flags: list[dict[str, Any]], index: int) -> str | None:
