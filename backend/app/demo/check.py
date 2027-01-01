@@ -26,6 +26,7 @@ from app.config import get_settings
 from app.ingredients import cleanup
 from app.ingredients.cleanup import Cleanup
 from app.ingredients.flags import Entry
+from app.ingredients.list_end import tidy_for_splitter
 from app.ingredients.splitter import split_ingredient_list
 from app.mcp_server.checks import CheckError, check_entries, match_names
 from app.models.choices import CleanupMethod, MatchMethod, SkinConcern, SkinType
@@ -156,7 +157,9 @@ def _label(entries: list[Entry]) -> list[LabelName]:
 def _read_list(ocr_text: str) -> Cleanup:
     """The list in a photo's text: the model when it's free, otherwise the splitter."""
     if get_settings().ocr_cleanup == "splitter":
-        return cleanup.clean_ocr_text(ocr_text)  # the splitter; no model to wait for
+        # The splitter, with no model to wait for. The text is tidied first: a full stop
+        # between two names becomes a comma, and the text after the list is dropped (D-074).
+        return cleanup.clean_ocr_text(tidy_for_splitter(ocr_text))
     with model_turn.taken(MODEL_WAIT_SECONDS) as got_it:
         if got_it:
             return cleanup.clean_ocr_text(ocr_text)

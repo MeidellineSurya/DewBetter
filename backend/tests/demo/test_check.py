@@ -100,6 +100,29 @@ def test_on_a_server_without_the_model_the_splitter_reads_the_photo_and_says_why
     assert answer.check["recognised"]
 
 
+def test_on_a_server_without_the_model_the_text_after_the_list_is_left_out(
+    db: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A real label's ending, as Tesseract read it: the list's last names after a full stop,
+    then a footnote and the maker's address (D-074)."""
+    monkeypatch.setattr(get_settings(), "ocr_cleanup", "splitter")
+    ocr_text = (
+        "INGREDIENTS: Aqua, Glycerin, Ethyl Acetate. Citral, Limonene,\nLinalool\n\n"
+        "*Naturally occurring in essential oils\n\nMade in USA\nDist. by Beautycounter\n\n"
+        "Santa Monica, CA 90401"
+    )
+    monkeypatch.setattr(check, "extract_text", lambda png: ocr_text)
+    answer = check_photo(db, label_png(), Profile())
+    assert [name.on_label for name in answer.label] == [
+        "Aqua",
+        "Glycerin",
+        "Ethyl Acetate",
+        "Citral",
+        "Limonene",
+        "Linalool",
+    ]
+
+
 @requires_tesseract
 def test_while_the_model_is_busy_the_splitter_reads_the_photo(
     db: Session, fake_ollama: FakeOllama, monkeypatch: pytest.MonkeyPatch
