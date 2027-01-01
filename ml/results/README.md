@@ -69,6 +69,21 @@ The API runs the model through Ollama, from a GGUF export (`export_model.py`, D-
 - **Run-to-run variation:** the API's settings were run twice, giving 0.762 and 0.767. Even at temperature 0, Ollama on the Mac's GPU isn't bit-for-bit repeatable, because floating-point sums can come out in slightly different orders. Treat differences under about 0.01 here as noise. The committed `real-served-q8_0.json` is the 0.767 run. On the synthetic test the served model scores 0.966, against the Phase 6 model's 0.968 with both safeguards.
 - **Repetition penalty:** it hurts. Ingredient lists legitimately repeat words ("SODIUM …") and JSON punctuation, so the penalty stays off.
 
+## The splitter on the free demo server (2026-12-31)
+
+The public demo's free server runs without the model (D-073), so the splitter reads its photos. A label photographed by hand showed the splitter's two worst habits at the end of a list. A full stop between two names ("Ethyl Acetate. Citral") keeps them as one entry, and the text after the list ("Made in USA", an address) is glued to the last name. Both lose real ingredients. `app/ingredients/list_end.py` fixes the text before the splitter sees it, on the demo only (D-074). The splitter and the API are unchanged, so the rows above still describe them.
+
+| System | Real photos: ingredient F1 | precision | recall | exact lists | entry F1 | Synthetic: ingredient F1 | exact lists |
+|---|---|---|---|---|---|---|---|
+| Rule-based splitter (as above) | 0.646 | 0.959 | 0.488 | 3.3% | 0.485 | 0.839 | 2.9% |
+| Splitter after `tidy_for_splitter` (the demo) | 0.657 | 0.958 | 0.500 | 3.3% | 0.490 | 0.850 | 5.8% |
+
+- **Small, but not noise:** a paired bootstrap over the 60 photos (10,000 resamples, seed 20261231) puts the F1 gap of 0.011 between 0.005 and 0.018 (95% interval). The new step was ahead in 9,999 of the 10,000 resamples. 11 photos score higher and 1 lower.
+- **The one lower photo is a gap in its answer:** obf-8712561478762 ends "Stearamide AMP, Triethanolamine." The new step now reads Triethanolamine, which the photo shows but its hand-checked answer leaves out, as it does Isopropyl Myristate. The answer isn't corrected here, so every row in this file is still scored against the same answers.
+- **Optimistic on the real photos:** the two rules were chosen by looking at these 60 photos' mistakes, so new photos may gain less. The synthetic test wasn't looked at while choosing them, so its gain (0.839 to 0.850) is the fairer one.
+- **Still well behind the model:** 0.657 against the served model's 0.762 to 0.767. The demo page says a photo's list can come out rougher than in the app.
+- Run with `.venv/bin/python evaluate.py --system splitter-tidied --dataset real` (or `--dataset synthetic`).
+
 ## What the untuned model gets wrong
 
 For comparison. On the synthetic test, 144 answers contain an ingredient the correct list doesn't. Among those answers are 321 wrong extra entries:

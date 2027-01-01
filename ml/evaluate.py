@@ -7,6 +7,9 @@ Run from ml/:
 
 Systems:
   splitter   the API's current rule-based splitter (Phase 5): the baseline to beat
+  splitter-tidied
+             the splitter after list_end.tidy_for_splitter, as the public demo reads photos
+             on its server without the model (D-074)
   base       Qwen2.5-0.5B-Instruct with the same prompt, not fine-tuned
   finetuned  the same model with the LoRA adapter from train_qlora.py
   served     the fine-tuned model as the API runs it: exported to GGUF, served by Ollama, called
@@ -33,6 +36,7 @@ from metrics import Scores, score
 from real_photos import load_labels
 
 from app.ingredients.cleanup_format import build_messages, parse_reply
+from app.ingredients.list_end import tidy_for_splitter
 from app.ingredients.splitter import split_ingredient_list
 
 BASE_MODEL = "Qwen/Qwen2.5-0.5B-Instruct"
@@ -55,6 +59,13 @@ def load_examples(dataset: str, provisional: bool, limit: int | None) -> list[di
 
 def run_splitter(examples: list[dict]) -> list[dict]:
     return [{"predicted": split_ingredient_list(e["ocr_text"]), "reply": None} for e in examples]
+
+
+def run_splitter_tidied(examples: list[dict]) -> list[dict]:
+    return [
+        {"predicted": split_ingredient_list(tidy_for_splitter(e["ocr_text"])), "reply": None}
+        for e in examples
+    ]
 
 
 def run_model(examples: list[dict], adapter: str | None) -> list[dict]:
@@ -122,7 +133,9 @@ def run_served(examples: list[dict], model_name: str) -> list[dict]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument(
-        "--system", choices=["splitter", "base", "finetuned", "served"], required=True
+        "--system",
+        choices=["splitter", "splitter-tidied", "base", "finetuned", "served"],
+        required=True,
     )
     parser.add_argument("--dataset", choices=["synthetic", "real"], required=True)
     parser.add_argument("--adapter", help="LoRA adapter folder, for --system finetuned")
@@ -139,6 +152,8 @@ def main() -> None:
     started = time.perf_counter()
     if args.system == "splitter":
         outputs = run_splitter(examples)
+    elif args.system == "splitter-tidied":
+        outputs = run_splitter_tidied(examples)
     elif args.system == "served":
         outputs = run_served(examples, args.served_model)
     else:
