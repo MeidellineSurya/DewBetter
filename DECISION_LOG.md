@@ -1453,3 +1453,34 @@ Every non-trivial architecture decision, the alternatives rejected, and why. Ent
   - **A photo's list is rougher without the model,** and no fair comparison of the two on this server was made.
   - **"After Ollama is stopped"** (D-071) doesn't apply: there is no Ollama here, and every photo already goes to the splitter, as the page says.
   - **A reboot** on 2026-12-31: `/health` answered 200 from outside 116 s after the command, with nothing done by hand. The phone check on mobile data is still to do.
+
+## D-074 — On the demo's server without the model, find where a label's list ends before the splitter runs
+
+- **Date / phase:** 2026-12-31 · after Phase 12 · **Accepted**
+- **Why:** a user tried the live demo from a phone with a vitamin C serum box and reported that it "only read 7 ingredients". That count didn't reproduce: on the server the same photo gave 41 names, 30 recognised and 7 to confirm, so the 7 was most likely the names to confirm. But the answer had two real faults at the end of the list, both from the splitter (D-028), which the demo uses because its server has no model (D-073):
+  - **"Ethyl Acetate. Citral" stayed one entry,** because the splitter cuts only at commas and semicolons.
+  - **Linalool was glued to the footnotes, slogan and address after it,** because the splitter joins every line after "Ingredients:".
+  - **Three ingredients were lost, and junk rows added.** Citral and Linalool are fragrance allergens named by EU law, which the rules flag for sensitive skin.
+  - **How common:** in the 60 hand-checked photos, the splitter's last entry runs past 8 words in 29, and ". X" sits inside an entry in 8.
+- **What changed:** `app/ingredients/list_end.py` tidies the OCR text before the splitter, in two steps:
+  - **First, the text after the list is dropped.** Blocks are split at blank lines. The list runs up to the last block that reads like a list (two or more commas or semicolons, or an "Ingredients:" heading), and on through any block after a trailing comma.
+  - **Then a full stop between two names becomes a comma.** Only after a word of four or more letters, or a closing bracket or quote, so "Vit. E" and "C.I. 77891" stay whole.
+  - **In that order,** because commas made first would make a footer's sentences read like a list, and a list's closing full stop would join it to the footer.
+  - **Only on the demo without the model:** `app/demo/check.py` calls it when `OCR_CLEANUP=splitter`. The splitter, the API and the model's input are unchanged.
+  - **The count at the end of the strip leads with how many names were read:** "41 names read · 30 recognised · 7 to confirm · 4 not found" instead of "30 of 41 recognised · 7 to confirm", so the parts add up and "7" isn't taken for all that was read. Each part's words are joined by no-break spaces, so on a phone the line wraps only between parts. It was checked in a 390 px wide browser, before and after confirming a guess.
+- **Measured** (`ml/evaluate.py --system splitter-tidied`, details in `ml/results/README.md`):
+  - **Real photos:** ingredient F1 0.646 to 0.657, precision 0.959 to 0.958, recall 0.488 to 0.500.
+  - **Paired bootstrap:** over the 60 photos, 10,000 resamples, the gap of 0.011 lies between 0.005 and 0.018, ahead in 9,999 resamples.
+  - **Per photo:** 11 score higher and 1 lower. On the lower one the new step is right: it reads Triethanolamine, which the photo shows and its hand-checked answer leaves out. The answer isn't corrected, so every system in `ml/results/` is still scored against the same answers.
+  - **Synthetic test:** 0.839 to 0.850, with exact lists up from 2.9% to 5.8%.
+  - **Caveat:** the rules were chosen by looking at the 60 photos' mistakes, so the real-photo gain is optimistic. The synthetic test wasn't looked at while choosing them.
+- **Rejected:**
+  - **Stopping at the first blank line after the heading:** F1 0.631, lower than doing nothing, because Tesseract often breaks one list into several blocks, sometimes mid-name. Stopping at the first blank line anywhere: 0.508.
+  - **Stopping at the first block without commas:** 0.649, and one photo worse, where a block inside the list had no commas.
+  - **Changing the splitter itself:** the API uses it as the model's fallback, and its measured scores (README, D-034) would no longer describe it.
+  - **A changed copy of the splitter for the demo:** D-071 reuses the app's code rather than copying it, and two splitters would drift apart. `list_end.py` only changes the text the splitter is given, and uses the splitter's own heading pattern.
+  - **Fixing the matcher's guess on this label:** "Citrus Aurantium Dulcis (Orange) Peel Oil" is guessed as the seed oil, two letters off. CosIng gives the "(Orange)" form as another name for the fruit extract, for example, but not for the peel oil. The matcher tries a name without its bracket only when the bracket comes last, and here it sits mid-name. The matcher is shared with the app and a change needs its own evaluation. The page already shows the guess as one to confirm.
+- **Limits:**
+  - **A footer with two or more commas on one line,** such as an address, reads like a list and stays.
+  - **With the model on,** its fallbacks (busy, or an invalid reply) still use the plain splitter. No demo server runs the model today.
+  - **Still well behind the model:** 0.657 against the served model's 0.762 to 0.767 on the same photos.
