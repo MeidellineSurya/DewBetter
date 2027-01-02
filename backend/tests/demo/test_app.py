@@ -129,7 +129,8 @@ def test_the_page_loads_nothing_the_security_policy_would_block(demo: TestClient
         assert " style=" not in page.text
         assert "<style" not in page.text
         assert re.findall(r"<script[^>]*>", page.text) == ['<script src="/static/demo.js">']
-        for loaded in re.findall(r'<(?:img|link|script)[^>]+(?:src|href)="([^"]+)"', page.text):
+        loads = r'<(?:img|link|script|video|source)[^>]+(?:src|href|poster)="([^"]+)"'
+        for loaded in re.findall(loads, page.text):
             assert loaded.startswith("/static/"), loaded
 
 
@@ -190,6 +191,67 @@ def test_the_sample_button_shows_only_when_there_is_a_sample(
     refused = demo.post("/check", data={"source": "sample"})
     assert refused.status_code == 404
     assert "no sample photo" in shown(refused)
+
+
+# --- the rest of the app -----------------------------------------------------------------------
+
+APP_FEATURES = (
+    "Plans your week",
+    "Reads wishes in your own words",
+    "Syncs with Google Calendar",
+    "Knows your shelf",
+    "Works inside Claude",
+)
+
+
+def test_the_page_shows_what_the_full_app_does_that_the_demo_doesnt(demo: TestClient) -> None:
+    page = visible_text(demo.get("/"))
+    assert "Not in this demo" in page
+    for feature in APP_FEATURES:
+        assert feature in page, feature
+
+
+def test_the_bar_and_the_top_of_the_page_point_to_the_full_app(demo: TestClient) -> None:
+    page = shown(demo.get("/"))
+    assert '<section class="band app" id="app"' in page
+    assert page.count('href="#app"') >= 2  # the bar, and under the headline
+
+
+def test_the_full_app_is_shown_in_screenshots_served_from_here(demo: TestClient) -> None:
+    page = shown(demo.get("/"))
+    for name in ("app-week.png", "app-trace.png"):
+        assert f'src="/static/{name}"' in page, name
+        assert demo.get(f"/static/{name}").headers["content-type"] == "image/png"
+    for image in re.findall(r"<img [^>]+>", page):
+        for attribute in ('alt="', 'width="', 'height="'):
+            assert attribute in image, image  # sized, so the page doesn't jump as they load
+
+
+def test_the_app_video_plays_from_here_even_on_a_phone(demo: TestClient) -> None:
+    page = shown(demo.get("/"))
+    assert '<video controls preload="none" playsinline poster="/static/app-video.jpg"' in page
+    assert '<source src="/static/app-video.mp4" type="video/mp4">' in page
+    assert "media-src 'self'" in demo.get("/").headers["content-security-policy"]
+    # iPhones fetch a video in parts and won't play one served only whole.
+    part = demo.get("/static/app-video.mp4", headers={"Range": "bytes=0-99"})
+    assert part.status_code == 206
+    assert part.headers["content-type"] == "video/mp4"
+    assert len(part.content) == 100
+
+
+def test_without_the_model_the_fine_tuned_reader_is_one_of_the_missing_parts(
+    demo: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(get_settings(), "ocr_cleanup", "splitter")
+    assert "A fine-tuned label reader" in visible_text(demo.get("/"))
+    monkeypatch.setattr(get_settings(), "ocr_cleanup", "model")
+    assert "A fine-tuned label reader" not in visible_text(demo.get("/"))
+
+
+def test_an_answer_says_what_the_app_would_do_with_it_next(demo: TestClient) -> None:
+    answer = visible_text(pasted(demo, PAIR))
+    assert "In the app, this label would also be checked against the products you have" in answer
+    assert 'href="#app"' in shown(pasted(demo, PAIR))
 
 
 # --- a pasted list -----------------------------------------------------------------------------

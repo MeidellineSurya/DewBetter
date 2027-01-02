@@ -42,6 +42,12 @@
   <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 9V5h4M16 5h4v4M20 15v4h-4M8 19H4v-4M8 10h8M8 14h5"/></symbol>
   <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 7h11M9 12h11M9 17h11M4.5 7h.01M4.5 12h.01M4.5 17h.01"/></symbol>
   <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M8 14h3M13 14h3M8 17h3"/></symbol>
+  <symbol id="i-quote" viewBox="0 0 24 24"><path d="M5 7.5h5V12c0 2.6-1.2 4.2-3.5 5M14 7.5h5V12c0 2.6-1.2 4.2-3.5 5M5 12h5M14 12h5"/></symbol>
+  <symbol id="i-shelf" viewBox="0 0 24 24"><path d="M3.5 20h17M5.5 20v-9h3.5v9M10.5 20V6.5h3.5V20M15.5 20v-6.5H19V20M6.5 11V9M11.5 6.5V4.5"/></symbol>
+  <symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 3.5v4M15 3.5v4M6.5 7.5h11v3a5.5 5.5 0 0 1-11 0zM12 16v4.5"/></symbol>
+  <symbol id="i-chip" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2.5"/><path d="M10 4v3M14 4v3M10 17v3M14 17v3M4 10h3M4 14h3M17 10h3M17 14h3"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M10.2 8.8l5 3.2-5 3.2z"/></symbol>
   <symbol id="i-gh" viewBox="0 0 24 24"><path d="M9 19c-4 1.3-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></symbol>
 </svg>
 <a class="skip" href="#check">Skip to the checker</a>
@@ -50,8 +56,8 @@
   <div class="wrap bar">
     <a class="brand serif" href="/">{{ icon("drop", "brand-drop") }}DewBetter</a>
     <nav aria-label="Page">
-      <a href="#how">How it works</a>
-      <a href="#about" class="opt">About the project</a>
+      <a href="#app">The full app</a>
+      <a href="#how" class="opt">How it works</a>
       <a href="https://github.com/MeidellineSurya/DewBetter" rel="noopener noreferrer">GitHub</a>
     </nav>
   </div>
@@ -62,6 +68,7 @@
     <div class="orb" aria-hidden="true"></div>
     <div class="wrap grid">
       <div class="pitch">
+        <a class="eyebrow" href="#app">{{ icon("spark", "s") }}<span>One part of DewBetter, a phone app that also plans your week. <b>See the rest</b></span></a>
         <h1 id="headline" class="serif">Read any skincare label. <em>See what matters for your skin.</em></h1>
         <p class="lead">Photograph the ingredient list or paste it. DewBetter matches each name against the EU's CosIng database and flags what matters for your skin, with the source behind each flag.</p>
         <p class="notice"><strong>Information, not medical advice.</strong> Nothing you send is stored or logged.</p>
@@ -260,9 +267,58 @@
         <p class="note">{{ icon("book", "s") }}<span>{% if result.read_by == "model" %}Read from the photo by the label-reading model, then matched to the EU's CosIng database.{% else %}{{ result.why_splitter }}{% endif %} Checked in {{ result.took }}.</span></p>
       </div>
     </div>
+    <aside class="in-app" aria-label="In the app">
+      <span class="k">{{ icon("shelf") }}</span>
+      <p><b>In the app, this label would also be checked against the products you have,</b> and you could save it to your shelf for your routines and your planned week. <a href="#app">See what else the app does</a></p>
+    </aside>
     {% endif %}
   </section>
   {% endif %}
+
+  {#- What the app does that this page doesn't. Every claim is from the README and its measurements;
+      the screenshots and video are the README's own (docs/media), from the iOS simulator. -#}
+  <section class="band app" id="app" aria-labelledby="app-heading">
+    <div class="wrap">
+      <div class="app-head">
+        <p class="kicker">Not in this demo</p>
+        <h2 id="app-heading" class="serif">The rest of DewBetter is a phone app</h2>
+        <p class="app-lead">This page runs one part of it: the ingredient check. The app also keeps your products, plans your week of routines and puts it in your Google Calendar. Those need an account and your own data, so they aren't on a public page. The video shows them, and the code for all of it is on GitHub.</p>
+      </div>
+
+      <div class="phones">
+        <figure class="phone phone-video">
+          <video controls preload="none" playsinline poster="/static/app-video.jpg" width="590" height="1282" aria-label="A video of the DewBetter app">
+            <source src="/static/app-video.mp4" type="video/mp4">
+          </video>
+          <figcaption>The app in under a minute: a label scanned and flagged, a week planned around “I'm away Sunday. Keep Wednesday light.”, approved, and how it was planned. Waits are sped up: planning took 24 s on an Apple M5. No sound.</figcaption>
+        </figure>
+        <figure class="phone">
+          <img src="/static/app-week.png" width="506" height="1100" loading="lazy" alt="The app's proposed week: 5 sessions fit, 1 question, the AHA toner and night serum kept apart, planned around an away Sunday and a light Wednesday">
+          <figcaption>A proposed week, with a question for you. Nothing reaches your calendar until you approve it.</figcaption>
+        </figure>
+        <figure class="phone">
+          <img src="/static/app-trace.png" width="506" height="1100" loading="lazy" alt="How this was planned: 11 model replies, 10 tool calls and 1 refused, listed step by step">
+          <figcaption>How it was planned: every model reply and tool call, including the one the checks refused.</figcaption>
+        </figure>
+      </div>
+
+      <ul class="features" role="list">
+        <li class="feature"><span class="k">{{ icon("spark") }}</span><div><h3>Plans your week</h3><p>An agent on a local model (qwen2.5:7b, nine tools) proposes seven days of mornings and evenings. Plain code checks every step: how often, spacing, clashes, your busy times. When a rule can't be kept, it asks you instead of guessing.</p></div></li>
+        <li class="feature"><span class="k">{{ icon("quote") }}</span><div><h3>Reads wishes in your own words</h3><p>“I'm away Sunday. Keep Wednesday light.” becomes wishes the plan keeps. Code keeps a wish only if it traces back to words you wrote.</p></div></li>
+        <li class="feature"><span class="k">{{ icon("cal") }}</span><div><h3>Syncs with Google Calendar</h3><p>It reads only when you're busy, and writes only to a calendar of its own, after you approve the week.</p></div></li>
+        <li class="feature"><span class="k">{{ icon("shelf") }}</span><div><h3>Knows your shelf</h3><p>Your products and routines, each with a time of day and how often. A new label is checked against everything on your shelf for never-together pairs.</p></div></li>
+        {% if not model_on %}
+        <li class="feature"><span class="k">{{ icon("chip") }}</span><div><h3>A fine-tuned label reader</h3><p>A 0.5B model fine-tuned with QLoRA tidies a photo's text into a list: F1 0.752 against 0.646 for the rule-based splitter, on 60 hand-checked photos. It needs more memory than this free server has.</p></div></li>
+        {% endif %}
+        <li class="feature"><span class="k">{{ icon("plug") }}</span><div><h3>Works inside Claude</h3><p>An MCP server gives Claude Code and Claude Desktop the same checks, read-only and with no account.</p></div></li>
+      </ul>
+
+      <p class="measured">{{ icon("book", "s") }}<span><b>Measured, not assumed.</b> Each AI part was tested against something simpler. The agent's tools were reworked until it finished all 9 test weeks, up from 7 at best, and CI runs the real model on every change to it. On those weeks the plain rules planner still matched or beat it, and the write-up says so. <a href="https://github.com/MeidellineSurya/DewBetter#does-the-ai-earn-its-place" rel="noopener noreferrer">Does the AI earn its place?</a></span></p>
+      <div class="links">
+        <a class="btn pri" href="https://github.com/MeidellineSurya/DewBetter" rel="noopener noreferrer">{{ icon("gh") }}Read the code for the whole app</a>
+      </div>
+    </div>
+  </section>
 
   <section class="band how" id="how" aria-labelledby="how-heading">
     <div class="wrap">
@@ -280,7 +336,7 @@
     <div class="wrap grid">
       <div>
         <h2 id="about-heading" class="serif">A small slice of a bigger app</h2>
-        <p>This is a small demo of DewBetter's ingredient check. The app also plans weekly routines; that part isn't here. <a href="https://github.com/MeidellineSurya/DewBetter" rel="noopener noreferrer">The code is on GitHub.</a></p>
+        <p>This page is DewBetter's ingredient check, open to anyone, with nothing stored. <a href="#app">What the rest of the app does</a> is above, and <a href="https://github.com/MeidellineSurya/DewBetter" rel="noopener noreferrer">the code is on GitHub</a>.</p>
         <p class="quiet">DewBetter never scores a product or calls it safe. It says what its sources say, shows what it guessed, and lets you correct it.</p>
         <div class="links">
           <a class="btn pri" href="https://github.com/MeidellineSurya/DewBetter" rel="noopener noreferrer">{{ icon("gh") }}See the code on GitHub</a>

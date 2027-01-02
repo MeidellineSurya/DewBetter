@@ -67,11 +67,11 @@ TABS = ("sample", "photo", "text")
 HEALTH_LIST = "AQUA, RETINOL, GLYCOLIC ACID"
 
 # Every response carries these. The page loads nothing from other sites, runs only its own
-# script, and posts only to itself.
+# script, and posts only to itself. media-src is for the app's video, served from here.
 SECURITY_HEADERS = {
     "Content-Security-Policy": (
         "default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; "
-        "form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
+        "media-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
     ),
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "no-referrer",
