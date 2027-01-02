@@ -1484,3 +1484,20 @@ Every non-trivial architecture decision, the alternatives rejected, and why. Ent
   - **A footer with two or more commas on one line,** such as an address, reads like a list and stays.
   - **With the model on,** its fallbacks (busy, or an invalid reply) still use the plain splitter. No demo server runs the model today.
   - **Still well behind the model:** 0.657 against the served model's 0.762 to 0.767 on the same photos.
+
+## D-075 — The demo page shows what the app does that the demo doesn't, with the app's own video
+
+- **Date / phase:** 2027-01-02 · after Phase 12 · **Accepted**
+- **Why:** the owner asked for more emphasis on the parts of the app the demo leaves out. The page gave them one sentence near the bottom ("The app also plans weekly routines; that part isn't here"). Someone sent the link with a job application should see the planner, the calendar and the rest, not only the ingredient check.
+- **What changed:**
+  - **A section of its own,** "Not in this demo: the rest of DewBetter is a phone app", straight after the checker and its answer, on the same green band as the top of the page. It has the app's video, two screenshots (the proposed week and how it was planned), six short cards (the planner, wishes in your own words, Google Calendar, the shelf, the fine-tuned label reader, the MCP server), and a note with a link to the README's measurements. The note gives both halves: the agent's tools were reworked until it finished all 9 test weeks, up from 7 at best, and CI runs the real model on every change to it; on those weeks the rules planner still matched or beat it (D-055, D-066).
+  - **Pointers to it:** "The full app" in the top bar, a line above the headline, and a note under every answer ("In the app, this label would also be checked against the products you have…").
+  - **The label reader's card shows only when this server runs without the model,** since with the model the demo does use it.
+  - **Every claim comes from the README and its measurements.** The screenshots and video are the README's own (`docs/media`), from the iOS simulator. The video's caption says the waits are sped up, as the README does.
+- **The video is served by the demo itself:** `static/app-video.mp4` (5.2 MB, 54 s, H.264, no sound). It's the same file as `docs/media/demo.mp4`, so git stores it once. It loads only when played (`preload="none"`), with a still from the video until then. Starlette answers range requests, which iPhones need to play a video (a test checks for a 206). The page's policy gains `media-src 'self'`: still nothing from other sites.
+- **Checked** in a 390 px and a 1280 px browser, light and dark: the video played, and the console showed no errors but the old missing favicon.
+- **Rejected:**
+  - **Linking to the video on GitHub:** its file page says the file is too big to show, and the raw link serves it as `application/octet-stream`, which browsers download instead of playing.
+  - **YouTube or another video host:** another site on a page that now loads nothing from elsewhere, and a looser policy to allow its frame.
+  - **Screenshots only:** they show the week and the trace, but not the flow from a scan to an approved week.
+- **Limits:** the video and screenshots are from December 2026 and won't change when the app does. Each play sends 5.2 MB from the free server.
